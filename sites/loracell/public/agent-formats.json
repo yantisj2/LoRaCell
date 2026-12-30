@@ -1,0 +1,27 @@
+{
+  "scope": "LoRaCell 1G proposes scheduled messaging over LoRa. Results come from simulations. Hardware operation, field coverage and compatibility with deployed radios remain unverified.",
+  "summaries": [
+    {
+      "canonical": "https://loracell.net/",
+      "markdown": "https://loracell.net/index.md",
+      "json": "https://loracell.net/index.json"
+    },
+    {
+      "canonical": "https://loracell.net/operators.html",
+      "markdown": "https://loracell.net/operators.md",
+      "json": "https://loracell.net/operators.json"
+    },
+    {
+      "canonical": "https://loracell.net/compatibility.html",
+      "markdown": "https://loracell.net/compatibility.md",
+      "json": "https://loracell.net/compatibility.json"
+    },
+    {
+      "canonical": "https://loracell.net/designer.html",
+      "markdown": "https://loracell.net/designer.md",
+      "json": "https://loracell.net/designer.json"
+    }
+  ],
+  "results": "https://loracell.net/results.json",
+  "index": "https://loracell.net/llms.txt"
+}

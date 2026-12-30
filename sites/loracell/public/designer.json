@@ -1,0 +1,20 @@
+{
+  "canonical": "https://loracell.net/designer.html",
+  "title": "Regional network designer · LoRaCell 1G",
+  "description": "Model LoRaCell tower links, inter-network roaming, traffic policies and a peering link failure.",
+  "scope": "LoRaCell 1G proposes scheduled messaging over LoRa. Results come from simulations. Hardware operation, field coverage and compatibility with deployed radios remain unverified.",
+  "question": "What does the regional designer estimate?",
+  "answer": "It estimates direct message capacity including return receipts. Try a peering link failure and check the return path. The model assumes usable links and fixed background traffic.",
+  "simulation": "In the 12-tower example, adding a dedicated radio at each hub raises the estimate from 3,880 to 4,040 direct messages per hour. This assumes adequate isolation. Check the remaining links before expecting a similar increase elsewhere.",
+  "details": "https://loracell.net/operators.html#capacity",
+  "results": "https://loracell.net/results.json",
+  "paired_replay": "https://loracell.net/loracell-repair-order.csv",
+  "paper": {
+    "title": "Scaling LoRa Networks with LoRaCell 1G",
+    "author": "Jonathan Yantis",
+    "edition": 2,
+    "date": "2026-12-30",
+    "pages": 14,
+    "url": "https://loracell.net/loracell-1g-scaling-v2.pdf"
+  }
+}

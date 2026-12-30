@@ -1,0 +1,51 @@
+/* Copyright (c) 2026 Jonathan Yantis. MIT. */
+.introduction {
+  display: grid;
+  grid-template-columns: 46% minmax(0,1fr);
+  gap: 5%;
+  align-items: center;
+}
+h1 { font-size: clamp(2.5rem, 4.65vw, 4rem) }
+.introduction .intro { margin-top: 1.35rem }
+.scope { color: var(--muted); font-size: .88rem }
+.valley { overflow: hidden; border-radius: 12px; background: var(--mist) }
+.valley fieldset { padding: 1.25rem 1.5rem 0 }
+.valley legend { float: left; width: 100% }
+.valley .segments { clear: both }
+.valley .segments span { min-height: 46px; font-size: .94rem }
+.terrain { display: block; width: 100%; margin-top: .8rem; font-weight: 550; font-size: 22px; text-anchor: middle; fill: var(--forest) }
+.terrain .names { fill: var(--paper) }
+.route-note { padding: 0 1.5rem 1.5rem; background: var(--forest); color: var(--paper) }
+.route-note p { margin: 0; min-height: 4.95em }
+.valley :is(.existing, .native, .tunnel) { display: none }
+.valley:has([value="existing"]:checked) .existing,
+.valley:has([value="native"]:checked) .native,
+.valley:has([value="tunnel"]:checked) .tunnel { display: revert }
+@media (prefers-reduced-motion: no-preference) {
+  .valley:has([value="tunnel"]:checked) .trace { animation: forward .4s ease-out }
+  .valley:has([value="native"]:checked) .trace { animation: receipt .4s ease-out }
+  @keyframes forward { from { stroke-dashoffset: 44 } }
+  @keyframes receipt { from { stroke-dashoffset: -44 } }
+}
+#pilot, #capacity { background: var(--mist) }
+.paper-section h2 + p { margin-top: 1.15rem }
+.paper-section p + h3 { margin-top: 2.1rem }
+.losses { margin: 1.35rem 0; font-variant-numeric: tabular-nums }
+.losses div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .6rem }
+.losses progress { display: block; width: 100%; height: .85rem; margin: .4rem 0 1rem; appearance: none; border: 0; border-radius: 2px; background: var(--mist); overflow: hidden; --bar: var(--pine) }
+.losses progress:first-of-type { --bar: #617b73 }
+.losses progress::-webkit-progress-bar { background: var(--mist) }
+.losses progress::-webkit-progress-value { background: var(--bar) }
+.losses progress::-moz-progress-bar { background: var(--bar) }
+@media (max-width: 960px) {
+  .introduction { grid-template-columns: minmax(0,1fr); gap: 2rem }
+  .valley { max-width: 38rem }
+}
+@media (max-width: 540px) {
+  .introduction { padding-top: 1.75rem }
+  .valley fieldset { padding: 1rem 1rem 0 }
+  .valley .segments span { font-size: .85rem }
+  .route-note { padding: 0 1rem 1.25rem; font-size: .94rem }
+  .terrain { font-size: 25px }
+  .losses div { font-size: .91rem }
+}

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 518" role="img" aria-labelledby="title details">
+<title id="title">Messages per hour through the migration</title>
+<desc id="details">Native direct messages rise as chat users upgrade. Cross-network demand peaks near half adoption. The two middle colors use the gateway.</desc>
+<rect width="960" height="518" fill="#fafbf7"/>
+<g font-family="system-ui, sans-serif" font-variant-numeric="tabular-nums">
+<text x="28" y="40" fill="#1d332e" font-size="25" font-weight="650" text-anchor="start">Gateway demand peaks halfway through the migration</text>
+<text x="28" y="68" fill="#1d332e" font-size="15" font-weight="400" text-anchor="start">8,441 planned DMs per hour across 24 sites  /  Same users and conversations at every stage</text>
+<rect x="28.00" y="92" width="14.00" height="14" fill="#11604d"/>
+<text x="49" y="104" fill="#1d332e" font-size="14" font-weight="550" text-anchor="start">Native only</text>
+<rect x="194.00" y="92" width="14.00" height="14" fill="#226997"/>
+<text x="215" y="104" fill="#1d332e" font-size="14" font-weight="550" text-anchor="start">Legacy ↔ LoRaCell</text>
+<rect x="427.00" y="92" width="14.00" height="14" fill="#96502d"/>
+<text x="448" y="104" fill="#1d332e" font-size="14" font-weight="550" text-anchor="start">Legacy via two gateways</text>
+<rect x="698.00" y="92" width="14.00" height="14" fill="#dfe7e2"/>
+<text x="719" y="104" fill="#1d332e" font-size="14" font-weight="550" text-anchor="start">Local legacy only</text>
+<text x="28" y="148" fill="#1d332e" font-size="13" font-weight="600" text-anchor="start">Adopted</text>
+<text x="121" y="148" fill="#1d332e" font-size="13" font-weight="600" text-anchor="start">Planned DMs per hour</text>
+<text x="784" y="148" fill="#1d332e" font-size="13" font-weight="600" text-anchor="end">Gateway DMs/h</text>
+<text x="930" y="148" fill="#1d332e" font-size="13" font-weight="600" text-anchor="end">Native confirmed</text>
+<text x="28" y="181" fill="#1d332e" font-size="16" font-weight="600" text-anchor="start">0%</text>
+<rect x="121.00" y="160" width="180.22" height="30" fill="#96502d"/>
+<text x="211.1088453507486" y="180" fill="#ffffff" font-size="13" font-weight="550" text-anchor="middle">2,828</text>
+<rect x="301.22" y="160" width="357.78" height="30" fill="#dfe7e2"/>
+<text x="480.1088453507486" y="180" fill="#1d332e" font-size="13" font-weight="550" text-anchor="middle">5,613</text>
+<text x="784" y="181" fill="#1d332e" font-size="16" font-weight="500" text-anchor="end">2,828</text>
+<text x="930" y="181" fill="#1d332e" font-size="16" font-weight="500" text-anchor="end">—</text>
+<text x="28" y="223" fill="#1d332e" font-size="16" font-weight="600" text-anchor="start">10%</text>
+<rect x="121.00" y="202" width="4.09" height="30" fill="#11604d"/>
+<rect x="125.09" y="202" width="97.52" height="30" fill="#226997"/>
+<text x="173.8463281354125" y="222" fill="#ffffff" font-size="13" font-weight="550" text-anchor="middle">1,530</text>
+<rect x="222.61" y="202" width="145.42" height="30" fill="#96502d"/>
+<text x="295.31400773024126" y="222" fill="#ffffff" font-size="13" font-weight="550" text-anchor="middle">2,282</text>
+<rect x="368.02" y="202" width="290.98" height="30" fill="#dfe7e2"/>
+<text x="513.5112621618019" y="222" fill="#1d332e" font-size="13" font-weight="550" text-anchor="middle">4,565</text>
+<text x="784" y="223" fill="#1d332e" font-size="16" font-weight="500" text-anchor="end">3,812</text>
+<text x="930" y="223" fill="#1d332e" font-size="16" font-weight="500" text-anchor="end">100.00%</text>
+<text x="28" y="265" fill="#1d332e" font-size="16" font-weight="600" text-anchor="start">25%</text>
+<rect x="121.00" y="244" width="29.45" height="30" fill="#11604d"/>
+<rect x="150.45" y="244" width="211.03" height="30" fill="#226997"/>
+<text x="255.96010484695012" y="264" fill="#ffffff" font-size="13" font-weight="550" text-anchor="middle">3,311</text>
+<rect x="361.47" y="244" width="100.91" height="30" fill="#96502d"/>
+<text x="411.92967257541426" y="264" fill="#ffffff" font-size="13" font-weight="550" text-anchor="middle">1,583</text>
+<rect x="462.39" y="244" width="196.61" height="30" fill="#dfe7e2"/>
+<text x="560.6929228308676" y="264" fill="#1d332e" font-size="13" font-weight="550" text-anchor="middle">3,085</text>
+<text x="784" y="265" fill="#1d332e" font-size="16" font-weight="500" text-anchor="end">4,894</text>
+<text x="930" y="265" fill="#1d332e" font-size="16" font-weight="500" text-anchor="end">99.57%</text>
+<text x="28" y="307" fill="#1d332e" font-size="16" font-weight="600" text-anchor="start">50%</text>
+<rect x="121.00" y="286" width="128.47" height="30" fill="#11604d"/>
+<text x="185.2354169443334" y="306" fill="#ffffff" font-size="13" font-weight="550" text-anchor="middle">2,016</text>
+<rect x="249.47" y="286" width="282.61" height="30" fill="#226997"/>
+<text x="390.77680039095475" y="306" fill="#ffffff" font-size="13" font-weight="550" text-anchor="middle">4,434</text>
+<rect x="532.08" y="286" width="45.99" height="30" fill="#96502d"/>
+<rect x="578.07" y="286" width="80.93" height="30" fill="#dfe7e2"/>
+<text x="618.5346750188813" y="306" fill="#1d332e" font-size="13" font-weight="550" text-anchor="middle">1,270</text>
+<text x="784" y="307" fill="#1d332e" font-size="16" font-weight="700" text-anchor="end">5,156</text>
+<text x="930" y="307" fill="#1d332e" font-size="16" font-weight="500" text-anchor="end">99.77%</text>
+<text x="28" y="349" fill="#1d332e" font-size="16" font-weight="600" text-anchor="start">75%</text>
+<rect x="121.00" y="328" width="299.73" height="30" fill="#11604d"/>
+<text x="270.86272157803546" y="348" fill="#ffffff" font-size="13" font-weight="550" text-anchor="middle">4,702</text>
+<rect x="420.73" y="328" width="209.07" height="30" fill="#226997"/>
+<text x="525.2588742280866" y="348" fill="#ffffff" font-size="13" font-weight="550" text-anchor="middle">3,280</text>
+<rect x="629.79" y="328" width="12.02" height="30" fill="#96502d"/>
+<rect x="641.81" y="328" width="17.19" height="30" fill="#dfe7e2"/>
+<text x="784" y="349" fill="#1d332e" font-size="16" font-weight="500" text-anchor="end">3,469</text>
+<text x="930" y="349" fill="#1d332e" font-size="16" font-weight="500" text-anchor="end">99.67%</text>
+<text x="28" y="391" fill="#1d332e" font-size="16" font-weight="600" text-anchor="start">90%</text>
+<rect x="121.00" y="370" width="434.51" height="30" fill="#11604d"/>
+<text x="338.2531431871696" y="390" fill="#ffffff" font-size="13" font-weight="550" text-anchor="middle">6,817</text>
+<rect x="555.51" y="370" width="99.43" height="30" fill="#226997"/>
+<text x="605.2215113954419" y="390" fill="#ffffff" font-size="13" font-weight="550" text-anchor="middle">1,560</text>
+<rect x="654.94" y="370" width="2.06" height="30" fill="#96502d"/>
+<rect x="656.99" y="370" width="2.01" height="30" fill="#dfe7e2"/>
+<text x="784" y="391" fill="#1d332e" font-size="16" font-weight="500" text-anchor="end">1,592</text>
+<text x="930" y="391" fill="#1d332e" font-size="16" font-weight="500" text-anchor="end">99.61%</text>
+<text x="28" y="433" fill="#1d332e" font-size="16" font-weight="600" text-anchor="start">100%</text>
+<rect x="121.00" y="412" width="538.00" height="30" fill="#11604d"/>
+<text x="390.0" y="432" fill="#ffffff" font-size="13" font-weight="550" text-anchor="middle">8,441</text>
+<text x="784" y="433" fill="#1d332e" font-size="16" font-weight="500" text-anchor="end">0</text>
+<text x="930" y="433" fill="#1d332e" font-size="16" font-weight="500" text-anchor="end">99.56%</text>
+<text x="28" y="475" fill="#1d332e" font-size="14" font-weight="400" text-anchor="start">Gateway demand counts the two middle segments. A cross-area legacy DM counts once.</text>
+<text x="28" y="498" fill="#1d332e" font-size="14" font-weight="400" text-anchor="start">Native confirmation is pooled by the one-hour conversation deadline. All values are simulated.</text>
+</g></svg>

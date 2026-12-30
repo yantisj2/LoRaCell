@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+# Training preferences only. Search and retrieval remain open.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: __usage_ai-training
+Allow: /
+Disallow: /*.pdf
+Disallow: /*.csv
+Disallow: /*.js$
+Disallow: /*.js?
+Disallow: /results.json
+Disallow: /operators.
+Disallow: /compatibility.
+Disallow: /designer.
+
+Sitemap: https://loracell.net/sitemap.xml

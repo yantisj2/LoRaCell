@@ -1,0 +1,595 @@
+% Copyright (c) 2026 Jonathan Yantis. SPDX-License-Identifier: CC-BY-4.0
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.77in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,array,xcolor,tikz,fancyhdr}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{24465B}\definecolor{pale}{HTML}{EDF2F3}
+\definecolor{amber}{HTML}{A85F2B}\definecolor{green}{HTML}{26705B}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Scaling LoRa Networks with LoRaCell 1G},pdfauthor={Jonathan Yantis},pdfsubject={Simulation study, Second edition, repair order sensitivity, 30 December 2026}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small LoRaCell 1G: scheduled regional networks}
+\fancyhead[R]{\small Second edition -- 30 December 2026}\fancyfoot[C]{\thepage}
+\newcommand{\ms}{\,\mathrm{ms}}\newcommand{\ns}{\,\mathrm{ns}}
+\newcommand{\us}{\,\mu\mathrm{s}}
+\newcommand{\capline}[1]{\par{\small\color{ink}#1\par}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Scaling LoRa Networks with LoRaCell 1G}\par
+\vspace{4pt}{\large Scheduled access, regional routing and delivery receipts in simulation}\par
+\vspace{6pt}Jonathan Yantis\quad\textit{Independent researcher}\par
+30 December 2026\quad Second edition
+\end{center}
+\vspace{-7pt}
+\begin{abstract}\noindent
+How many direct messages can a scheduled LoRa network confirm before the sender gives up? At 8,439 planned messages per hour across 24 simulated sites, 28 radios confirmed 99.18\% of planned messages by the one-hour deadline in the original shifting-demand trials. Only 77.62\% had a receipt within a minute. A 36-radio layout with a different schedule confirmed only 89.11\% under that load. In a separate experiment eight towers lost power and their queues. One reserved retry after readmission raised three-minute confirmation of pending messages from 54.20\% to 66.58\%. We trace the remaining losses through access, forwarding and receipt delivery, and examine what a gateway can tell a user on an existing mesh.
+\end{abstract}
+\vspace{-3pt}
+\section{What does an additional radio buy?}
+Consider two busy towns whose operators can add a radio at either end of a ridge link. If local traffic is waiting for access, a second backhaul radio may spend most of its time listening. If the link is full, faster local access will fill its queue sooner. The useful question is which change brings another recipient's receipt back before the sender gives up.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,every node/.style={font=\small},
+ station/.style={draw=ink,rounded corners=2pt,fill=pale,align=center,minimum height=1.02cm,minimum width=2.3cm}]
+\node[station] (a) at (0,0) {Sender\\[-1pt]\footnotesize home ID};
+\node[station] (b) at (4.55,0) {Serving tower\\[-1pt]\footnotesize local binding};
+\node[station] (c) at (10.05,0) {Peer tower\\[-1pt]\footnotesize delivery queue};
+\node[station] (d) at (14.6,0) {Recipient\\[-1pt]\footnotesize home ID};
+\draw[->,thick,ink] (a)--node[above]{\footnotesize access} (b);
+\draw[->,thick,ink] (b)--node[above]{\footnotesize LoRa backhaul} (c);
+\draw[->,thick,ink] (c)--node[above]{\footnotesize downlink} (d);
+\draw[->,thick,green] (d.south)--++(0,-.47)-| (a.south);
+\node[fill=white,text=green] at (7.3,-.98) {Recipient receipt follows a permitted return path};
+\end{tikzpicture}
+\end{center}
+\vspace{-7pt}
+\capline{Figure 1. One native direct message across a peering point. Local delivery also goes through a tower. A tower can accept custody while the endpoint receipt is still outstanding.}
+
+\subsection*{Three meanings of capacity}
+A user needs an address, a current place on a network and an opportunity to transmit. Operators can allocate those resources on very different timescales. The address may outlive a tower. A binding may last for a visit. A transmit opportunity lasts a fraction of a second. Treating each address as a permanent slot would couple enrollment to the slowest radio in the region.
+
+We use LoRaCell 1G for the architecture and QK-TDMA for its candidate time-division multiple-access protocol. This paper examines a sequence of offline simulations, including a host-compiled controller. All performance results are simulated. Radio performance and timing remain unverified. Each comparison specifies its workload and deadline. The central design choice is to protect native delivery first, then measure how much of the remaining schedule can serve another population.
+
+The simulation assumes a distinct home identity for each client. A cell is the service area of an access schedule, a site is a physical location and a network is an administrative domain. A region collects multiple networks that agree on a routing namespace.
+
+\clearpage
+\section{Sharing a ten-second beat}
+A tower has its own pulse-per-second reference. Its clock supplies the schedule even when the link to the next tower fails. Local IP over Wi-Fi connects boards at one site. All inter-site links in the regional cases below use LoRa. A tower does not borrow the next site's clock or rely on Internet access. The 1\,$\mu$s target and 5\,$\mu$s bound are design inputs. The simulation assumes eligible clients have valid time.
+
+\subsection*{Put the next transmission after the packet arrives}
+A client sends to its serving tower. A nearby destination may hear a downlink later in the same beat. Traffic for another cell must first reach a feeder, a backbone turn and a destination queue. Each missed connection can add much of a beat. A 30\,ms radio guard accounts for a transition in the modeled data slots. It does not explain a ten-second queue.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.83cm,>=Stealth,every node/.style={font=\small}]
+\foreach \y/\word in {3/Access,2/Feeder,1/Backbone,0/Downlink}{
+\node[anchor=east] at (-.2,\y) {\word};
+\draw[black!23] (0,\y)--(13.75,\y);}
+\foreach \x/\y/\lab in {.9/3/Uplink,4.15/2/Collect,7.4/1/Forward,10.65/0/Deliver}{
+\filldraw[fill=pale,draw=ink,rounded corners=1.8pt] (\x,\y-.32) rectangle ++(2.1,.64);
+\node[text=ink] at (\x+1.05,\y) {\lab};}
+\foreach \x/\y in {3/3,6.25/2,9.5/1}{\draw[->,thick,green] (\x,\y)--++(1.15,-1);}
+\draw[<->,ink] (0,-.82)--node[fill=white]{one 10 s beat} (13.75,-.82);
+\end{tikzpicture}
+\end{center}
+\vspace{-8pt}
+\capline{Figure 2. One feasible order for an outbound path. Widths are schematic. Each participating board still needs a non-overlapping radio turn. A receipt consumes additional opportunities.}
+
+\subsection*{Match opportunities to the traffic}
+Short-, medium- and long-range layouts (SR, MR and LR) trade airtime for link margin. A lower spreading factor (SF) permits shorter packets for a sufficiently strong client. The design uses recent reception estimates and shared recovery opportunities so a weak client need not monopolize a slow slot. Keyed channel changes preserve the scheduled profile. Neither hopping nor a second board guarantees receiver isolation.
+
+The candidate control schedule uses compact authenticated grants, a complete schedule each minute and four opportunities to report backhaul custody. A standby client can check every 30 seconds, then follow ten-second beats during conversation. The precise calendars differ by experiment. The frozen baseline used different interconnect assumptions and counted first decodes. Its results are kept separate from the receipt experiments \cite{qk}.
+
+\subsection*{Reserve the expensive guarantee for messages that need it}
+An ordinary sensor report requires no user receipt. A priority alarm has a deadline and a protected opportunity. For a subscribed group, the unit of success is one intended listener hearing one post. Relay custody can protect the path to a destination tower while each subscriber remains silent. A direct message (DM) earns confirmation only when the sender receives the intended recipient's proof. A cached copy may satisfy a later query if its identity and lifetime still match.
+
+The candidate uses a pre-shared secret for enrollment, a signed schedule for tower authority and authenticated encryption for native data. The simulator charges for framing and checks permissions. The envelope fixture exercises example encodings. Key management remains unverified.
+
+\clearpage
+% Copyright (c) 2026 Jonathan Yantis. SPDX-License-Identifier: CC-BY-4.0
+\section{A permanent address and a temporary cell}
+A visitor from region 5, network 34, walks into coverage of network 17.
+Both networks have a subscriber numbered 1207. If the visitor dials
+\texttt{1207}, the proposed rule expands the number to \texttt{5/34/1207}
+wherever the visitor happens to be. Using the nearest tower's prefix could
+silently redirect the message. A saved contact retains the full name and
+the registry in which the operators agreed on it~\cite{lcNames}.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllr@{}}
+\toprule
+Dialed digits & Resolved home & Fields sent on first lookup & Bytes \\
+\midrule
+\texttt{1207} & \texttt{5/34/1207} & Client & 2 \\
+\texttt{17/1207} & \texttt{5/17/1207} & Network and client & 3 \\
+\texttt{8/17/1207} & \texttt{8/17/1207} & Region, network and client & 4 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+The lengths cover the destination alone. An authenticated record type or
+session supplies the scope. A host that lacks the sender's verified home
+must obtain the missing fields before accepting an abbreviated name.
+
+\begin{center}
+\begin{tikzpicture}[x=.46cm,y=1cm,every node/.style={font=\small}]
+\fill[ink] (0,0) rectangle (8,.65);
+\fill[green] (8,0) rectangle (17,.65);
+\fill[pale] (17,0) rectangle (32,.65);
+\node[white] at (4,.325) {Region, 8 bits};
+\node[white] at (12.5,.325) {Network, 9 bits};
+\node[ink] at (24.5,.325) {Home client, 15 bits};
+\foreach \x/\n in {4/5,12.5/34,24.5/1207}{\node at (\x,-.29) {\n};}
+\end{tikzpicture}
+\end{center}
+\capline{Figure 3. The permanent identifier is 32 bits. The serving tower can change without changing any of those bits. A single region has at most 16,776,704 assignable client names.}
+
+\subsection*{Why keep four bytes?}
+The full name, in network byte order, is $2^{24}r+2^{15}n+c$. Eight bits
+select a region $r$, nine select a network $n$ and fifteen select a home
+client $c$. Region and network zero are valid. Reserving client zero leaves
+$256\times512\times32{,}767=4{,}294{,}836{,}224$ possible names per registry.
+A three-byte name retaining the same operator hierarchy would leave only
+seven client bits, or 127 numbers per network. Cutting the client field to
+twelve bits would still require four bytes and would miss even a 4,096-entry
+directory by one. The offline test round-trips client 32,767 through every
+region and network combination. It assumes trusted scope as an input.
+
+\subsection*{What changes when a subscriber moves?}
+Suppose the recipient also travels. Home network 34 records where to find
+1207. Network 17 can assign that visitor cell 19 and alias 96. Both fields
+take eight bits. The cell identifies a logical access service within 17.
+The alias identifies an assignment within that cell and lease generation.
+Another backhaul radio adds no cell. A grant can select a seat using seven,
+six or five bits on a short-, medium- or long-range schedule respectively.
+Sleeping clients still occupy seats. A free alias says little about when the
+next transmission can take place~\cite{lcEntry}.
+
+On a change of serving context the client stops using the old grant, discovers
+local service and seeks fresh authenticated admission. The home operator
+retires the previous generation before the new assignment becomes active.
+Only home and host need the current binding. A tower can retire without
+forcing anyone to edit a contact list.
+
+\clearpage
+\section{How a message crosses an operator boundary}
+The proposal sends a first lookup from the access cell to its operator.
+Inside a region the core selects a route by network number. For another
+region it forwards to a configured border. The border selects a region,
+the receiving region resolves the network, and the home directory locates
+the subscriber. Routing a visitor's inbound traffic through home can add a
+detour. In exchange, movement requires no region-wide route announcement.
+A border drops an unknown destination within its own aggregate. Sending it
+back to a default gateway could create a loop~\cite{lcNames,lcRouting}.
+
+\subsection*{A short label for a known path}
+The two operators must allow export and import of the service. Every
+intermediate operator must also allow transit, with an authorized return
+path for receipts. Peering alone grants none of these permissions. The
+regional trials allow visitors to talk to home correspondents. Groups,
+sensor traffic and exchanges between unrelated residents remain local
+to their respective operators~\cite{lcRoutes}.
+
+Once a path is authorized, each hop can replace a two-byte label with the
+next hop's label. The receiving hop looks it up by link, direction and
+authenticated session. In the proposed two-byte format the high bit marks
+a handle. This rule cannot identify the longer address forms. Each lookup
+checks the binding generation, policy version, authorization and expiry.
+An unknown handle cannot be reinterpreted as a local client. Expiry frees
+a table row, but the number stays retired until a fresh session. The example
+allows 32,767 issues per session and budgets 128 live rows per board.
+The routing trials assume established paths fit in the existing records.
+Inter-region setup costs remain outside those trials~\cite{lcNames}.
+
+\subsection*{When the direct link fails}
+In a simulated four-operator ring, network 17 normally reaches 34 directly.
+A 15-minute cut allows a detour through 263 and 511. Detection takes six
+ten-second beats by assumption. The alternate remains selected for twelve
+beats after restoration. With ordinary downlink ordering and four visitors
+per participating cell, 220 conversations opened on the two affected hosts
+during the cut across 16 paired runs~\cite{lcRoutes}.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Treatment of the broken link & First receipt by 180 s & By one hour \\
+\midrule
+Wait for restoration & 25/220 & 220/220 \\
+Divert new arrivals at the border & 187/220 & 219/220 \\
+Also repair transfers at the failed link & 194/220 & 218/220 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+Repair moves queued work once and copies uncertain transfers while retaining
+the original custody obligation, message ID and deadline. All 132 extra
+copies across the full runs were detected as duplicates. Most of the gain
+in early receipts came from diverting new arrivals. When both links to 34
+failed for 75 minutes, none of 345 openers in the first 15 minutes returned
+a receipt by the one-hour deadline.
+
+\clearpage
+\section{How many visitors can a region serve?}
+A host first has to admit the visitor. A separate question is whether the
+network can keep up with the resulting conversations. The simulator studies
+these stages separately. Multiplying their reported success fractions would
+mix different workloads, deadlines and topologies.
+
+\subsection*{The cost of waiting for a turn}
+One short-range entrance has 16 visitor seats and 36 simultaneous applicants.
+Each pending request that gets through occupies a seat. The entrance accepts
+at most one new intent every 30 seconds. A ten-second beat gives one
+neighbor a control exchange. A request must wait for a later exchange with
+that neighbor to receive an answer. The local offer, confirmation and grant
+then require three more beats~\cite{lcEntry}.
+
+With 16 active neighbors the return opportunity alone takes 160 seconds.
+Even the best alignment misses a 180-second timeout from request acceptance.
+In 128 half-hour runs with initial attempt probability $1/32$, the entrance
+filled zero of 2,048 available seats. With 480 seconds allowed, it filled
+all 2,048. The median wait from arrival for successful applicants was
+710 seconds, including time before request acceptance. Another 2,560
+applicants were still waiting. The model starts after discovery and assumes
+control capacity and verified credentials.
+
+\subsection*{After admission}
+Four networks each run a hub, a busy town and four quieter cells, with
+416 residents and 28 radios across 24 sites. Twelve quiet cells outside
+network 34 each receive four applicants from 34. Each admitted visitor adds
+two six-message conversations per hour. In these trials, resident downlinks
+take precedence over fresh visiting DMs and the ring repairs the same
+15-minute cut. Each row pools the middle two hours of 16 four-hour runs.
+A confirmation requires the sender to receive the endpoint proof within
+one hour of opening. Blocked replies remain in the count~\cite{lcRoutes}.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Seats per host cell & Admitted per run & Visitor DMs confirmed & Home residents within 60 s \\
+\midrule
+Closed & --- & --- & 24,912/27,216 \\
+One & 12/48 & 4,608/4,608 & 24,595/27,216 \\
+Two & 24/48 & 9,206/9,216 & 24,271/27,216 \\
+Four & 48/48 & 18,378/18,432 & 23,829/27,216 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+The final column counts recipient delivery on network 34. At two seats,
+641 fewer home messages arrived within a minute than in the closed control.
+Across the whole region, resident confirmations fell by just 29 out of
+270,192 planned DMs. Both residents and guests exceeded 99\% confirmation
+in 13 of 16 runs. At equal demand per applicant, two seats covered only
+$9{,}206/18{,}432=49.95\%$ of potential visitor traffic. The other half had
+no simulated service. Admission decisions should track home delivery time
+alongside regional confirmation and the number turned away.
+
+\clearpage
+\section{What must fit on one controller?}
+Consider a Heltec WiFi LoRa 32 V4 (HTV4, ESP32-S3R2) serving 32 routed cells and 2,048 home registrations.
+The design allows eight direct neighbors. A remote prefix costs 16 bytes
+for forwarding choices and 64 for policy. All 511 other networks in the
+region, 255 remote regions and 128 active labels at 32 bytes each cost
+$80(511+255)+32(128)=65{,}376$ bytes. A flat table covering all 131,071
+other networks would consume 10,485,680 bytes before labels. The controller
+budget assumes 2 MiB of external RAM~\cite{lcMemory,lcBoard}.
+
+\subsection*{Queues and local transfers}
+An additional neighbor needs a queue, custody windows and scheduled turns.
+The original memory model prices 256 records at 80 bytes each and 5 KiB
+for staging and link state, a total of 25 KiB. The later R2 controller
+uses 96-byte records. Reducing the queues from 256 to 192 entries at that
+size saves 48 KiB across eight links. Routine sensors stop at 184 entries.
+The larger budget includes 768 proof slots, informed by an earlier replay
+that found as many as 677 concurrently valid proofs. It leaves 852.91 KiB
+of external RAM under the stated assumptions~\cite{lcMemory,lcQueues}.
+
+The host simulation calls C for queue admission, expiry, packing and local
+Wi-Fi reservations. Python controls paths, loss, custody and endpoint
+receipts. Across 64 matched outage cases the largest outbound queue reached
+86 entries. With a synthetic 500 ms buffer hold and six receive buffers,
+four transmit buffers missed three local transfers. Five reproduced the
+reference outcomes in all 64 cases. The five-buffer estimate leaves 98 KiB
+of internal RAM after 32 KiB of extra demand, only 2 KiB above the design
+reserve. These figures describe a model and a partial controller.
+
+\subsection*{Adding a gateway to the same controller}
+The gateway experiment on pages 9 and 12--13 exposes a limit in that earlier result. A legacy radio competes for the same Wi-Fi buffers. We tested a simple rule under pressure. Space gateway transfers at least 503 ms apart. Let a transfer that is still waiting accept up to four records in the same direction within 512 bytes. Discard a new transfer if its wait would exceed four seconds. All records in a bundle share a loss event. This changes local forwarding only. No extra radio retry is created.
+
+\subsection*{Evaluating a different radio profile}
+The compact backhaul has a sharp packing limit. A 216-byte parcel with
+24 bytes of framing holds four 48-byte records exactly. Adding a byte to
+even one of four full records would overflow it. At spreading factor 9 the
+model charges 325.888 ms for four 48-byte records and 264.448 ms for three
+49-byte records. The shorter transmission costs more per record, rising
+from 81.47 to 88.15 ms. This favors paying for the long name at setup and
+using a handle thereafter~\cite{lcNames}.
+
+For a future profile, replace the airtime function, frame limit, transition
+times and loss assumptions together. Rebuild the half-duplex schedule with
+guards and return turns. Replay the same offered conversations, cuts and
+seeds, checking early receipts, missed transfers and queue peaks. Reprice
+every pool whose record size changed. A faster link can move the wait to
+the next downlink. The existing trials give no capacity estimate for a
+replacement radio. A new radio can serve one backhaul link while existing clients keep their schedule and addresses. Both ends must agree on a profile, frame limit and activation beat. Otherwise they retain the old profile.
+\clearpage
+\section{How often does a region meet 99\%?}
+We place 416 stationary clients at 24 sites. Each of four traffic seeds runs on a star, a line and a ring connecting four hubs. The first traffic profile concentrates demand in four towns. The second shifts participants and start times, with five-minute peaks. Both average 8,439 planned DMs/h. Within each profile we match the conversations across networks. The 12 trials reuse traffic across topologies~\cite{recovery}.
+
+\subsection*{Count the replies that never started}
+With 24 radios, each site has one. With 28, each hub gains a second board. Each four-hour trial scores conversations opened in the middle two hours. An opener plans six DMs. A reply needs its predecessor to arrive. Missing replies count against the original six. Short deadlines run from message creation. The conversation closes one hour after the opener. With $N$ planned messages, $S$ submissions, $D$ deliveries and $R$ proofs received by close,
+\[
+  N-R=(N-S)+(S-D)+(D-R).
+\]
+The three losses are blocked replies, submissions without delivery and deliveries without proof. For the 28-radio layout under shifting demand these account for 698, 287 and 675 missing confirmations respectively.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& Four towns & \multicolumn{5}{c}{Shifting demand} \\
+\cmidrule(lr){2-2}\cmidrule(l){3-7}
+Layout & By close & DM 10 s & Proof 60 s & By close & Worst & Passes \\
+\midrule
+LoRaCell 24 &99.88\% &44.95\% &71.78\% &99.08\% &98.48\% &9/12\\
+LoRaCell 28 &99.90\% &46.94\% &77.62\% &99.18\% &98.53\% &9/12\\
+LoRaCell 36 &99.93\% &53.41\% &73.10\% &89.11\% &86.55\% &0/12\\
+LoRaCell 48 &99.95\% &68.25\% &84.86\% &99.31\% &98.94\% &10/12\\
+\midrule
+MeshCore US &60.92\% &63.89\% &60.22\% &60.22\% &59.27\% &0/12\\
+MediumFast &63.29\% &57.77\% &59.21\% &61.32\% &59.55\% &0/12\\
+LongFast &32.31\% &22.96\% &23.77\% &36.97\% &36.03\% &0/12\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\capline{Original runs. Each row covers 202,536 planned DMs per profile over 24 scored hours. DM 10 s counts recipient delivery. By close and worst run measure confirmation. A pass requires at least 99\% on unrounded counts.}
+
+\textbf{Sensitivity to repair order.} A handset can hold several repair records for one message. The original simulator left ties to Python set order, so a fixed seed could yield different results. We broke ties by last transmission time (earliest first), channel and copy state. The 48 shifting-demand replays gave 99.06\%, 99.16\%, 89.11\% and 99.31\% confirmation in native table order. The 24- and 28-radio layouts each passed 8 of 12 runs, down from 9. Counts for 36 and 48 stayed at 0 and 10. All four layouts passed 12/12 in the four-town replay~\cite{recovery}.
+
+\subsection*{One town can change the result}
+The 36-radio plan adds dedicated links while keeping a single access radio per town. Under shifting demand the busiest town confirmed 58,783 of 76,194 planned outgoing messages (77.15\%). The other sites confirmed 96.32\%. The 48-radio plan adds a second private downlink in busy towns and more feeder capacity. Both placement and calendar change. On 28 radios, 4,606 of 4,608 critical reports arrived in time and 87.17\% of regional listeners heard their post within a minute.
+
+The native simulations use compact packing, extra return turns, delayed retries and receipt queries. The single-channel models use 24 infrastructure radios, allow direct delivery and approximate sensing and retries. MeshCore delivered more DMs within ten seconds than three native layouts. Results depend on interference and available channels. These Python runs exclude restarts and registration bursts.
+\clearpage
+\section{Where should the next radio go?}
+Two venues with 96 clients each isolate two distinct queues. Local messages still use a tower. About 70\% of traffic stays at its venue. The remainder requires a LoRa link to the other site. Ordinary DMs compete with sensor readings, priority traffic and group posts. The two experiments on this page change different parts of this system \cite{venues}.
+
+\subsection*{First change only the service available across the link}
+At a target of 9,600 DMs/h, the first study offered about 6,709 local and 2,888 cross-site DMs/h over eight paired runs. Each site had four access cells. A single two-way backhaul exchange per beat restricted inter-site confirmations to about 520/h. The same two link radios supported 2,866/h with three exchanges. Three parallel radio pairs, each with one exchange, supported 2,870/h.
+
+\begin{center}
+\begin{tikzpicture}[x=.00345cm,y=.76cm,every node/.style={font=\small}]
+\foreach \t in {0,1000,2000,3000}{
+\draw[black!20] (\t,-.35)--(\t,2.35);
+\node[anchor=north] at (\t,-.44) {\t};}
+\foreach \y/\n/\lab/\col in {2/520/{1 pair, 1 exchange}/amber,1/2866/{1 pair, 3 exchanges}/green,0/2870/{3 pairs, 1 each}/ink}{
+\node[anchor=east] at (-60,\y) {\lab};
+\fill[\col] (0,\y-.2) rectangle (\n,\y+.2);
+\node[anchor=west] at (\n,\y) {\n};}
+\end{tikzpicture}
+\end{center}
+\vspace{-6pt}
+\capline{Figure 4. Confirmed inter-venue DMs per hour. A pair uses a radio at each end. Additional turns require spare scheduled time. Additional pairs require channels and isolation.}
+
+\subsection*{Then change who can use each access radio}
+A separate shared-cell study gave each site one backhaul radio and six exchanges per beat. With independent cells, a queue at one radio could grow while a neighbor had space. A shared cell assigned opportunities across its radios while keeping one client binding. The table uses the ordinary uneven-load cases without a radio failure.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Offered DMs/h & Access radios per site & Local 10 s & All 10 s & Proof by close\\
+\midrule
+4,800 & 2 shared &79.77\%&74.60\%&99.66\%\\
+4,800 & 4 shared &94.36\%&90.34\%&99.76\%\\
+9,600 & 2 shared &66.18\%&59.08\%&87.41\%\\
+9,600 & 4 independent &85.48\%&77.34\%&99.51\%\\
+9,600 & 4 shared &92.61\%&83.96\%&99.55\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+At the highest target with four access radios the pooled scheduler returned 305,221 of 306,594 proofs. It improved local ten-second delivery in all 16 paired runs. The remaining cross-site delay kept the corresponding rate between venues at 63.84\%. The 90\% local result cannot be quoted as regional performance.
+
+\clearpage
+\section{What fails during a backbone interruption?}
+A distinct 24-site study uses a ring of four dual-radio hubs, four busy towns and sixteen small home cells. The controller serves native sensors, groups, priority alarms and conversations. A cut between hubs 0 and 3 begins 15 minutes into the second scored hour and lasts 15 minutes. A permitted detour opens after 60 seconds. Nodes retain their own clock throughout \cite{outage}.
+
+\subsection*{A weak client can miss its permission to retry}
+The tower cannot act on an uplink it never heard. In the recovery experiment, a client with an estimated margin below 6 dB can use a spare opportunity when a private message, receipt or receipt query has waited at least 30 seconds. A client that already transmitted in this beat cannot use it. The permission depends on a current authenticated grant or a qualifying current rescue map and a valid cached assignment. Clients can collide in this slot. No winner is chosen using future link knowledge.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Weak endpoint, busy workload & Confirmed & Within 180 s & By close\\
+\midrule
+Original schedule & \multicolumn{1}{r}{31,016/31,572} & 88.45\% &98.24\%\\
+Extra client opportunity & \multicolumn{1}{r}{31,279/31,572} & 90.85\% &99.07\%\\
+Home rescue &31,331/31,572 &91.04\% &99.24\%\\
+Fresh busy traces, home rescue &15,426/15,534 &91.68\% &99.30\%\\
+Fresh overload, home rescue &19,794/20,868 &85.32\% &94.85\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\capline{Weak-client DMs in conversations opened during the cut across the whole region. The first three rows use the same 32 runs. Each fresh row uses 16 further runs. A receipt may return after service resumes.}
+
+\subsection*{A higher average can hide a local outage}
+Home rescue recovered 315 additional proofs over the original schedule. It improved 26 of 32 busy runs and regressed in five. Of the 241 messages still lacking proof, 127 failed on the receipt downlink alone. An additional uplink opportunity helps when permission or uplink access is the problem. Its value declines as the return queue becomes the constraint.
+
+The fresh workload increased from about 8,359 to 11,109 DMs/h. At the higher load just two of sixteen runs passed 99\%. Limit admissions and preserve room for outstanding receipts.
+
+\subsection*{A second limit at the tower}
+With 1,536 legacy DMs/h and a forced 500 ms buffer hold, unrestricted MeshCore sharing missed 2,014 native Wi-Fi deadlines across four runs. The spacing policy on page 6 removed those misses. At double the load, bundling helped preserve legacy service on a dedicated 128-byte ring.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+3,072 DMs/h, stressed Wi-Fi & Wait-limit drops & Proof 10 s & Proof 60 s\\
+\midrule
+MeshCore, spaced &5,394&66.26\%&94.44\%\\
+MeshCore, spaced and bundled &0&86.22\%&97.20\%\\
+MediumFast, spaced &2,692&69.83\%&83.12\%\\
+MediumFast, spaced and bundled &0&78.68\%&84.81\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\capline{Drops cover 16 run-hours. Rates cover 12,426 inter-area DMs per row in eight scored hours. Forwarding queues still overflowed 11 and 51 times respectively in the bundled runs.}
+\clearpage
+\section{Who gets a turn when a tower restarts?}
+Suppose four towns bring 500 applicants to a network whose operators still need to hear from existing residents. A new registration and a returning resident can both require a radio exchange, but the tower already knows where to listen for the resident. We use that knowledge to assign first attempts and protect later retries~\cite{register}.
+
+A separate simulation serves 352 residents on a 28-radio ring with four hubs, four busy towns and sixteen small cells. Traffic averages 8,392 planned DMs/h. At minute 135 of each four-hour run a backbone link fails for 15 minutes. The host runs the compiled R2 controller with 192 entries per outbound queue, six receive buffers and five transmit buffers for local Wi-Fi. Python handles admission and access. Applicants create control traffic only. Registration conveys no guarantee of an ongoing slot for chat.
+
+\subsection*{Appointments for new clients}
+Each town can borrow 332.288 ms per beat because this layout has no active long-range grant. Open registration budgets six alternating transmissions. Pre-issued credentials reduce this to a proof and a response. Scheduling the first request also avoids contention among invitees. Sites hold up to eight active public transactions. Other applicants wait at the client. A busy slot without a decode halves the attempt probability down to $1/1{,}024$. An empty slot doubles it up to one.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Entry policy & 15 min & 60 min & 105 min & TX seconds/run \\
+\midrule
+Open registration & 680 & 2,845 & 5,060 & 500.7 \\
+Pre-issued credentials & 2,102 & 8,673 & 11,999 & 358.3 \\
+Scheduled invitations & 7,420 & 11,998 & 12,000 & 189.4 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+\capline{Cumulative decoded grants for 12,000 applicants per policy. Each of 24 runs distributes 500 arrivals across four towns with no tower restart. Direct admission airtime sums transmissions across radios.}
+
+\subsection*{Protect residents who missed their first grant}
+Now all four hubs and four towns restart together at the cut, with 500 open applicants. The roster and queues survive. The old session ends immediately. After 30 seconds offline, each tower gives five ten-second beats to returning clients, starting with alarm devices. A client must present fresh proof and decode its new grant. Public first attempts wait six minutes after radio return. The next turn and every fourth thereafter go to residents, so the first public turn opens at 400 seconds.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,every node/.style={font=\small}]
+\foreach \x/\time/\stage in {0/{0--30 s}/{Offline},4.1/{30--80 s}/{Proof and grant},8.2/{80--400 s}/{Resident traffic},12.3/{From 400 s}/{Public claims open}}{
+\fill[pale,rounded corners=1.7pt] (\x,0) rectangle ++(3.65,1);
+\node[text=ink] at (\x+1.825,.73) {\bfseries\time};
+\node at (\x+1.825,.30) {\stage};}
+\foreach \x in {3.65,7.75,11.85}{\draw[->,ink] (\x,.5)--++(.45,0);}
+\end{tikzpicture}
+\end{center}
+\vspace{-8pt}
+\capline{Figure 5. Earliest access after power loss. A resident still needs a decoded grant. Durations are schematic.}
+
+Of 6,912 affected resident assignments across 24 runs, 6,910 returned by the end. Two never decoded a grant. Only 4,078 of 12,000 new applicants finished. Of 62,562 planned DMs in conversations opened during the cut, 62,407 confirmed by close. Regional posts reached listeners within a minute on 2,995 of 3,864 opportunities, against 3,271 with no restart or onboarding. Two of 1,152 critical reports missed their deadline.
+
+These simulations assume discovery has finished, residents can listen during recovery and the signed schedule can represent the roster. They charge control airtime and model authorization decisions. They do not execute a cryptographic handshake.
+\clearpage
+\section{What happens to messages already in flight?}
+When the same eight sites lose their volatile queues and proof caches, fresh traffic can give a misleading impression of recovery. Without added replay, 99.916\% of DMs submitted during the cut obtain proof by close. Yet 1,007 of the 3,247 DMs already awaiting proof at power loss never obtain it in time. We hold those pending messages fixed across policies and start the three-minute clock at power loss~\cite{cold}.
+
+\subsection*{Keep a copy at each endpoint}
+The client retains up to 32 outstanding DMs and 32 recently generated proofs. A receipt inquiry can carry the original sealed message. On a cache miss the tower can forward it again with the same logical identity and expiry. A duplicate at the recipient can elicit the saved proof without generating another reply. Late queries at about 25 and 40 minutes supplement earlier attempts. The original one-hour conversation deadline never moves.
+
+\subsection*{Stagger the first retry}
+The tower can poll a returning client for its oldest pending record. The device reports zero, one or at least two pending records in a 25-byte proof. Mandatory identity proofs have first claim on the uplink window. The tower allocates spare time in roster order, with at most one reserved retry per eligible client. The client must decode both a fresh grant and the poll. A missed poll wastes that turn. Each SF10 retry occupies 239.408 ms including the guard. Across 24 runs the tower received 1,548 of 1,724 attempts. These cost another 361.02 seconds of aggregate handset airtime. Normal downlinks remain closed for at least 80 seconds after power loss~\cite{stagger}.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Policy at the eight sites & Proof by 180 s & By close & Still missing \\
+\midrule
+Queues retained & 2,200 & 3,182 & 65 \\
+Queues lost, ordinary recovery & 1,558 & 2,240 & 1,007 \\
+Client replay and late queries & 1,760 & 3,166 & 81 \\
+Also reserve one retry & 2,162 & 3,205 & 42 \\
+Also query if unpolled & 2,198 & 3,191 & 56 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+\capline{Each row follows the same 3,247 pending DMs over 24 paired runs. The last three policies also let publishers and delayed sensors contend in unused control time. The final row builds on one reserved retry.}
+
+\subsection*{Where the three-minute target fails}
+One reserved retry gained 402 early confirmations over client replay, or 12.38 percentage points. Resampling whole paired runs 2,000 times gives a descriptive 95\% interval of 10.45 to 14.22 points. The 1,085 cases still pending at three minutes split into 515 without delivery and 570 delivered without proof. For 170, a required endpoint still lacked normal service. Even perfect subsequent transfers with those release times could confirm at most 94.76\% by three minutes.
+
+Early recovery also changes who can reply. In the first three minutes the number of new submissions rose from 9,117 to 9,589 while deliveries within ten seconds fell from 2,836 to 2,831. With only a hub and town restarting, the gain was 22 of 1,161 pending DMs across eight runs and the paired interval included zero. Reserve the extra retry for further study of coordinated failures.
+\clearpage
+\section{Can a mesh change its long path first?}
+A same-protocol tunnel carries opaque frames across a LoRaCell backbone. A shared chat gateway serves a different purpose. It accepts messages addressed to itself and originates new messages on the other network. These two services require different permissions and give users different evidence of delivery.
+
+\subsection*{A shared contact changes who can read the text}
+A legacy user can send \texttt{@1207 Trail open?} to a verified gateway contact. Its fixed region and network supply the missing fields. An opted-in LoRaCell correspondent sees the gateway and the sender's directory extension. Every reply names a destination. The gateway reads the text. Both parties must accept that trust boundary. Group export needs separate authorization. Connecting MeshCore directly to Meshtastic requires a radio on each preset~\cite{shared}.
+
+In eight simulated runs, 1,914 of 1,920 MeshCore messages returned a first-leg acknowledgment within a minute. Every one preceded receipt by the LoRaCell user. Only 1,864 messages reached that user in the minute. The gateway can send a separate notice after observing the matching endpoint proof. Of 466 requested notices, 431 reached the sender within 180 seconds. A separate mixed-network audit found that the reverse service could report a legacy acknowledgment even with all 64 notice slots occupied. That capacity check remains open. A gateway status never counts as native proof~\cite{audit}.
+
+\subsection*{A tunnel keeps the original protocol}
+The following migration comparison starts with 28 LoRaCell radios, one legacy radio in each of four areas and four intermediate repeaters. The areas have 24, 8, 8 and 24 legacy users. The operator selects one path per service and excludes overlapping channels. Each tunnel record carries a two-byte link label, a two-byte serial, remaining hops and length. It can wait up to 30 seconds in a 16-record queue and cross three hops. A 256-entry history retains ingress identities for 60 seconds. The gateway forwards once per branch. It cannot issue a user receipt~\cite{gateway}.
+
+For a MeshCore packet estimated at $a$ ms with $h$ relay hashes, the modeled first timer is $500+(6a+250)(h+1)$ ms. Our 16-byte text allows 5.436 s at three hashes and 4.202 s at two. Removing a relay gives the receipt less time. The model allows three client attempts. Meshtastic MediumFast allows five source attempts and three per learned intermediate hop. Overhearing a relay can stop a timer without earning delivery credit~\cite{mc,mt}.
+
+\subsection*{Measure what the sending client can observe}
+Each legacy user offers six independent DMs, one group post and three background frames per hour on average. Half the DMs leave the area in expectation. The surge multiplies chat and group posts by four. Unlike the native conversations on page 7, a missing DM cannot suppress later offers.
+
+The study includes 1,280 trials on eight fixed native traces and 392 coupled to the controller on four paired seeds. Only the latter let gateway work compete with native traffic. A local exchange costs 3 ms with 0.1\% loss. Sharing a fresh frame adds erasure probability $1-0.97^{\Delta t/T}$ for added airtime $\Delta t$ and $T=203.008$ ms. This exposure applies to the entire frame~\cite{migration}.
+\clearpage
+\section{What improves as operators move traffic?}
+The surge offers 1,536 legacy DMs and 256 group posts per hour alongside about 8,422 native DMs/h. Four paired runs give 6,130 DMs between areas over eight scored hours. Only an endpoint proof arriving within a minute counts toward the hourly rate. The last column counts remote listeners reached within a minute. All rows include the 15-minute LoRaCell link cut. The original repeaters retain their own working path \cite{migration}.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+MeshCore US, changed service & Proofs/h & First timer & Proof 10 s & Proof 60 s & Group\\
+\midrule
+Original repeaters &439.0&26.6\%&38.0\%&57.3\%&40.1\%\\
+One group only &463.0&29.1\%&41.4\%&60.4\%&69.0\%\\
+One busy DM route only &582.0&29.9\%&51.9\%&76.0\%&45.3\%\\
+Busy route, group and one pair &597.3&41.7\%&56.6\%&77.9\%&72.2\%\\
+Full, spare space on existing links &742.5&33.5\%&76.4\%&96.9\%&83.3\%\\
+Full, dedicated 216-byte ring &743.6&53.8\%&86.2\%&97.0\%&82.5\%\\
+Full, dedicated 128-byte ring &745.3&69.9\%&90.1\%&97.3\%&82.9\%\\
+\midrule
+Meshtastic MediumFast & & & & & \\
+\midrule
+Original repeaters &509.5&27.7\%&46.5\%&66.5\%&44.3\%\\
+One group only &521.5&30.3\%&49.3\%&68.1\%&69.5\%\\
+Full, spare space on existing links &644.4&41.9\%&67.7\%&84.1\%&80.8\%\\
+Full, dedicated 216-byte ring &654.6&63.4\%&79.7\%&85.4\%&83.9\%\\
+Full, dedicated 128-byte ring &656.0&72.5\%&82.9\%&85.6\%&84.0\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\capline{First timer means the original attempt's receipt arrived within its estimated timer. The 10 s and 60 s columns include late proofs and client attempts. They count each intended DM once.}
+
+\subsection*{Why shorten the turn?}
+The ring adds one dedicated backhaul radio per hub and retires four intermediate repeaters. Alternating disjoint pairs let each link exchange in both directions six times per beat with a 216-byte frame, or ten times with a 128-byte frame. At SF9 and 500 kHz, the smaller frame and guard fit in 233.008 ms. Forty 250 ms turns fit in ten seconds. After both headers the smaller frame leaves 98 bytes for legacy data. The largest modeled record uses 96 bytes. The simulation rejects oversize records on the compact ring.
+
+\subsection*{Do the receipts support a reliability claim?}
+The compact ring delivered 6,091 MeshCore DMs and returned 5,962 proofs. The 168 missing confirmations comprised 39 missed deliveries and 129 deliveries without proof. The Meshtastic model delivered 6,111 and returned 5,248. Only 19 DMs failed to arrive, while 863 lacked proof after arrival. Increasing throughput alone cannot resolve that discrepancy. Neither configuration reached 99\% confirmed legacy service.
+
+\subsection*{What happened to the native workload?}
+All 24 compact dedicated trials with ordinary Wi-Fi reproduced their paired native DM and alarm outcome digests. The surge control confirmed 67,081 of 67,374 native DMs and received 55,561 of 56,320 sensor readings. For MeshCore, legacy transmit time fell from 2,126 to 1,094 radio-seconds per hour. The new ring added 376. These sums across radios do not measure occupancy at a particular receiver.
+
+\clearpage
+\section{Which design should advance?}
+Place access capacity where demand peaks. With 28 radios, aggregate confirmation exceeded 99\% under shifting demand. Three of twelve original runs fell short, as did four with an explicit repair order. Protect returning residents before admitting new users. Retain pending messages at their endpoints. Even the best early recovery policy here left more than three in ten without proof at three minutes.
+
+For an existing mesh, move one selected group over a single path first. The compact dedicated ring warrants further simulation when an operator can retire repeaters. Shared chat requires separate consent and a bounded return service. Reserve a notice slot for each requested report and consume it once on a matching acknowledgment. The unresolved capacity failure prevents a claim for that service under load. Neither gateway model establishes firmware compatibility.
+
+\subsection*{Verification and reproduction}
+An observer checked six retry runs by reconstructing first recipient decodes, proof creation and final sender decodes. It shares the simulator's radio events, so agreement cannot rule out a common error in the loss model. Earlier selective repeats sometimes reused the preceding channel. The onboarding model checks the last transmitted channel and recorded no such conflict in 75,231 optional transmissions across four audits~\cite{register,stagger,audit}. These checks cannot establish physical timing or isolation.
+
+Use Python 3.11 and a C11 compiler. For page 7 pool \texttt{plus} service rows by traffic and plan. Compare the ordered replay separately on the same seeds and topologies. For pages 10--11 use the pooled 24-run panels, keeping the eight two-site runs separate. The migration sweep uses \path{tools/loracell_migration.py} with \texttt{-{}-engine all}. Each table has its own denominator.
+
+\begingroup
+\footnotesize\raggedright
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\bibitem{qk} J. Yantis. Baseline and schedules. \path{docs/qk-cell-v1.md}, \path{docs/qk-control.md}, \path{docs/qk-standby.md}.
+\bibitem{lcNames} J. Yantis. \path{docs/loracell-interregion.md}, \path{tools/loracell_interregion.py} and \path{tools/qk_cell.py}.
+\bibitem{lcEntry} J. Yantis. \path{docs/loracell-peering.md} and \path{docs/loracell-peering-entry.csv}. Use \texttt{paced} and \texttt{long}.
+\bibitem{lcRouting} IETF. \href{https://www.rfc-editor.org/rfc/rfc4632.html\#section-5.1}{Aggregation (RFC 4632, \S5.1)}, \href{https://www.rfc-editor.org/rfc/rfc3031.html\#section-3.1}{labels (RFC 3031, \S3.1)} and \href{https://www.rfc-editor.org/rfc/rfc8212.html\#section-3}{explicit policy (RFC 8212, \S3)}.
+\bibitem{lcRoutes} J. Yantis. \path{docs/loracell-routes-seeds.csv} and \path{docs/loracell-routes-operators-seeds.csv}.
+\bibitem{lcMemory} J. Yantis. \path{docs/loracell-memory.csv}, \path{docs/loracell-memory-peaks.csv}, \path{docs/loracell-controller-model.md}.
+\bibitem{lcBoard} Heltec Automation.
+\href{https://wiki.heltec.org/docs/devices/open-source-hardware/esp32-series/lora-32/wifi-lora-32-v4/}{WiFi LoRa 32 V4 specifications}, ESP32-S3R2 version.
+\bibitem{lcQueues} J. Yantis. R2. \path{tools/loracell_r2/controller.c}, \path{docs/loracell-r2.md} and \path{docs/loracell-r2-seeds.csv}.
+\bibitem{recovery} J. Yantis. Regional comparison and repair order sensitivity. \path{docs/loracell-refresh/loracell-busy-seeds.csv} and \path{docs/loracell-refresh/loracell-repair-order.csv}.
+\bibitem{venues} J. Yantis. Two-venue capacity and shared cells. \path{docs/loracell-venues.csv} and \path{docs/loracell-pool.csv}.
+\bibitem{outage} J. Yantis. Weak-client recovery. \path{docs/loracell-outage.csv}. Matched \texttt{plus}, fresh \texttt{plus} and fresh \texttt{double} trials.
+\bibitem{register} J. Yantis. Protected admission. \path{docs/loracell-onboarding/findings.md} and \path{summary.csv} in that directory.
+\bibitem{cold} J. Yantis. Lost queues. \path{docs/loracell-cold/summary.csv}, pooled eight-site panel.
+\bibitem{stagger} J. Yantis. Reserved retries. \path{docs/loracell-stagger/summary.csv}, \path{paired.csv} and \path{audits.json}.
+\bibitem{shared} J. Yantis. Shared chat. \path{docs/loracell-gateway.md} and \path{docs/loracell-gateway.csv}.
+\bibitem{audit} J. Yantis. \path{docs/loracell-simulator-verification.md}. Native observer and gateway notice audit.
+\bibitem{gateway} J. Yantis. Best-effort tunnels. \path{tools/loracell_compat.py} and \path{docs/loracell-compat.md}.
+\bibitem{mc} MeshCore, \href{https://github.com/meshcore-dev/MeshCore/blob/main/src/helpers/BaseChatMesh.cpp}{BaseChatMesh, message construction} and \href{https://github.com/meshcore-dev/MeshCore/blob/main/examples/companion_radio/MyMesh.cpp}{companion direct timeout}. Attempts are modeled.
+\bibitem{mt} Meshtastic firmware, \href{https://github.com/meshtastic/firmware/blob/develop/src/mesh/ReliableRouter.cpp}{ReliableRouter}, \href{https://github.com/meshtastic/firmware/blob/develop/src/mesh/NextHopRouter.cpp}{NextHopRouter} and \href{https://github.com/meshtastic/firmware/blob/develop/src/mesh/RadioInterface.cpp}{RadioInterface}. MediumFast model.
+\bibitem{migration} J. Yantis. Migration. \path{docs/loracell-migration.csv} and \path{docs/loracell-migration-seeds.csv}.
+\end{thebibliography}
+\endgroup
+{\footnotesize Copyright \copyright\ 2026 Jonathan Yantis. Manuscript and original figures licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}
+\end{document}

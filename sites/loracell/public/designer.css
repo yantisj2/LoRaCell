@@ -1,0 +1,264 @@
+:root {
+  --peer: #63518a;
+  --gold: #ffd16b;
+  --water: #a8cfda;
+  --cut: #943b28;
+}
+.mast { padding-block: 16px }
+.mast nav { display: flex; gap: 1.6rem }
+.designer-title { display: flex; gap: 4%; align-items: center; justify-content: space-between; padding-block: 32px }
+.designer-title h1 { font-size: 2.85rem }
+.designer-title p { margin: 0; max-width: 41ch; color: var(--muted); line-height: 1.5 }
+main { padding-bottom: 3rem }
+.estimate-title strong, .estimate-labels b, #editor dd { font-variant-numeric: tabular-nums }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  padding: .45rem .8rem;
+  min-height: 42px;
+  font: 550 .9rem/1.25 "Schibsted Grotesk", sans-serif;
+  background: transparent;
+  color: var(--forest);
+  border: 1px solid #83998e;
+  border-radius: 7px;
+  cursor: pointer;
+}
+button svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+button:hover:enabled { background: var(--mist); border-color: var(--pine) }
+button:disabled { cursor: default; color: var(--muted); border-color: var(--line) }
+button.primary { color: white; background: var(--pine); border-color: var(--pine); padding-inline: 1.25rem; gap: .9rem }
+button.primary:hover { background: var(--forest); border-color: var(--forest) }
+#steps { display: grid; grid-template-columns: repeat(5, 1fr); margin-bottom: 1.65rem }
+#steps button {
+  gap: .6rem;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  border-radius: 0;
+  padding: .8rem 0;
+  font-size: 1rem;
+  color: var(--muted);
+}
+#steps span { border-radius: 50%; background: var(--mist); width: 26px; line-height: 26px; font-size: .88rem }
+#steps [aria-current] { color: var(--forest); border-color: var(--pine); font-weight: 650 }
+#steps [aria-current] span { background: var(--forest); color: white }
+.designer-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 33%); gap: 4% }
+.designer-visual, #editor { min-width: 0 }
+.terrain { background: var(--mist); border-radius: 12px; overflow: hidden }
+#districts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 20px 24px 12px; gap: 8% }
+.district, .estimate-title, .estimate-labels, .peer-line, .inline, .acl, .actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+}
+.district > div { min-width: 0; line-height: 1.35 }
+.district strong { font-size: 1.15rem; overflow-wrap: anywhere; display: block }
+.district span { color: var(--muted); font-size: .84rem }
+.district button { background: white; padding: .35rem .6rem; flex-shrink: 0; min-height: 38px }
+#plot { position: relative; height: clamp(255px, min(23vw, 32vh), 335px) }
+#plot svg { position: absolute; width: 100%; height: 100%; inset: 0 }
+#plot .contours { opacity: .52 }
+.river { fill: none; stroke: var(--water); stroke-width: 10 }
+#routes { fill: none; stroke: var(--pine); stroke-width: 3.5 }
+#routes path { vector-effect: non-scaling-stroke }
+#routes .clear { stroke: var(--mist); stroke-width: 7 }
+#routes .peer { stroke: var(--peer); stroke-dasharray: 9 5 }
+#routes .failed { stroke: var(--cut); stroke-dasharray: 3 8 }
+.tower, .link-no {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--forest);
+  border: 2px solid white;
+  color: white;
+  font-size: 1rem;
+  font-weight: 650;
+  padding: 0;
+  height: 46px;
+  width: 46px;
+}
+.tower.isolated { background: white; color: var(--cut); border: 3px dashed var(--cut) }
+.tower.hub { background: var(--gold); border-color: var(--forest); color: var(--forest) }
+.tower:hover:enabled, .tower[aria-pressed=true] { background: white; color: var(--forest); outline: 2px solid var(--forest); outline-offset: 2px }
+.tower[aria-pressed=true] { border: 3px solid var(--gold) }
+.tower:focus-visible { outline: 3px solid var(--peer); outline-offset: 3px }
+.link-no { left: 50%; background: var(--peer); height: 28px; width: 34px; display: grid; place-items: center; font-size: .78rem; border-radius: 6px }
+.link-no.cut { background: var(--cut) }
+.route-key { display: flex; align-items: center; justify-content: center; gap: 1.6rem; font-size: .84rem; padding-block: .6rem 1rem }
+.route-key span::before { content: ""; display: inline-block; width: 30px; border-top: 3px solid var(--pine); vertical-align: middle; margin-right: .5rem }
+.route-key span + span::before { border-top: 3px dashed var(--peer) }
+#hint { font-size: .9rem; color: var(--forest); margin-block: .6rem 1.25rem; line-height: 1.45 }
+#estimate { border-top: 1px solid var(--line); padding-top: .9rem }
+.estimate-title h2 { font-size: 1.18rem; font-weight: 550; letter-spacing: -.02em }
+.estimate-title strong { font-size: 1.42rem; color: var(--forest) }
+.estimate-title span { font-size: 1rem; font-weight: 450 }
+.estimate-bar { display: flex; height: 11px; margin-block: .5rem; overflow: hidden; border-radius: 2px }
+.estimate-bar i, .estimate-labels span::before { background: var(--pine) }
+.estimate-bar i:nth-child(2), .estimate-labels span:nth-child(2)::before { background: #508398 }
+.estimate-bar i:last-child, .estimate-labels span:last-child::before { background: var(--peer) }
+.estimate-labels { font-size: .88rem }
+.estimate-labels span::before { content: ""; display: inline-block; width: .65rem; height: .65rem; margin-right: .35rem }
+.estimate-labels b { margin-left: .36rem }
+.assumptions { font-size: .9rem; margin-top: .85rem; color: var(--muted) }
+.assumptions p { margin-block: 0 1rem }
+#editor { line-height: 1.5; overflow-wrap: anywhere }
+#editor h2 { font-size: 1.85rem }
+#editor > p { margin-block: .65rem 1.25rem; color: var(--muted) }
+#editor .aside, #blocked, .warning, #editor #decision { font-size: .9rem }
+#editor label { display: block; margin-top: 1rem; font-size: .93rem }
+#editor small { color: var(--muted); font-weight: 450; margin-left: .5rem; font-size: .84rem }
+input[type=text] {
+  display: block;
+  width: 100%;
+  margin-top: .35rem;
+  padding: .6rem .85rem;
+  height: 46px;
+  border: 1px solid #83998e;
+  border-radius: 7px;
+  font: 400 1rem/1.35 "Schibsted Grotesk", sans-serif;
+  color: var(--ink);
+  background: white;
+  cursor: text;
+}
+.name-row, .test-fields { display: grid; grid-template-columns: minmax(0,1fr) 5.4rem; gap: .8rem }
+.actions { margin-top: 1.35rem; padding-top: 1.25rem; border-top: 1px solid var(--line) }
+.actions .primary { margin-left: auto }
+.link-list, .peer-line { padding: 1rem 0; border-top: 1px solid var(--line) }
+#editor h3 { font-size: 1.06rem; line-height: 1.35 }
+.link-list > span { font-size: .88rem; color: var(--muted) }
+.link-list > div, #blocked, .peer-line > div { display: flex; flex-wrap: wrap; gap: .4rem }
+.link-list > div { margin-top: .5rem }
+.link-list button, .peer-line button, .acl button, #blocked button { font-size: .84rem; padding: .4rem .6rem; min-height: 38px }
+.link-list button span { transform: rotate(45deg); display: flex }
+.warning, .link-list .warning { color: var(--cut) }
+#editor .check, #editor .inline { display: flex; align-items: center; gap: .6rem; min-height: 42px; margin-top: 0 }
+#editor .inline { border-bottom: 1px solid var(--line); padding-block: .3rem 1rem; margin-bottom: 1rem }
+.inline select { width: 9.3rem; margin: 0 }
+.test-fields { grid-template-columns: 1fr 1fr }
+.test-fields label { min-width: 0 }
+#editor .test-fields label { margin-top: .45rem }
+#blocked { margin-top: .4rem; color: var(--muted) }
+#editor dl { font-size: .95rem }
+#editor dd { text-align: right }
+@media (prefers-reduced-motion: no-preference) {
+  .tower { transition: color .15s, background .15s }
+}
+@media (min-width: 911px) and (max-height: 810px) {
+  .designer-title { padding-block: 18px }
+  #steps { margin-bottom: 1.15rem }
+  .mast { padding-block: 10px }
+  #hint { margin-bottom: .7rem }
+}
+@media (max-width: 1060px) {
+  .designer-title h1 { font-size: 2.3rem }
+  .designer-title p { max-width: 35ch }
+  .designer-workspace { gap: 3% }
+  #districts { padding-inline: 16px; gap: 6% }
+}
+@media (max-width: 910px) {
+  .designer-workspace { display: flex; flex-direction: column; gap: 1.5rem }
+  .designer-title { display: block; padding-block: 1.25rem .65rem }
+  .designer-title p { max-width: none; margin-top: .65rem }
+  #editor { padding-bottom: .5rem }
+  #districts { padding: 16px 20px 8px }
+  #steps { margin-bottom: 1.1rem }
+}
+@media (max-width: 640px) {
+  .mast { display: flex; gap: .5rem; padding-block: 10px }
+  .mast nav { display: flex; gap: .8rem }
+  .mast nav [aria-current] { display: none }
+  .designer-title h1 { font-size: 2rem }
+  .designer-title p { font-size: .94rem }
+  #steps button { display: grid; justify-items: center; font-size: .8rem; gap: .35rem; padding-block: .6rem }
+  #steps span { font-size: .8rem; line-height: 22px; width: 22px }
+  #districts { gap: 6%; padding: 12px 14px 4px }
+  .district { display: grid; align-content: space-between; gap: .35rem }
+  .district span { font-size: .78rem }
+  .district strong { font-size: 1rem }
+  .district button { justify-self: start; min-height: 36px; font-size: .84rem }
+  #plot { height: 225px }
+  .tower { width: 38px; height: 38px; min-height: 38px; font-size: .86rem }
+  .link-no { width: 28px; height: 24px; font-size: .7rem }
+  .route-key { padding-block: .45rem .75rem; font-size: .78rem; gap: 1rem }
+  .route-key span::before { width: 22px }
+  #hint { font-size: .84rem; margin-block: .5rem .85rem }
+  #estimate { padding-top: .65rem }
+  .estimate-title h2, .estimate-title strong { font-size: 1rem }
+  .estimate-title strong { white-space: nowrap }
+  .estimate-title span, .estimate-labels, .assumptions { font-size: .8rem }
+  .estimate-labels b { display: block; margin-left: 1rem }
+  .estimate-labels span::before { width: .55rem; height: .55rem }
+  .assumptions { margin-top: .45rem }
+  .assumptions summary { padding-block: .65rem }
+  #editor h2 { font-size: 1.55rem }
+  .peer-line { flex-wrap: wrap }
+}
+@media (max-width: 380px) {
+  #steps button, .estimate-labels { font-size: .74rem }
+  #districts { gap: 4%; padding-inline: 10px }
+  .district span { font-size: .73rem }
+  .estimate-title { flex-wrap: wrap; gap: .25rem }
+  .estimate-labels { gap: .25rem }
+  #editor small { margin-left: .22rem }
+}
+@media (forced-colors: active) {
+  #routes path { stroke: CanvasText }
+  #routes .clear { stroke: Canvas }
+  .tower[aria-pressed=true], #steps [aria-current] { outline: 3px solid Highlight }
+}
+
+/* The capacity page uses the same in-memory network and diagram. */
+#steps[hidden], .planning .cap-entry { display: none }
+.cap-entry { display: inline-flex; align-items: center; gap: .4rem; font-size: .94rem; font-weight: 550; margin-top: .7rem }
+.cap-entry svg { fill: none; stroke: currentColor; stroke-width: 1.5 }
+.planning .designer-title { border-bottom: 1px solid var(--line); margin-bottom: 1.5rem }
+.planning #plot { height: clamp(265px, min(25vw,36vh), 355px) }
+#routes .pick-link { stroke: transparent; stroke-width: 24; pointer-events: stroke; cursor: pointer }
+#routes .added { stroke-width: 6 }
+#routes .selected { stroke: var(--peer); stroke-width: 6 }
+.tower small { position: absolute; top: -8px; right: -14px; font-size: .75rem; padding: .1rem .28rem; background: var(--forest); color: white; border: 1px solid white; border-radius: 5px }
+button.link-no { min-height: 0; padding: 0 }
+button.link-no:hover:enabled { background: var(--forest); color: white }
+button.link-no[aria-pressed=true] { outline: 3px solid var(--peer); outline-offset: 2px }
+#editor .capacity-table { min-width: 0; font-size: .9rem; width: 100%; margin: 1.1rem 0 .8rem; font-variant-numeric: tabular-nums }
+.capacity-table caption { text-align: left; color: var(--ink); font-weight: 550; font-size: .96rem; padding-bottom: .5rem }
+#editor .capacity-table :is(th,td) { position: static; background: transparent; padding: .34rem .4rem; white-space: nowrap; text-align: right }
+#editor .capacity-table :is(th,td):first-child { text-align: center }
+.capacity-table .chosen { background: var(--mist); font-weight: 600; color: var(--forest) }
+.capacity-table button { padding: .25rem .75rem; min-height: 36px; width: 100% }
+.capacity-table [aria-pressed=true] { background: var(--forest); color: white }
+.capacity-table button[aria-pressed=true]:hover { background: var(--pine) }
+.radio-summary { border-block: 1px solid var(--line); padding-block: .85rem }
+.radio-summary strong { font-size: 1.08rem; color: var(--forest) }
+.radio-summary p { font-size: .88rem; margin-top: .3rem; color: var(--muted) }
+.planning .actions { border: 0; padding: 0; margin-top: 1rem; font-size: .95rem }
+.upgrades { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: 1rem }
+.upgrades button { font-size: .82rem; padding: .36rem .5rem; min-height: 36px }
+@media (max-width: 910px) {
+  .planning .designer-title { margin-bottom: .8rem }
+  .planning #plot { height: 240px }
+  .planning .designer-workspace { gap: 1rem }
+}
+@media (max-width: 640px) {
+  .mast nav { gap: .5rem }
+  .mast nav a { font-size: .83rem }
+  .planning #plot { height: 216px }
+  .planning .designer-title p { display: none }
+  .planning #editor { scroll-margin-top: .4rem }
+  .planning #districts { padding-top: .7rem }
+  .planning .district button { display: none }
+  .planning .district { display: flex }
+  .planning .district span { display: block }
+  .capacity-table td { font-size: .86rem }
+  #editor .capacity-table :is(th,td) { padding-inline: .16rem }
+}
+@media (max-width: 380px) {
+  .mast .brand { font-size: 1.12rem; gap: .25rem }
+  .mast nav a { font-size: .78rem }
+  #editor .capacity-table { font-size: .8rem }
+}
+
+.planning .suggested { display: inline-flex; font-size: .9rem; margin-top: .65rem; text-align: left; color: var(--pine); line-height: 1.35; font-weight: 550 }
+.planning .district button:disabled { display: none }

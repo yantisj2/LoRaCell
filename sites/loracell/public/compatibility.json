@@ -1,0 +1,20 @@
+{
+  "canonical": "https://loracell.net/compatibility.html",
+  "title": "MeshCore and Meshtastic compatibility · LoRaCell 1G",
+  "description": "Explore proposed MeshCore and Meshtastic tunnels, shared gateway contacts and group bridges. Compare simulated migration strategies across 24 sites.",
+  "scope": "LoRaCell 1G proposes scheduled messaging over LoRa. Results come from simulations. Hardware operation, field coverage and compatibility with deployed radios remain unverified.",
+  "question": "Does a gateway acknowledgement prove delivery?",
+  "answer": "It may only mean the gateway heard a message. The proposed MeshCore and Meshtastic bridges need a separate recipient receipt to confirm end-to-end delivery.",
+  "simulation": "In one simulated MeshCore exchange, 1,914 of 1,920 acknowledgements returned within a minute, but only 1,864 messages reached the LoRaCell recipient in that time.",
+  "details": "https://loracell.net/compatibility.html#chat",
+  "results": "https://loracell.net/results.json",
+  "paired_replay": "https://loracell.net/loracell-repair-order.csv",
+  "paper": {
+    "title": "Scaling LoRa Networks with LoRaCell 1G",
+    "author": "Jonathan Yantis",
+    "edition": 2,
+    "date": "2026-12-30",
+    "pages": 14,
+    "url": "https://loracell.net/loracell-1g-scaling-v2.pdf"
+  }
+}

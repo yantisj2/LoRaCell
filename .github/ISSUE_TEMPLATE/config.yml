@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Operator reports
+    url: https://github.com/yantisj2/LoRaCell/discussions/categories/operator-reports
+    about: Share anonymized traffic and delivery rates from a network you run.
+  - name: Questions and answers
+    url: https://github.com/yantisj2/LoRaCell/discussions/categories/q-a
+    about: Ask about simulator setup, results or the proposed protocol.
+  - name: Design ideas
+    url: https://github.com/yantisj2/LoRaCell/discussions/categories/ideas
+    about: Discuss a protocol change or propose a scenario to model.

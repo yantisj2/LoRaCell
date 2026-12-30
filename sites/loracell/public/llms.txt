@@ -1,0 +1,20 @@
+# LoRaCell 1G
+
+> LoRaCell 1G proposes scheduled messaging over LoRa. Results come from simulations. Hardware operation, field coverage and compatibility with deployed radios remain unverified.
+
+## Guides
+
+- [LoRaCell 1G · A cellular network built on LoRa](https://loracell.net/) · Explore LoRaCell, a proposed cellular network over LoRa. Plan tower links, see how MeshCore and Meshtastic gateways could work and compare simulated traffic.
+- [Repeater operator guide · LoRaCell 1G](https://loracell.net/operators.html) · Explore a phased upgrade for MeshCore and Meshtastic repeater networks. Compare scheduled routes, message receipts and radio capacity in the LoRaCell simulations.
+- [MeshCore and Meshtastic compatibility · LoRaCell 1G](https://loracell.net/compatibility.html) · Explore proposed MeshCore and Meshtastic tunnels, shared gateway contacts and group bridges. Compare simulated migration strategies across 24 sites.
+- [Regional network designer · LoRaCell 1G](https://loracell.net/designer.html) · Model LoRaCell tower links, inter-network roaming, traffic policies and a peering link failure.
+
+## Research
+
+At 8,439 planned direct messages per hour across 24 sites, 28 radios delivered 201,551 of 202,536 planned messages. Senders got 157,203 receipts within a minute and 200,876 by the deadline one hour after each conversation began. With both 24 and 28 radios, 9/12 runs reached 99% confirmation. Serving the oldest transmission first on tied retries reduced both to 8/12. With 36 radios, 0/12 reached 99% in either test. With 48, 10/12 did. Where the radios serve clients matters as well as how many are installed.
+
+- [Scaling LoRa Networks with LoRaCell 1G](https://loracell.net/loracell-1g-scaling-v2.pdf) · Jonathan Yantis · Second edition · 30 December 2026 · 14 pages
+- [Simulated deliveries and receipts](https://loracell.net/results.json)
+- [Original trials](https://loracell.net/loracell-service-seeds.csv) · Jonathan Yantis · CC BY 4.0
+- [Paired retry CSV](https://loracell.net/loracell-repair-order.csv) · Jonathan Yantis · CC BY 4.0
+- [Page summaries in Markdown and JSON](https://loracell.net/agent-formats.json)

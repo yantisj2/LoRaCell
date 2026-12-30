@@ -1,0 +1,89 @@
+{
+  "scope": "LoRaCell 1G proposes scheduled messaging over LoRa. Results come from simulations. Hardware operation, field coverage and compatibility with deployed radios remain unverified.",
+  "paper": {
+    "title": "Scaling LoRa Networks with LoRaCell 1G",
+    "author": "Jonathan Yantis",
+    "edition": 2,
+    "date": "2026-12-30",
+    "pages": 14,
+    "url": "https://loracell.net/loracell-1g-scaling-v2.pdf"
+  },
+  "source": "https://loracell.net/loracell-repair-order.csv",
+  "original_source": "https://loracell.net/loracell-service-seeds.csv",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "creator": "Jonathan Yantis",
+  "planned_per_hour": 8439,
+  "scenario": "24 sites, 416 clients, demand shifting between towns, four runs each on star, line and ring networks.",
+  "threshold_percent": 99,
+  "deadline": "One hour from the opening direct message in each conversation.",
+  "definitions": {
+    "planned": "All six planned turns count even if an earlier loss prevents a reply.",
+    "delivered": "Messages that reached the recipient.",
+    "confirmed": "Receipts returned to the sender by the conversation deadline.",
+    "passed": "Runs with at least 99% of planned direct messages confirmed by the deadline.",
+    "oldest_first": "Paired replay that serves the oldest transmission first when retries tie."
+  },
+  "runs_per_layout": 12,
+  "layouts": [
+    {
+      "radios": 24,
+      "placement": "One radio at each site.",
+      "planned": 202536,
+      "original": {
+        "delivered": 201386,
+        "confirmed": 200667,
+        "confirmed_within_60s": 145373,
+        "passed": 9
+      },
+      "oldest_first": {
+        "confirmed": 200627,
+        "passed": 8
+      }
+    },
+    {
+      "radios": 28,
+      "placement": "Each hub gets a second radio.",
+      "planned": 202536,
+      "original": {
+        "delivered": 201551,
+        "confirmed": 200876,
+        "confirmed_within_60s": 157203,
+        "passed": 9
+      },
+      "oldest_first": {
+        "confirmed": 200842,
+        "passed": 8
+      }
+    },
+    {
+      "radios": 36,
+      "placement": "Three radios per hub and two per town. One town radio serves clients.",
+      "planned": 202536,
+      "original": {
+        "delivered": 185101,
+        "confirmed": 180481,
+        "confirmed_within_60s": 148048,
+        "passed": 0
+      },
+      "oldest_first": {
+        "confirmed": 180481,
+        "passed": 0
+      }
+    },
+    {
+      "radios": 48,
+      "placement": "Five radios per hub and three per town. Two town radios share private downlinks.",
+      "planned": 202536,
+      "original": {
+        "delivered": 201781,
+        "confirmed": 201140,
+        "confirmed_within_60s": 171873,
+        "passed": 10
+      },
+      "oldest_first": {
+        "confirmed": 201137,
+        "passed": 10
+      }
+    }
+  ]
+}

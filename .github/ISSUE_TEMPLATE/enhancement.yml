@@ -1,0 +1,18 @@
+name: Feature request
+description: Propose a specific change to the simulator, documentation or website.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Describe the use case and where you get stuck today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would success look like?
+      description: Suggest a change and a way to check whether it helps.
+    validations:
+      required: true

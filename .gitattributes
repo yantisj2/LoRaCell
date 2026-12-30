@@ -1,0 +1,9 @@
+* text=auto eol=lf
+# Preserve the exact bytes of the frozen reference and downloadable datasets.
+*.csv -text whitespace=cr-at-eol
+*.woff2 binary
+*.pdf binary
+*.png binary
+*.ico binary
+*.csv linguist-generated=true
+sites/loracell/public/*.json linguist-generated=true

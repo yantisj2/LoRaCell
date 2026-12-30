@@ -1,0 +1,3 @@
+# Optional browser checks and icon generation. The static site runs without Playwright.
+playwright==1.60.0
+Pillow>=10.4

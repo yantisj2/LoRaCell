@@ -1,0 +1,20 @@
+{
+  "canonical": "https://loracell.net/operators.html",
+  "title": "Repeater operator guide · LoRaCell 1G",
+  "description": "Explore a phased upgrade for MeshCore and Meshtastic repeater networks. Compare scheduled routes, message receipts and radio capacity in the LoRaCell simulations.",
+  "scope": "LoRaCell 1G proposes scheduled messaging over LoRa. Results come from simulations. Hardware operation, field coverage and compatibility with deployed radios remain unverified.",
+  "question": "How can a repeater group compare routes?",
+  "answer": "Choose two sites and a busy hour. Count planned messages, deliveries and receipts by the same deadline. Repeat the comparison with a backbone link down.",
+  "simulation": "In 32 simulated outages, conversations opened during a 15-minute break and involving a weak client accounted for 31,572 planned direct messages. Home rescue returned 315 additional receipts by the one-hour deadline. Only 71.76% were confirmed before restoration.",
+  "details": "https://loracell.net/operators.html#receipts",
+  "results": "https://loracell.net/results.json",
+  "paired_replay": "https://loracell.net/loracell-repair-order.csv",
+  "paper": {
+    "title": "Scaling LoRa Networks with LoRaCell 1G",
+    "author": "Jonathan Yantis",
+    "edition": 2,
+    "date": "2026-12-30",
+    "pages": 14,
+    "url": "https://loracell.net/loracell-1g-scaling-v2.pdf"
+  }
+}

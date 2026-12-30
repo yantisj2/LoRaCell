@@ -1,0 +1,40 @@
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.impeccable/
+artifacts/
+tools/loracell_r2/build/
+tools/loracell_r2/sdkconfig
+tools/loracell_r2/sdkconfig.old
+
+# Local development, credentials and build products
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.log
+.coverage
+*.egg-info/
+.vscode/
+.idea/
+.internal/
+.venv-*/
+node_modules/
+
+# Author review copies and typesetting output
+/papers/history/
+/papers/*-draft-*
+/papers/*.aux
+/papers/*.out
+/papers/*.synctex.gz
+/papers/*.toc
+
+# Derived from docs/ and papers/ by make site
+/sites/loracell/public/*.csv
+/sites/loracell/public/*.pdf
+/sites/loracell/public/data.js
+/sites/loracell/public/*-data.js
