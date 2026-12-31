@@ -71,10 +71,18 @@ def exercise(page,capture=False):
     assert page.locator('#overview a[href="operators.html"]').count() == 1
     assert page.locator('#overview a[href="designer.html"]').count() == 1
     assert page.locator('#overview a[href="compatibility.html"]').count() == 1
+    repo = "https://github.com/yantisj2/LoRaCell"
+    assert page.locator("header nav a").count() == 6
+    github = page.locator(f'header nav a[href="{repo}"]')
+    assert github.inner_text().strip() == "GitHub"
+    assert page.locator('#compare a[href="#regional"]').is_visible()
+    assert page.locator(f'#questions a[href="{repo}/discussions/categories/operator-reports"]').is_visible()
     expand("#build")
-    assert "make smoke" in page.locator("#build code").inner_text()
+    assert page.locator(f'#build a[href="{repo}/blob/main/docs/simulator.md"]').is_visible()
+    assert page.locator("#build code").inner_text() == "python3.11 tools/simulate.py"
     for width in (320, 390, 768, 961, 1440):
         page.set_viewport_size({"width": width, "height": 850})
+        assert github.is_visible()
         visible()
     page.locator("#build summary").click()
     page.locator('#overview a[href="#compare"]').click()
