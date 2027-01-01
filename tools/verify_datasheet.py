@@ -246,8 +246,14 @@ def check_native():
     import hashlib
     import json
     import loracell_r2 as r2
-    results = json.loads((DATA/'firmware-replay.json').read_text())
-    assert len(results)==2
+    results = json.loads((DATA/'firmware-replay-current.json').read_text())
+    published = json.loads((DATA/'firmware-replay.json').read_text())
+    # The first edition pins the original evidence. A portability fix changed
+    # one source file. Every reported outcome must still match that edition.
+    assert len(results)==len(published)==2
+    def outcomes(row):
+        return {k:v for k,v in row.items() if k!='native_sha256'}
+    assert list(map(outcomes,results))==list(map(outcomes,published))
     assert {(r['graph'],r['load']) for r in results}=={('ring','municipal'),('star','light')}
     for r in results:
         assert r['config']==pilot.profile(pilot.DEFAULT)

@@ -18,8 +18,14 @@ including blocked replies. A receipt must return to the sender before the
 conversation closes one hour after its opener. The 60 s clock starts when
 each DM becomes ready. Both runs delivered 384 of 384 alarms within 180 s.
 
-[Saved counters and source hashes](firmware-replay.json) include both
-trials. The [datasheet verifier](../../tools/verify_datasheet.py) checks
+[Current controller results](firmware-replay-current.json) cover both trials.
+The [first edition](firmware-replay.json) preserves the original hashes
+cited in the paper. The GCC build uses the unsigned sensor record size
+for the same 24-byte check. Fresh runs with GCC 16 and seed 61305
+matched both sets of counters and latency histograms. Only the hash of
+`regional.c` changed. Both datasets are CC BY 4.0, Jonathan Yantis.
+
+The [datasheet verifier](../../tools/verify_datasheet.py) checks
 these against the municipal profile, compiled sources and matching
 five-second rows in the [service table](service.csv). A fresh replay
 exits with an error if counters or latency histograms diverge.

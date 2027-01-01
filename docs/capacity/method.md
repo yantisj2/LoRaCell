@@ -67,7 +67,7 @@ python3.11 -B tools/verify_datasheet.py --replay --workers 4
 The [verifier](../../tools/verify_datasheet.py) validates the four pilot
 profiles, two-site turn spacing, regional slots, mobile settings and
 table sizes. It reconciles the [service split](qos-baseline.csv) and
-[controller results](firmware-replay.json) against the original runs.
+[controller results](firmware-replay-current.json) against the original runs.
 It recalculates the messaging, mobile, saturated-link,
 regional sensor and dedicated ATAK rows from their denominators. The
 second command reruns 21 selected cases on seed 61305 and checks the
