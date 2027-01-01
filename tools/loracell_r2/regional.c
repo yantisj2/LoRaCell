@@ -220,7 +220,7 @@ static void fill_lane(lc_queue *q, unsigned lane, uint64_t cutoff,
     unsigned passes = lane == LC_PROTECTED ? 2 : 1;
     for (unsigned copies = 0; copies < passes; ++copies) {
         uint8_t prev = LC_NONE, i = q->head[lane];
-        while (i != LC_NONE && b->n < LC_BATCH && b->bytes + 24 <= limit) {
+        while (i != LC_NONE && b->n < LC_BATCH && b->bytes + cost(LC_SENSOR) <= limit) {
             const lc_record *r = &q->records[i];
             uint8_t next = r->next;
             if (r->ready <= cutoff && (r->kind == LC_COPY) == copies &&
