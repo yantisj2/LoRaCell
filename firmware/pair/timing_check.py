@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from statistics import median
 
-from carrier import uplink, FIXTURE, TRAIN, calendar, layout
+from carrier import SPREAD, uplink, FIXTURE, TRAIN, calendar, layout
 
 # Previous PPS-witnessed QK5 calibration, fixed before the diagnostic trial.
 # Key: SF, data origin, data bytes. Values: forward (tower -> client) and
@@ -41,7 +41,7 @@ def estimate(h,t,n,order,hz,rate,pattern='base'):
     if (t if i else h)[4:8]!=[1,1,1,2] or (h if i else t)[4:8]!=[1,1,2,1]:
         return 'incomplete'
     key=(sf,origin,size)
-    if key not in LINK:
+    if pattern in SPREAD or key not in LINK:
         return 'uncalibrated'
     if not (0<=h[12]<=h[13]<=5 and 0<=ticks(t[11],t[10])<=4):
         return 'trigger'

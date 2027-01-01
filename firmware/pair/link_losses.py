@@ -93,7 +93,7 @@ def analyze(docs,target):
             require(not v[5] or sent is not False,'Client and tower disagree on transmission')
             irq=v[7-i]
             cause={0:'no_irq',32:'header',66:'crc',512:'timeout',2:'invalid'}.get(irq,hex(irq))
-            mapping='five' if pattern=='five' else 'swap' if d.carrier.swapped(b,pattern) else 'base'
+            mapping=pattern if pattern in d.carrier.FIVE else 'swap' if d.carrier.swapped(b,pattern) else 'base'
             phase=layout(n,p['order'],pattern)[0]%1000000//1000
             if sent is False:
                 cause='not_sent'

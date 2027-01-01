@@ -6,6 +6,8 @@
 #include "driver/gpio.h"
 #include "driver/mcpwm_cap.h"
 #include "hal/mcpwm_ll.h"
+#include "esp_attr.h"
+#include "hal/gpio_ll.h"
 #include "driver/i2c_master.h"
 #include "driver/uart.h"
 #include "esp_timer.h"
@@ -17,7 +19,13 @@
 #include "pair.h"
 // Share the SSD1315 bitmap font with the receive-only diagnostic.
 #include "render.c"
-static bool oled;
+#include "freertos/queue.h"
+#include "watch_display.h"
+#include <stdatomic.h>
+static QueueHandle_t frames;
+static atomic_uint frame_ok,frame_error;
+static unsigned start_ok,start_error;
+static char radio_capture;
 static i2c_master_dev_handle_t screen;
 static portMUX_TYPE edge_lock=portMUX_INITIALIZER_UNLOCKED;
 static int64_t latest;
@@ -42,13 +50,20 @@ static bool oled_start(void) {
 }
 
 static bool show(const uint8_t *pixels) {
+    static bool complete;
+    static uint8_t prior[1024];
+    bool dirty=!complete;
+    complete=false;
     uint8_t packet[129]={0x40};
     for (unsigned i=0;i<8;++i) {
+        if (!dirty && !memcmp(prior+128*i,pixels+128*i,128)) continue;
         const uint8_t row[]={0,(uint8_t)(0xb0+i),0,0x10};
         memcpy(packet+1,pixels+128*i,128);
         if (i2c_master_transmit(screen,row,sizeof row,30)!=ESP_OK ||
             i2c_master_transmit(screen,packet,sizeof packet,30)!=ESP_OK) return false;
     }
+    memcpy(prior,pixels,sizeof prior);
+    complete=true;
     return true;
 }
 
@@ -79,7 +94,7 @@ static bool captures(void) {
         mcpwm_capture_channel_config_t pin={.gpio_num=i?14:41,.prescale=1,.flags.pos_edge=1};
         mcpwm_capture_event_callbacks_t cb={.on_cap=latch};
         if (mcpwm_new_capture_channel(timer,&pin,&channel)!=ESP_OK ||
-            mcpwm_capture_channel_register_event_callbacks(channel,&cb,i?&oled:NULL)!=ESP_OK ||
+            mcpwm_capture_channel_register_event_callbacks(channel,&cb,i?&radio_capture:NULL)!=ESP_OK ||
             mcpwm_capture_channel_enable(channel)!=ESP_OK) return false;
     }
     // Exclusive timing bench. Third capture channel is software-only.
@@ -114,19 +129,42 @@ uint32_t edge(void) {
 void pair_idle(void) {vTaskDelay(1);}
 void restore(void) {}
 bool dio(void) {return gpio_get_level(GPIO_NUM_14);}
-void display(const panel *s,bool active) {
-    if (!oled) return;
-    static uint8_t p[1024];
-    panel v=*s;
-    strcpy(v.cell,active?"QK TEST":"UNASSIGNED");
-    render(&v,0,p);
-    if (active) {
-        memset(p+82,0,44);
-        memset(p+210,0,44);
-        text(p,86,2,"RF TEST",1);
+// The radio publishes one snapshot per second. Slow I2C or a missing
+// display can never hold the radio task waiting for a frame to finish.
+static void display_worker(void *arg) {
+    bool online=oled_start();
+    static uint8_t pixels[1024];
+    watch_view v;
+    for (;;) {
+        if (xQueueReceive(frames,&v,portMAX_DELAY)!=pdTRUE) continue;
+        watch_frame(&v,pixels);
+        // A failed write invalidates the page cache. The next snapshot
+        // redraws every page. Never reset shared power rails during a run.
+        if (online && show(pixels)) ++frame_ok;
+        else ++frame_error;
     }
-    if (!show(p)) oled=false;
 }
+void display(const panel *s,bool active) {
+    if (active) {
+        start_ok=frame_ok;
+        start_error=frame_error;
+        return;
+    }
+    watch_view v={.state=*s};
+    if (frames) xQueueOverwrite(frames,&v);
+}
+void display_watch(const panel *s,unsigned pattern,unsigned second,unsigned duration,
+                   unsigned turns,unsigned received,unsigned sats) {
+    watch_view v={*s,pattern,second,duration,turns,received,sats,true};
+    if (frames) xQueueOverwrite(frames,&v);
+}
+void display_result(unsigned id) {
+    char status[72];
+    snprintf(status,sizeof status,"U %08x %u %u %u",id,(unsigned)frame_ok-start_ok,
+             (unsigned)frame_error-start_error,frames!=NULL);
+    emit(status);
+}
+
 void emit(const char *s) {
     usb_serial_jtag_write_bytes(s,strlen(s),10);
     usb_serial_jtag_write_bytes("\n",1,10);
@@ -174,7 +212,7 @@ void radio_off(void) {
 }
 // Read the hardware counter through the PToB fine-clock capture path.
 // Channel 2 has no interrupt and is used only inside edge_lock.
-static inline bool fine_now(uint32_t *v) {
+static inline __attribute__((always_inline)) bool fine_now(uint32_t *v) {
     mcpwm_dev_t *d=MCPWM_LL_GET_HW(0);
     const uint32_t mask=1u<<29;
     d->int_clr.val=mask;
@@ -188,29 +226,38 @@ static inline bool fine_now(uint32_t *v) {
     }
     return false;
 }
+// Keep both captures and the scheduled NSS edge in instruction RAM.
+// Only the final short wait masks interrupts. Retain both conservative
+// bracket endpoints and the original failure cutoff, even on a late entry.
+static bool IRAM_ATTR __attribute__((noinline)) release_at(sample *s) {
+    portENTER_CRITICAL(&edge_lock);
+    bool ok=false;
+    uint32_t lo=0,hi=0;
+    for (unsigned n=0;n<512;n++) {
+        ok=fine_now(&lo);
+        if (!ok || (int32_t)(lo-s->target_tick)>=0) break;
+    }
+    int early=(int32_t)(lo-s->target_tick);
+    if (!ok || early<0 || early>4000) {
+        gpio_ll_set_level(&GPIO,12,0);
+        gpio_ll_set_level(&GPIO,8,1);
+        ok=false;
+    } else {
+        gpio_ll_set_level(&GPIO,8,1);
+        ok=fine_now(&hi);
+        s->open=early/80;
+        s->close=((int32_t)(hi-s->target_tick)+79)/80;
+    }
+    portEXIT_CRITICAL(&edge_lock);
+    return ok;
+}
 bool transfer(const uint8_t *tx,uint8_t *rx,unsigned n,uint32_t when,sample *s) {
     spi_transaction_t t={.length=n*8,.tx_buffer=tx,.rx_buffer=rx};
     if (!spi || !n || n>64 || !ready() || gpio_set_level(8,0)) return false;
     bool ok=spi_device_polling_transmit(spi,&t)==ESP_OK;
     if (s && ok) {
-        while ((int32_t)(when-tick())>18) {}
-        portENTER_CRITICAL(&edge_lock);
-        uint32_t lo=0,hi=0;
-        for (unsigned n=0;n<128;n++) {
-            ok=fine_now(&lo);
-            if (!ok || (int32_t)(lo-s->target_tick)>=0) break;
-        }
-        int early=(int32_t)(lo-s->target_tick);
-        if (!ok || early<0 || early>4000) {
-            gpio_set_level(12,0);
-            gpio_set_level(8,1);
-            ok=false;
-        } else {
-            ok=gpio_set_level(8,1)==ESP_OK && fine_now(&hi);
-            s->open=early/80;
-            s->close=((int32_t)(hi-s->target_tick)+79)/80;
-        }
-        portEXIT_CRITICAL(&edge_lock);
+        while ((int32_t)(when-tick())>32) {}
+        ok=release_at(s);
     } else if (gpio_set_level(8,1)) ok=false;
     esp_rom_delay_us(2);
     return ok && ready();
@@ -219,6 +266,11 @@ void app_main(void) {
     if (esp_psram_get_size()!=2*1024*1024) return;
     usb_serial_jtag_driver_config_t usb={.rx_buffer_size=512,.tx_buffer_size=4096};
     if (!safe_pins() || usb_serial_jtag_driver_install(&usb)!=ESP_OK || !gnss_start()) return;
-    oled=oled_start();
+    frames=xQueueCreate(1,sizeof(watch_view));
+    if (frames && xTaskCreatePinnedToCore(display_worker,"oled",4096,NULL,1,NULL,
+            1-xPortGetCoreID())!=pdPASS) {
+        vQueueDelete(frames);
+        frames=NULL;
+    }
     run_pair(true);
 }

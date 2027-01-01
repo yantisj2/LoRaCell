@@ -1,20 +1,25 @@
 {
   "canonical": "https://loracell.net/compatibility.html",
-  "title": "MeshCore and Meshtastic compatibility · LoRaCell 2G (TDMA)",
-  "description": "Explore LoRaCell 2G messaging with local mesh fallback. See how a trusted gateway could bridge DMs and groups on MeshCore or Meshtastic.",
+  "title": "BLE, MeshCore and Meshtastic gateways · LoRaCell 2G",
+  "description": "Share one LoRa radio among BLE phones and sensors, or link MeshCore and Meshtastic networks through LoRaCell 2G. Compare simulated delivery and gateway limits.",
   "scope": "LoRaCell 2G (TDMA) is a proposed multi-protocol standard for LPWAN sensors and reliable messaging over LoRa. Network capacity, field coverage and gateway interoperability remain unverified on deployed networks.",
   "question": "Can a LoRaCell 2G user roam back to MeshCore or Meshtastic?",
   "answer": "Outside LoRaCell coverage, switch manually to a radio on the local mesh. A reachable, trusted gateway can relay approved DMs and group posts to LoRaCell 2G. Identities stay separate. Gateway acceptance alone does not prove recipient delivery.",
-  "simulation": "In one simulated MeshCore exchange, 1,914 of 1,920 acknowledgements returned within a minute, but only 1,864 messages reached the LoRaCell recipient in that time.",
+  "simulation": "In one simulated MeshCore exchange, 1,914 of 1,920 acknowledgements returned within a minute, but only 1,864 messages reached the LoRaCell recipient in that time. In a separate simulation, two BLE gateways each served four clients. The share of DMs delivered in ten seconds was 94.53% at SF7, 94.06% at SF9 and 80.83% at SF10. At each setting, all 1,920 DMs returned receipts within three minutes and all 768 sensor reports reached the tower.",
   "details": "https://loracell.net/compatibility.html#chat",
   "results": "https://loracell.net/results.json",
   "paired_replay": "https://loracell.net/loracell-repair-order.csv",
   "paper": {
-    "title": "Scaling LoRa Networks with LoRaCell 1G",
+    "title": "Planning a shared LoRa network",
     "author": "Jonathan Yantis",
-    "edition": 2,
-    "date": "2026-12-30",
-    "pages": 14,
-    "url": "https://loracell.net/loracell-1g-scaling-v2.pdf"
+    "edition": 1,
+    "status": "2G first edition",
+    "date": "2027-01-01",
+    "pages": 17,
+    "url": "https://loracell.net/loracell-2g-v1.pdf"
+  },
+  "ble": {
+    "url": "https://loracell.net/compatibility.html#ble",
+    "data": "https://loracell.net/hotspot-trials.csv"
   }
 }

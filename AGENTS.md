@@ -3,6 +3,22 @@
 Read [README.md](README.md) and the [simulator guide](docs/simulator.md)
 before changing the model. Use Python 3.11 from the repository root.
 
+## Customize an auto-mesh test
+
+For Astra 6.3 or another agent, follow the [offline guide](docs/loracell-core/auto-mesh.md).
+Ask for the site count, one founder, rough layout, mobility and expected
+traffic. Use synthetic aliases and state assumptions for missing details.
+Copy `configs/auto-mesh/town.json` to a fresh directory in `artifacts/local/`.
+Run `python3.11 -B tools/loracell_auto_mesh.py "$work/test.json"` and repeat
+with `--growth`. Report per-seed joins, failures, delivery and returned
+receipts over all planned messages. Preserve the original queue limits.
+Region 1 is a logical address space. Flag unresolved local radio constraints
+and keep credentials, device settings and installation out of this workflow.
+
+Keep the [radio image profiles](docs/loracell-core/radio-images.md)
+and test credentials outside network planning. Never infer a power setting
+or permission to transmit from a simulation.
+
 ## Code and tests
 
 - Start with `tools/simulate.py`. It selects runs, checks pairing and

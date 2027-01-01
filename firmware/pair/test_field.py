@@ -7,6 +7,8 @@ import controller_diagnostics as history
 from pathlib import Path
 import subprocess
 import tempfile
+from unittest.mock import Mock, patch
+from types import SimpleNamespace
 
 import diagnostics as diag
 import field
@@ -59,6 +61,43 @@ def five_calendar(root):
     rejected(diag.replay,modified([probes[0].replace('255 255','0 0')]),{})
     skipped=diag.replay(modified([*probes[:2],probes[2].replace(' 1 1 ',' 0 0 ')]),{})
     assert skipped['five_seconds']['round_trips']==1
+    moved=root/'five3'
+    field.virtual(moved,60,50,pattern='five3')
+    trial=diag.capture(moved,{},'virtual')
+    assert score(moved)['counts']['confirmed']==1740
+    assert diag.verify(trial,{},moved)['reports_matched']==59
+    assert diag.replay(trial,{})['five_seconds']==result['five_seconds']
+    assert field_series.series([trial],{})[0]['maps']['five3']['confirmed']==1711
+    assert passive.listen(trial['events'][0][1])==watch
+    trial_slots=calendar(60,order,'five3')
+    assert audit(trial_slots)['max_center_10s_us']==366464
+    for a,b in zip(trial_slots,schedule,strict=True):
+        assert a[:1]+a[2:]==b[:1]+b[2:]
+        assert (a[1]!=b[1])==(a[4]%30 in (3,18))
+    # Simulate the next activation in the same visit. Only its first
+    # authenticated snapshot can complete the earlier watch.
+    later=deepcopy(doc)
+    q=later['events'][0][1]
+    q['start']+=660
+    old=q['id']
+    q['id']='abc0'+old[4:]
+    for event in later['events'][1:]:
+        event[1]=event[1].replace(' '+old+' ',' '+q['id']+' ')
+    for key in ('probes','radio'):
+        later[key]=[m.replace(' '+old+' ',' '+q['id']+' ') for m in later[key]]
+    def closure(counts):
+        later['closures']=[f"Z {q['id']} {old} {bytes(counts).hex()}"]
+        later['sha256']=diag.digest({k:v for k,v in later.items() if k!='sha256'})
+        return later
+    counters=[60*int(uplink(j,'five3')) for j in range(30)]
+    assert diag.closed_watch(trial,closure(counters),{})['confirmed']==1740
+    counters[18]-=1
+    assert diag.closed_watch(trial,closure(counters),{})['confirmed']==1739
+    counters[3]=1
+    rejected(diag.closed_watch,trial,closure(counters),{})
+    counters[3]=0
+    counters[18]=61
+    rejected(diag.closed_watch,trial,closure(counters),{})
     compact=root/'five-compact'
     field.virtual(compact,2,16,pattern='five')
     a=diag.capture(compact,{},'virtual')
@@ -80,10 +119,204 @@ def five_calendar(root):
     print('PASS 120 five-second snapshots, 119 echoes, unchanged airtime and stale / missing probes')
 
 
+def profile_trials(root):
+    import carrier
+    import loracell_active
+    import loracell_virtual
+    assert carrier.SPREAD=={k.lower():v for k,v in loracell_active.SPREAD.items()}
+    for index,pattern in enumerate(('sr','mr','lr')):
+        rejected(loracell_virtual.radio_positions,dict(pattern=pattern))
+        path=root/pattern
+        field.virtual(path,60,50,-6,pattern,True)
+        doc=diag.capture(path,{},'virtual')
+        plan=doc['events'][0][1]
+        assert plan['pattern']==pattern and plan['last_visit']
+        result=diag.replay(doc,{})
+        assert result['received']==59 and result['five_seconds']['next_window']==119
+        assert result['phy_trial']['probe_turns']==1440
+        assert result['phy_trial']['diagnostic_turns']==300
+        assert plan['max_beat_us']==(1869408,2961920,4918912)[index]
+        assert plan['max_center_10s_us']<=400000
+        checked=diag.verify(doc,{},path)
+        assert checked['counts']['confirmed']==1740 and checked['reports_matched']==59
+        assert checked['timing_pairs']==0 and checked['full_screen']=={'RECHECK':60}
+        for row in result['rows']:
+            t=row['timing']
+            assert t['status']=='RECHECK' and len(t['receipt_intervals'])==5
+            for interval in t['receipt_intervals']:
+                seq=interval['seq']
+                # Fixture sets TxDone +210 us, RxDone +250 us, client +2 ppm.
+                expected=30040+carrier.layout(seq,plan['order'],pattern)[-1]
+                observed=interval['tx_done_to_rx_done_ticks']*1e6/interval['nominal_hz']
+                assert abs(observed-expected)<.4
+        for n in range(90,120):
+            _,sf,size,*_=carrier.layout(n,plan['order'],pattern)
+            if n%30 in (0,1,7,12,22,27):
+                assert sf==(8 if n%30 else 7)
+            else:
+                assert sf==carrier.SPREAD[pattern][2-n%3] and size==(40 if n%3 else 64)
+        first=next(m for _,m in doc['events'][1:] if m.startswith('D ')).split()[-1]
+        assert int(first[:2],16)==20+index
+        rejected(diag.record,121,first,dict(plan,pattern='five'))
+        bad=deepcopy(doc)
+        bad['probes'][0]=bad['probes'][0][:-32]+'11'+bad['probes'][0][-30:]
+        bad['sha256']=diag.digest({k:v for k,v in bad.items() if k!='sha256'})
+        rejected(diag.replay,bad,{})
+    path=root/'lr-summary'
+    field.virtual(path,2,16,pattern='lr')
+    result=diag.replay(diag.capture(path,{},'virtual'),{})
+    assert result['received']==1 and result['rows'][0]['timing']['status']=='unmeasured'
+    print('PASS SR/MR/LR authenticated PHY trials, bounds, raw intervals and report validation')
+
+
+def fixed_profiles(root):
+    import field_gate
+    import lab_recipe
+    key=bytes(range(32))
+    assert field.DRIVES==(-9,-6,-3,0) and field.FIXED==(5,10,18,22)
+    for drive in field.ALL_DRIVES:
+        for ceiling in field.ALL_DRIVES:
+            if drive==ceiling or drive<=ceiling<=0:
+                field.check_drive(drive,ceiling)
+            else:
+                rejected(field.check_drive,drive,ceiling)
+                rejected(field.run,None,None,(key,3,1800,ceiling),2,16,drive)
+    rejected(field.run,None,None,(key,3,1800,5),2,16)
+    rejected(field.step,5.0)
+    port=Mock()
+    port.write.side_effect=len
+    for i,(drive,name,pattern) in enumerate(zip(field.FIXED,('field-5','field-10','field-18','full-22'),
+                                               ('sr','mr','lr','five'))):
+        assert field.step(drive)==i
+        for durable in (False,True):
+            cmd=field.listen_command(key,10,7,drive,1,durable=durable)
+            assert cmd[:4]==(b'QF2 ' if durable else b'QF1 ')
+            assert bytes.fromhex(cmd[4:].decode())[36]==(i<<6)|7
+        cmd,plan=field.request(10,2,16,key,7,client_dbm=drive)
+        assert cmd.startswith(b'QFA ') and plan['rf_profile']==name
+        assert bytes.fromhex(cmd[89:].decode())[36]==(i<<6)|16
+        visit=root/f'visit-{drive}'
+        with patch.object(field.carrier,'read_lines',side_effect=[[f'LC2G:PAIR:t096:{name}'],['QL2 LISTEN']]):
+            field.prepare(port,visit,{},drive,1,durable=True)
+        assert port.write.call_args_list[-2].args==(b'LC PROFILE\n',)
+        assert port.write.call_args.args[0].startswith(b'QF2 ')
+        args=SimpleNamespace(visit=visit,client_label=None,run=[lab_recipe.Trial(pattern if i<3 else 'sr',1,16,drive)])
+        prepared,_=lab_recipe.preflight(args,{},args.run)
+        assert prepared[3]==drive
+        rejected(lab_recipe.preflight,args,{},[lab_recipe.Trial('sr',1,16,field.DRIVES[i])])
+        with patch.object(field.carrier,'read_lines',return_value=[f'LC2G:PAIR:htv4:{name}']):
+            field.check_profile(port,'htv4',drive)
+        with patch.object(field.carrier,'read_lines',return_value=['LC2G:PAIR:htv4:lab']):
+            rejected(field.run,port,None,prepared,2,16,drive)
+        assert port.write.call_args.args==(b'LC PROFILE\n',)
+        data=json.loads(visit.read_bytes())
+        data['ceiling']=field.DRIVES[i]
+        visit.write_text(json.dumps(data))
+        rejected(field.load_visit,visit,{})
+
+        path=root/f'fixed-{drive}'
+        doc=diag.collect_field('snapshot',{},path,50 if i%2 else 16,None,None,drive,pattern,last=True)
+        result=diag.replay(doc,{})
+        assert result['transport']=='QFA' and result['client_dbm']==drive
+        assert result['received']==1 and result['five_seconds']['snapshots']==4
+        assert result['calendar']['extra_rf_us']==0
+        verified=diag.verify(doc,{},path/'witness.jsonl')
+        assert verified['complete'] and verified['full_screen']=={'unmeasured':2}
+        score=field_gate.score(path,{},calendar=pattern,client='demo',placement='fixture',issuer='test')
+        assert score['confirmed']==score['planned']==58 and not score['timing_qualified']
+        assert doc['events'][0][1]['timing_fixture'] is None
+        if i%2:
+            assert result['rows'][0]['timing']['reason']=='uncalibrated fixed drive'
+        assert history.summarize(result,'demo','0'*64)['drive_dbm']==drive
+        rejected(history.summarize,dict(result,transport='QKA'),'demo','0'*64)
+        raw=next(m.split()[-1] for _,m in doc['events'][1:] if m.startswith('D '))
+        assert bytes.fromhex(raw)[0]==(52,53,54,49)[i]
+        assert bytes.fromhex(raw)[3]>>6==i
+        # Same two-bit step but a different authenticated namespace.
+        wrong=deepcopy(doc)
+        p=wrong['events'][0][1]
+        p['client_dbm']=field.DRIVES[i]
+        del p['rf_profile']
+        rejected(diag.record,121,raw,p)
+        wrong['sha256']=diag.digest({k:v for k,v in wrong.items() if k!='sha256'})
+        rejected(diag.replay,wrong,{})
+        wrong=deepcopy(doc)
+        parts=wrong['probes'][0].split()
+        parts[-1]=f'{int(parts[-1][:2],16)-32:02x}'+parts[-1][2:]
+        wrong['probes'][0]=' '.join(parts)
+        wrong['sha256']=diag.digest({k:v for k,v in wrong.items() if k!='sha256'})
+        rejected(diag.replay,wrong,{})
+        wrong=deepcopy(doc)
+        wrong['events'][0][1].pop('client_dbm')
+        wrong['sha256']=diag.digest({k:v for k,v in wrong.items() if k!='sha256'})
+        rejected(diag.replay,wrong,{})
+    print('PASS four fixed profiles, explicit visit matching, QF1/QF2/QFA and authenticated report types')
+
+
+def durable_visits(root):
+    import lab_recipe
+    key=bytes(range(32))
+    issued=1798761600
+    for hours in (1,2,4):
+        ram=field.listen_command(key,issued,3,-6,hours)
+        assert ram.startswith(b'QL1 ') and field.listen_command(key,issued,3,-6,hours,durable=True)==b'QL2 '+ram[4:]
+    for hours in (0,True,3,5,1.0):
+        rejected(field.listen_command,key,issued,3,hours=hours,durable=True)
+    rejected(field.listen_command,key,issued,3,hours=1,durable=1)
+    path=root/'durable'
+    port=Mock()
+    def send(cmd):
+        data=json.loads(path.read_bytes())
+        assert not path.stat().st_mode & 0o077 and data['confirmed'] is False
+        assert cmd==field.listen_command(bytes.fromhex(data['key']),issued,data['center'],-6,2,durable=True)
+        rejected(field.load_visit,path,{})
+        return len(cmd)
+    port.write.side_effect=send
+    with patch.object(time,'time',return_value=issued), patch.object(field.carrier,'read_lines',return_value=['LISTEN','REFUSED']):
+        rejected(field.prepare,port,path,{},-6,2,durable=True)
+        rejected(field.load_visit,path,{})
+        assert path.exists()
+    path=root/'confirmed'
+    with patch.object(time,'time',return_value=issued+.9), patch.object(field.carrier,'read_lines',return_value=['QL2 LISTEN']):
+        assert field.prepare(port,path,{},-6,2,client_label='demo',durable=True)==issued+7200
+        assert not path.stat().st_mode & 0o077
+        try:
+            field.prepare(port,path,{},-6,2,durable=True)
+        except FileExistsError:
+            pass
+        else:
+            raise AssertionError('Overwrote an existing credential')
+        assert port.write.call_count==2
+    ram=root/'ram'
+    port.write.side_effect=len
+    with patch.object(time,'time',return_value=issued), patch.object(field.carrier,'read_lines',return_value=['LISTEN']):
+        assert field.prepare(port,ram,{},-6,2)==issued+1800
+        assert port.write.call_args.args[0].startswith(b'QL1 ')
+    args=SimpleNamespace(visit=path,client_label='demo',run=[lab_recipe.trial('sr:1:16:-6')])
+    with patch.object(time,'time',return_value=issued+3600):
+        rejected(field.load_visit,ram,{})
+        rejected(field.load_visit,path,{},client_label='other')
+        assert field.load_visit(path,{})[2]==issued+7200
+        field.note_visit(path,dict(events=[[0,dict(start=issued+10,last_visit=False)]]))
+        visit,cooldown=lab_recipe.preflight(args,{},args.run)
+        assert cooldown==12 and visit[2]==issued+7200
+    with patch.object(time,'time',return_value=issued+7199):
+        rejected(lab_recipe.preflight,args,{},args.run)
+    with patch.object(time,'time',return_value=issued+7200):
+        rejected(field.load_visit,path,{})
+    with patch.object(time,'time',return_value=issued+3601):
+        field.note_visit(path,dict(events=[[0,dict(start=issued+3600,last_visit=True)]]))
+        rejected(field.load_visit,path,{})
+    print('PASS durable visit consent, private staging, QL2 acknowledgement, absolute expiry and recipe limits')
+
+
 def run():
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp)
+        fixed_profiles(root)
+        durable_visits(root)
         five_calendar(root)
+        profile_trials(root)
         exe=root/'test'
         subprocess.run(['cc','-std=c11','-O2','-I../htv4/main','-I../../tools/loracell_r2',
                         'test_field.c','plan.c','vendor/monocypher.c','-o',exe,'-lm'],

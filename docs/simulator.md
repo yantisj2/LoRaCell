@@ -1,9 +1,23 @@
-# Run the LoRaCell simulator
+# Run the LoRaCell 2G simulator
 
 [Documentation](README.md) · [Trial data](loracell-refresh/loracell-service-seeds.csv) · [Model limits](loracell-simulator-verification.md)
 
 Use Python 3.11 from the repository root on macOS or Linux. The two
 introductory commands need no packages, radios, internet access or credentials.
+The default runs five-second service. Use `--saved` to inspect earlier trials.
+For an HTV4 and T096 link, [rehearse a field trial](loracell-core/lab-recipes.md#rehearse-offline)
+separately with the firmware schedulers.
+
+## Test a local deployment
+
+[Customize a Region 1 layout](loracell-core/auto-mesh.md) to check tower
+admission and receipt return. The placement run scores joins. The growth run adds
+an hour of mixed traffic from the first site startup.
+
+```sh
+python3.11 -B tools/simulate.py auto-mesh configs/auto-mesh/town.json
+python3.11 -B tools/simulate.py auto-mesh configs/auto-mesh/town.json --growth
+```
 
 [Operator figures](../DATASHEET.md) · [Repeat the capacity sweep](capacity/method.md#engineering-runs) · [Municipal service tiers](capacity/qos-peering.md) · [Gateway migration](capacity/compatibility.md)
 

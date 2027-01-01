@@ -74,3 +74,13 @@ void recovery_stop(void) {
     if (!NRF_WDT->RUNSTATUS) (void)r2_bootloader_request();
     for (;;) k_sleep(K_MSEC(100));
 }
+
+// A deliberate idle restart consumes only this boot's DFU ticket. Let the
+// hardware watchdog expire: a software reset can leave it running. The
+// next reset hook installs the ordinary fail-to-loader ticket again.
+void recovery_restart(void) {
+    if (!bound() || !NRF_WDT->RUNSTATUS) recovery_stop();
+    request.magic=0;
+    __DSB();
+    recovery_stop();
+}

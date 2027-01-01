@@ -57,7 +57,10 @@
       label = "resident_mbr_s140"; read-only; reg = <0x0 0x26000>;
     };
     code_partition: partition@26000 {
-      label = "lc_pair_application"; reg = <0x26000 0xaf000>;
+      label = "lc_pair_application"; reg = <0x26000 0x2a000>;
+    };
+    visit_partition: partition@50000 {
+      label = "lc_pair_visit"; reg = <0x50000 0x1000>;
     };
     protected_partition: partition@d5000 {
       label = "protected_storage_and_boot"; read-only; reg = <0xd5000 0x2b000>;

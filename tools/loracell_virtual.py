@@ -151,6 +151,11 @@ def radio_positions(plan):
     pattern=plan.get('pattern','base')
     if pattern not in carrier.PATTERNS:
         raise ValueError('unknown field calendar')
+    if pattern in carrier.SPREAD:
+        raise ValueError('PHY trials cannot provide service grants')
+    if pattern=='five3':
+        # This diagnostic calendar puts a downlink before its request.
+        raise ValueError('3/18 RF experiment cannot provide ordered virtual grants')
     up=[j for j in range(1,30) if carrier.uplink(j,pattern)]
     down=[j for j in range(1,30) if not carrier.uplink(j,pattern)]
     assert len(up)==15 and len(down)==14 and all(a<b for a,b in zip(up,down))

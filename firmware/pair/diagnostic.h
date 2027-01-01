@@ -2,24 +2,32 @@
 // QK9 bench only. One short lease under a locally armed session. The pilot
 // request and reply replace synthetic padding. No new transmit permissions.
 #pragma once
+#include "phy.h"
+#include "rf_profile.h"
 enum { DIAG_LINK=16, DIAG_MAPS=8, DIAG_TIMING=26, DIAG_LEN=50 };
 static uint8_t diag_current[DIAG_LEN], diag_pending[DIAG_LEN];
 static bool diag_requested;
 // Only 104-byte data positions 7 and 9 move. Keep channel, role and length.
 // On alternating watches the first measured beat keeps the original map.
 static unsigned slot_sf(unsigned n) {
-    unsigned j=n%30;
-    bool swap=job.pattern==1 || (job.pattern==2 && (n/30)%2==0);
-    return qk_sf(swap && (j==7 || j==9)?n-j+(16-j):n);
+    return phy_sf(job.pattern,n);
 }
 // Keep the ten-second timing pilot. Under the authenticated five-second
 // calendar the same offset in each half now serves the same direction.
 static bool slot_uplink(unsigned n) {
     unsigned j=n%30;
-    return (n%2!=0) != (job.pattern==3 && (j==22 || j==27));
+    bool reverse=(job.pattern>=3 && (j==22 || j==27)) ||
+                 (job.pattern==4 && (j==3 || j==18));
+    return (n%2!=0) != reverse;
+}
+static uint8_t field_type(void) {
+    return (LC_FIELD_BUILD?32:0)+(job.pattern>=4?0x13+job.pattern-4:0x11);
+}
+static unsigned field_pattern(void) {
+    return job.pattern>=3?3:job.pattern;
 }
 static uint8_t field_echo(void) {
-    return (job.client_step<<6) | (job.pattern<<4) | (job.last_visit?8:0);
+    return (job.client_step<<6) | (field_pattern()<<4) | (job.last_visit?8:0);
 }
 static uint32_t diag_first_target;
 static bool diag_slot(unsigned n) {
@@ -30,7 +38,7 @@ static void diag_begin(unsigned b,bool pilot,bool armed) {
     if (b==QK_TRAIN) diag_requested=pilot;
     memcpy(diag_pending,diag_current,sizeof diag_pending);
     memset(diag_current,0,sizeof diag_current);
-    diag_current[0]=0x11;
+    diag_current[0]=field_type();
     diag_current[1]=job.id;
     diag_current[2]=b;
     diag_current[3]=(armed?(pilot?1:2):4) | field_echo();
@@ -73,11 +81,11 @@ static void diag_sample(unsigned n,const sample *d,const sample *r) {
     static const unsigned positions[]={4,6,13,19,29};
     for (unsigned k=0;k<5;k++) {
         if (j!=positions[k] || !rx->ok || !tx->ok || tx->fired-tx->target_tick>4) continue;
-        unsigned data=airtime(sf,qk_size(n)),ack=airtime(sf,RECEIPT);
+        unsigned data=airtime(sf,phy_size(job.pattern,n)),ack=airtime(sf,RECEIPT);
         unsigned gap=data+30000;
         if (k==0) diag_first_target=tx->target_tick;
         if (k==4 && (diag_current[27]&1)) {
-            unsigned span=8000000+qk_offset(29)-qk_offset(4)-airtime(qk_sf(4),qk_size(4))-30000;
+            unsigned span=8000000+qk_offset(29)-qk_offset(4)-airtime(slot_sf(4),phy_size(job.pattern,4))-30000;
             if (!diag_short(28,(int32_t)(tx->target_tick-diag_first_target-span*16))) continue;
         }
         unsigned tx_us=slot_uplink(n)?data:ack,rx_us=slot_uplink(n)?gap+ack:data-gap;

@@ -1,0 +1,601 @@
+% Copyright (c) 2027 Jonathan Yantis. SPDX-License-Identifier: CC-BY-4.0
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=22mm,right=22mm,top=23mm,bottom=24mm,headheight=17pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,array,xcolor,tikz,fancyhdr,amsmath}
+\usetikzlibrary{arrows.meta}
+\definecolor{forest}{HTML}{174638}\definecolor{mint}{HTML}{E4F3ED}
+\definecolor{leaf}{HTML}{08796C}\definecolor{fir}{HTML}{263933}
+\definecolor{soft}{HTML}{49665F}\definecolor{mist}{HTML}{EFF5F2}
+\definecolor{copper}{HTML}{96432D}
+\usepackage[colorlinks=true,allcolors=leaf,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={LoRaCell 2G (TDMA) — Planning a shared LoRa network},pdfauthor={Jonathan Yantis},pdfsubject={Network architecture and experimental results. First edition}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\capline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\color{leaf}#1}}
+\newcommand{\refp}[1]{\hyperlink{r#1}{\raisebox{.4ex}{\sffamily\fontsize{9.3}{11.5}\selectfont [#1]}}}
+\newcommand{\smallline}[1]{{\sffamily\fontsize{9.3}{11.5}\selectfont\color{soft}#1}}
+\fancyhead[L]{\hyperlink{start}{\capline{LoRaCell  2G\quad / \quad TDMA}}}
+\fancyhead[R]{\capline{\topic}}
+\fancyfoot[L]{\smallline{Jonathan Yantis\quad / \quad First edition\quad / \quad 1 January 2027}}
+\fancyfoot[R]{\sffamily\bfseries\color{forest}\thepage}
+\renewcommand\headrulewidth{.25pt}
+\newcommand{\topic}{NETWORK DESIGN}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt plus .5pt minus .3pt}
+\renewcommand{\arraystretch}{1.22}
+\newcommand{\evidence}[1]{\par\vfill\begingroup\raggedright\color{soft}\hrule height .25pt\vspace{3pt}
+\sffamily\fontsize{8.5}{10.4}\selectfont\textbf{Source files}\enspace #1\par\endgroup}
+\newcommand{\subhead}[1]{\par\addvspace{5pt}{\large\bfseries\sffamily\color{forest}#1\par}\nopagebreak}
+\newcommand{\unit}[3]{\clearpage\renewcommand{\topic}{#1}\hypertarget{p#2}{}\pdfbookmark[1]{#3}{sec#2}
+{\color{leaf}\sffamily\bfseries\fontsize{12}{15}\selectfont #2\enspace}
+{\color{forest}\sffamily\bfseries\fontsize{21}{25}\selectfont #3\par}\vspace{2pt}}
+\newcommand{\call}[2]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}
+\colorbox{mist}{\parbox{\dimexpr\linewidth-18pt}{\sffamily\color{forest}\small\textbf{#1}\quad #2}}\par\endgroup\smallskip}
+\newcommand{\tabstart}{\par\vspace{3pt}\begingroup\centering\small\sffamily\color{forest}}
+\newcommand{\tabstop}{\par\endgroup\vspace{3pt}}
+\newenvironment{sketch}{\par\begingroup\centering\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,
+ point/.style={circle,fill=forest,text=white,minimum size=8mm,font=\sffamily\bfseries},
+ box/.style={fill=mint,text=forest,rounded corners=2pt,inner sep=7pt,align=center,font=\sffamily\bfseries\small},
+ wire/.style={line width=1.1pt,color=leaf,-{Latex[length=2.3mm]}},
+ note/.style={text=soft,font=\sffamily\footnotesize,align=center}]}{\end{tikzpicture}\par\endgroup}
+\linespread{1.05}\begin{document}\color{fir}\raggedbottom\thispagestyle{empty}
+\hypertarget{start}{}\pdfbookmark[0]{LoRaCell 2G}{cover}
+\begin{tikzpicture}[x=.018cm,y=-.018cm,line cap=round,line join=round,line width=2.4pt]
+\draw[forest] (5,51)--(19,32)--(32,51)--(45,32)--(59,51) (18,51)--(32,31)--(46,51);
+\draw[leaf] (9,17).. controls (24.33,4.33) and (39.67,4.33) ..(55,17)
+(18,24).. controls (27.33,16.67) and (36.67,16.67) ..(46,24);
+\node[anchor=west,text=forest,font=\sffamily\bfseries\LARGE] at (72,31) {LoRaCell 2G\;\raisebox{-2pt}{\small (TDMA)}};
+\node[anchor=east,text=leaf,font=\sffamily\bfseries\small] at (914,31) {FIRST EDITION\quad / \quad 01};
+\end{tikzpicture}
+\vspace{12mm}
+
+{\sffamily\bfseries\fontsize{34}{38}\selectfont\color{forest}Planning a shared\\LoRa network\par}
+\vspace{4pt}
+{\sffamily\Large\color{leaf}Sensors, messages and alarms on one radio calendar\par}
+\vspace{6mm}
+{\large LoRaCell is a proposed low-power wide-area network that gives LoRa radios scheduled turns on shared channels. A pump alarm needs to reach two dispatch desks while hundreds of sensors report and crews exchange messages. Following that alarm shows where a shared network saves airtime, how a receipt travels home and why an extra route helps only after someone hears the sensor.\par}
+\vspace{2mm}
+\begin{sketch}
+\fill[mist,rounded corners=4pt] (0,0) rectangle (16.3,3.5);
+\foreach \x/\label in {1.8/Sensor,5.8/Serving tower,10.1/Border radio,14.3/Dispatch} {
+\fill[forest] (\x,2.3) circle (.13);
+\node[font=\sffamily\bfseries,text=forest] at (\x,2.88){\label};}
+\foreach \a/\b/\t in {1.8/5.8/Access,5.8/10.1/Backhaul,10.1/14.3/Peering}{
+\draw[wire](\a+.22,2.3)--node[note,below=4pt]{\t}(\b-.22,2.3);}
+\draw[wire,dashed](14.3,2.05)--(14.3,.77)--node[midway,fill=mist,note]{Receipt to the source region}(5.8,.77)--(5.8,1.34);
+\end{sketch}
+\subhead{What the experiments show}
+In a simulated regional outage study, both desks confirmed 9,215 of 9,216 incidents within three minutes. One sensor missed its entire opportunity to transmit. A follow-up study tested a second way to hear the schedule. The region-wide results are simulations. Separate tests exercise compiled controller code and a physical radio pair.
+\vfill
+\subhead{Reading paths}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}l@{}}
+\hyperlink{p01}{01--03\quad Radio access and sleep} & \hyperlink{p08}{08--10\quad Loss, sensing and priority}\\
+\hyperlink{p04}{04--06\quad Towers, addressing and labels} & \hyperlink{p11}{11--13\quad Sizing and migration}\\
+\hyperlink{p07}{07\quad Backup paths} & \hyperlink{p14}{14--15\quad Controller and radio tests}\\
+ & \hyperlink{p16}{16\quad Timing references and data}
+\end{tabular*}
+\vfill
+{\color{leaf}\hrule}\vspace{5pt}
+\textbf{\sffamily Jonathan Yantis}\hfill\smallline{1 January 2027\quad / \quad Technical proposal\quad / \quad CC BY 4.0}
+\unit{ACCESS AND RECEIPTS}{01}{One alarm, two dispatch desks}
+
+
+Imagine a pump at the edge of town. Every few minutes it reports the water level. On the night a pipe bursts, the operator wants an alarm at the municipal desk and a second copy at regional dispatch. How would the operator know that both arrived?
+
+LoRaCell separates the radio work into three parts. An \emph{access} radio at a tower listens for the sensor. A \emph{backhaul} link carries the report between towers toward a collection point. A \emph{peer} link takes approved traffic across the boundary between networks. A site can start with one radio taking turns at different jobs. The operator can add radios where those turns run short.
+
+\begin{sketch}
+\node[box] (p) at (0,1){Pump};
+\node[point] (a) at (3,1){A};
+\node[point] (b) at (8,1){B};
+\node[point] (c) at (13,1){C};
+\node[point] (d) at (5.5,-.3){D};
+\draw[wire] (p)--(a);\draw[wire](a)--node[note,above]{Primary}(b);
+\draw[wire](b)--node[note,above]{Authorized transit}(c);
+\draw[wire,dashed](a)--(d);\draw[wire,dashed](d)--(b);
+\node[note] at (5.5,-1){Optional detour};
+\node[note] at (3,.15){Export hub};\node[note] at (8,.15){Desk B};
+\node[note] at (13,.15){Desk C};
+\end{sketch}
+
+\subhead{Follow the return trip}
+
+Call the originating region A. In the municipal experiment, only one of its four hubs can export an alarm. If the report lands elsewhere, it still has to reach that hub. Desk B is one peer link away. Desk C is another link beyond B. Each desk must decode its own copy and send a receipt back to A. An acknowledgment from a neighboring radio tells us only that the neighbor took responsibility for a packet.
+
+The clock starts at the incident. Both receipts must reach the source region within three minutes. The test ends there. It says nothing about a return transmission to the pump, whether a dispatcher saw the alarm or how soon a crew arrived.
+
+\subhead{Two ways to count success}
+
+Across 24 simulated runs with priority service and a backup route, 16,093 of 18,432 intended copies reached a desk within a minute. Only 14,084 receipts had made it back by then. At three minutes the two counts agreed at 18,430. Counting incidents, 9,215 of 9,216 alarms succeeded at both desks.
+
+The pump is illustrative. The experiment generates coordinated bursts across 24 sites, including one alarm per site at each incident time. The two missing copies belonged to a single source. Every route to either desk depended on somebody hearing that source first.
+
+\evidence{docs/capacity/qos-peering.md, docs/capacity/engineering/backup.csv}
+
+\unit{RADIO CALENDAR}{02}{Sharing a clock and a channel}
+
+
+The same radio cannot hear the pump while sending to the next tower. A shared clock lets each radio know when to listen and which channel to use. This is time division multiple access (TDMA). LoRaCell builds on the shared-clock work of \href{https://ptob.dev/}{Precision Time over BLE (PToB)}.\refp{1}
+
+\begin{sketch}
+\foreach \x in {0,7.9}{
+\fill[mint,rounded corners=2pt] (\x,0) rectangle ++(7.8,1.18);
+\node[box,fill=leaf,text=white] at (\x+1.96,.59){Uplink};
+\node[box,fill=forest,text=white] at (\x+5.82,.59){Downlink};}
+\foreach \x/\v in {0/0,7.9/5,15.7/10}{\node[note] at (\x,1.52){\v~s};}
+\node[note] at (7.85,-.44){One authorization frame. Blocks show opportunities, with widths drawn for clarity.};
+\end{sketch}
+
+\subhead{Two turns under one authorization}
+
+The fixed regional profile keeps a ten-second authorization frame. An outer site gets an uplink and a downlink in each five-second half. Suppose a report reaches the tower just after its forwarding turn. The next opportunity comes in five seconds, provided the report is ready and wins space in that packet. The next tower has a calendar of its own. A five-second service interval therefore tells us little by itself about time to dispatch.
+
+Each tower radio has its own pulse per second (PPS) reference. The site network carries data between boards. A hopping plan tells the radio which frequency to use for each turn. A 30~ms guard allows for radio turnaround. The client learns time from LoRa pilots independently of Bluetooth.\refp{2}
+
+A client needs valid timing and a current grant through the end of its transmission. Without either it stays silent. A client that loses the layout can wait for the full schedule, sent once a minute.
+
+\subhead{What to do with an empty turn}
+
+The default fixed scheduler first serves queued work. If a turn would go unused, a pending group packet can get another try after five seconds, a direct message or receipt after ten. Sensor-only packets get no extra copy under this rule.
+
+In 60 paired cases the five-second default returned 479,590 of 571,662 ordinary receipts within a minute, compared with 457,985 under ten-second service. Total transmit time rose 1.29\%. By conversation close the faster schedule returned 86 fewer receipts. Earlier service helped many senders, while the small loss at the final deadline warrants a separate check.
+
+\evidence{docs/five-second/README.md, docs/loracell-core/configuration.md, docs/qk-simplify.md}
+
+\unit{CLIENT ENERGY}{03}{Letting the client sleep}
+
+
+A technician finishes a shift and puts a radio in a bag. There is little reason for it to listen to every exchange between other crews. The tower can hold a message until the technician's next scheduled check. The price is a potentially slower first message, especially if the radio just went back to sleep.
+
+\subhead{A page in one byte}
+
+In the standby design a quiet client checks its serving schedule every 30 seconds. A one-byte page can name a single position or select several of seven groups of positions. A client due to check can see whether it should stay awake for data. Selecting groups can wake bystanders. The payload still has an individual destination, and a page alone gives nobody permission to transmit.
+
+Private activity changes the rhythm. The client checks every ten seconds for 90 seconds after activity, extending the hold to 180 seconds for a two-way exchange. That covers likely follow-up messages without asking the user to choose a mode. The client can wake for an outgoing message on its own. Its next transmission still depends on the grant. The listening timer reserves no exclusive airtime.
+
+\subhead{Count the windows the receiver must cover}
+
+In the mixed regional simulation, the 416-client population included priority and group listeners who stayed active. Among clients eligible for standby, at roughly 656 direct messages per network hour, scheduled receive time averaged 80 seconds per client-hour. At 5,630 messages per hour it rose to 235 seconds. Monitoring every scheduled window would have required 559 seconds per hour for the same clients.
+
+Across the whole network at the higher load, first delivery within ten seconds fell from 54.94\% to 53.93\% with standby. By conversation close, senders had 134,863 receipts with standby and 134,865 with continuous monitoring, from 135,126 planned messages in each case.
+
+These calculations charge the full reserved receive windows, including guards. To turn the saving into battery life we would also need current measurements during wake-up, clock acquisition, processing, transmission and sleep. A dispatcher who needs prompt incoming calls has good reason to keep listening.
+
+\begin{sketch}
+\foreach \y/\v/\label/\shade in {1.58/80/Standby at 656 per hour/leaf,.79/235/Standby at 5630 per hour/leaf,0/559/Every scheduled window/forest}{
+\node[note,anchor=east] at (0,\y){\label};
+\fill[mist] (.2,\y-.18) rectangle (9.15,\y+.18);
+\fill[\shade] (.2,\y-.18) rectangle (.2+.016*\v,\y+.18);
+\node[note,anchor=west] at (9.35,\y){\v~s};}
+\end{sketch}
+
+\evidence{docs/qk-standby.md, tools/loracell\_wake.py, docs/capacity/wake.csv}
+
+\unit{SITE ARCHITECTURE}{04}{A tower built from small boards}
+
+
+At a small site, one board can handle the pump's access cell and share its radio with a link uphill. At busy times the uphill link competes with the cell for turns. Add a second board at each end and give that link its own schedule. The pump can keep its address and serving cell. What changes is how its report gets from one radio to the other.
+
+\begin{sketch}
+\fill[mist,rounded corners=3pt] (0,-.8) rectangle (15.8,2.1);
+\node[box] (a) at (2.35,1){Access radio\\Station};
+\node[box,fill=forest,text=white] (b) at (7.9,1){Site Wi-Fi\\Access point};
+\node[box] (c) at (13.45,1){Backhaul radio\\Station};
+\draw[wire,<->](a)--(b);\draw[wire,<->](b)--(c);
+\node[note] at (7.9,-.35){Local packet transfer over IP\quad / \quad Each radio keeps its own timing reference};
+\end{sketch}
+
+\subhead{The tower LAN and the role of Ethernet}
+
+The design uses local IP for that handoff. A board serving one cell can pass a message to another board at the same site without sending it over a LoRa trunk. The access radios still have to receive from the sender and deliver to the recipient. Traffic for the next site goes to a backhaul board before its booked departure.
+
+In the modeled cluster one board provides a private Wi-Fi access point. Other boards join as stations with separately verified identities. The site needs no internet connection. Wired Ethernet is a possible way to carry this local traffic in future. The configuration reader currently accepts the Ethernet interface only in the disabled state. All local transfer results here concern Wi-Fi models.
+
+\subhead{Spend memory on the assigned job}
+
+For an ESP32-S3 tower, allocating the largest possible configuration on every board wastes scarce memory. A backhaul relay needs neighbor queues. It has little use for the tables that track visiting handsets or dormant meters. The prototype allocates blocks in external RAM when configuring a role. Timing work and task stacks stay in internal memory. A queue holding accepted traffic must drain before its allocation can be retired.
+
+With six static receive buffers and five static transmit buffers, the HTV4 budget projects 107 KiB free internally when only general Wi-Fi routines use instruction RAM. In external memory, a two-link relay releases 340,112 bytes compared with enabling every supported radio role. A separate timing experiment replayed 48 workloads through compiled controller functions. Increasing modeled local exchanges from 3 to 4.5 milliseconds left every result counter unchanged across the workloads. At 10 milliseconds, 1,829 transfers missed their opportunities. A useful cluster test must measure the slow transfers that miss radio departures even when average LAN throughput looks ample.
+
+\evidence{docs/loracell-core/configuration.md, docs/loracell-pools.md, tools/loracell\_r2/pools.c}
+
+\unit{ADDRESSING}{05}{A number that travels with the user}
+
+
+Suppose the technician's home network is 34 in region 5. At home, the technician enters 1207 to reach a colleague. Tomorrow the same technician might be working beside a pump in a neighboring district. Which 1207 should answer?
+
+Under the proposed home dial plan, omitted digits always come from the sender's authenticated home network. A move changes which tower can reach the radio. The contact stays the same. A handset should display the expanded number before first use and save that number together with its registry.
+
+\tabstart
+\begin{tabular}{lll}
+\toprule
+Entered & Permanent destination & Initial address \\
+\midrule
+\texttt{1207} & \texttt{5/34/1207} & 2 bytes \\
+\texttt{17/1207} & \texttt{5/17/1207} & 3 bytes \\
+\texttt{8/17/1207} & \texttt{8/17/1207} & 4 bytes \\
+\bottomrule
+\end{tabular}
+\tabstop
+
+A full destination packs eight bits of region, nine of network and fifteen of client into four bytes. Client zero is reserved. That leaves 32,767 possible home numbers per network. A shorter initial destination saves one or two bytes when the receiver already knows the missing context. The service must still check whether the sender may contact that destination.
+
+\begin{sketch}
+\foreach \a/\b/\label/\bits/\shade in {0/4/Region/8/forest,4.04/8.5/Network/9/leaf,8.54/16/Client/15/forest}{
+\fill[\shade] (\a,0) rectangle (\b,.88);
+\node[text=white] at ({(\a+\b)/2},.44){\label\quad\bits~bits};}
+\node[note] at (8,-.44){Permanent home address\quad / \quad The serving cell can change without renumbering the client.};
+\end{sketch}
+
+\subhead{A directory entry and a radio appointment}
+
+The proposed directory has a single writer. In a paired installation, a permanent new grant waits for a durable second copy. Both holders need SD storage above 1,024 registrations. By default the operator invites new clients. A changed serving context requires fresh admission even when the home credential remains valid.
+
+An operator could register thousands of meters and still run short of appointments. The modeled short-, medium- and long-range cells provide 128, 64 and 32 scheduled positions respectively. The 24-site regional example has 2,816 positions but ordinarily seats just 416 clients. A list of valid names says little about how many users can join after a restart or how many conversations can finish on time.
+
+Even two people with the same home prefix might be attached to distant cells. The scheduler needs current serving information to decide which traffic can stay local.
+
+\evidence{docs/loracell-interregion.md, docs/loracell-core/configuration.md, DATASHEET.md}
+
+\unit{FORWARDING}{06}{How a label selects a route}
+
+
+Once the pump crew has a diagnosis, a supervisor may want to send a bulletin to crews in several coverage areas. If the routes share an uphill link, three independent messages would carry the same bulletin up the hill three times. Sending it once and making copies at the junction leaves two places free for other records.
+
+\begin{sketch}
+\node[box] (a) at (0,0){Link west\\Label 41};
+\node[box,fill=forest,text=white] (b) at (5,0){Local lookup\\(west, 41)};
+\node[box] (c) at (10.9,.76){North \enspace / \enspace 12};
+\node[box] (d) at (10.9,-.76){East \enspace / \enspace 73};
+\draw[wire](a)--node[note,above]{One copy}(b);\draw[wire](b)--(c);\draw[wire](b)--(d);
+\node[note] at (5,-1.05){Illustrative label values};
+\end{sketch}
+
+\subhead{Make the forwarding decision small}
+
+In the proposed label-switched core, a gateway can put several services on the same radio path. The gateway experiment models this for approved traffic. At entry, a gateway looks up the destination or group in a table of allowed routes. It attaches a short label. A relay looks up the incoming link and label together. The matching entry specifies the outgoing link and the label to use there. A junction can have several outputs. The same number received from a different neighbor need not mean the same thing.
+
+This is the part LoRaCell borrows from \href{https://www.rfc-editor.org/rfc/rfc3031.html\#section-3.13}{multiprotocol label switching (MPLS)}. Operators install paths in advance, including any permitted detour. A tower can forward the record without interpreting the original application's destination at every hop. An unknown binding is grounds to drop the record. Returning an imported packet to the tunnel would risk a loop, so the edge prohibits it.
+
+\subhead{Count the bytes and the limits}
+
+The four-hub ring experiment budgets two bytes each for the label and entry sequence number, then one each for remaining hops and length. A 216-byte packet with 24 bytes of link framing and that six-byte header has room for one original frame of at most 186 bytes. Oversized frames are dropped. The experiment limits transit to three hops and 30 seconds, with 16 waiting records per next hop.
+
+That small table trades flexibility for predictable forwarding. An operator has to maintain the allowed paths, arrange a return path for receipts and keep duplicate detection working across restarts. The simulator has a network-wide view of duplicates that individual radios would lack. It models lengths and static bindings. A distributed implementation still needs testing. The municipal alarm experiment uses separate service rules and a longer deadline.
+
+\evidence{docs/loracell-compat.md, tools/loracell\_compat.py, tools/test\_loracell\_compat.py}
+
+\unit{RESILIENCE}{07}{A backup route needs queue space}
+
+
+Return to the pump alarm. A storm interrupts the direct link from A to B for 15 minutes. Desk C is still reachable from B. To reach either desk from A, the network now needs region D to carry traffic to B. A receipt must be allowed back through D as well.
+
+The municipal profile starts with the primary route alone. An operator can enable the alternate for approved alarms, urgent dispatch messages and their receipts. Sharing spare turns with routine traffic requires a separate choice. The experiment allows 30 seconds to switch after failure and again after restoration. It presumes the detour has radio appointments available in both directions.
+
+\subhead{Who gets the next opening?}
+
+Each peer radio shares a queue of 192 entries among its neighbors. At 136 occupied places the border stops accepting routine work. Urgent dispatch traffic can use another 24 places. The last 32 are reserved for alarms. Receipts for protected traffic inherit its urgency. Among ordinary messages, returning a receipt takes precedence over starting another exchange.
+
+These rules matter before a radio chooses what to send. If routine readings have filled the queue, placing an arriving alarm first in the transmission order will do little good. The radio needs somewhere to keep it.
+
+\tabstart
+\begin{tabular}{lrr}
+\toprule
+Border policy & At desk & Receipt back \\
+\midrule
+Arrival order with detour & 9,414 & 9,027 \\
+Priority on primary alone & 16,198 & 16,186 \\
+Priority with detour & 18,430 & 18,430 \\
+\bottomrule
+\end{tabular}
+\tabstop
+
+Each row counts 18,432 copies due within 180 seconds. Three traffic mixes used eight seeds each, replaying the same offered traffic, link interruption and loss draws by turn. The arrival-order comparison removes both priority scheduling and reservations. It cannot isolate their individual contributions.
+
+With both protections, all 2,304 copies created during the cuts reached their desks by expiry, including any arriving after restoration. Across the peer radios, enabling protected backup added 39.3 seconds of transmission per scored hour. The model leaves unused detour time idle in the primary-only comparison.
+
+\begin{sketch}
+\foreach \a/\b/\label/\shade in {0/11.25/136 shared/forest,11.3/13.25/+24/leaf,13.3/16/+32/copper}{
+\fill[\shade] (\a,0) rectangle (\b,.76);
+\node[text=white] at ({(\a+\b)/2},.38){\label};}
+\node[note] at (5.65,-.34){Routine admission limit};
+\node[note] at (12.25,-.34){Urgent};
+\node[note] at (14.65,-.34){Alarms};
+\end{sketch}
+
+\evidence{docs/capacity/qos-peering.md, docs/capacity/engineering/backup.csv, docs/capacity/engineering/controls.csv}
+
+\unit{FIRST-HOP RECOVERY}{08}{When the sensor cannot get a turn}
+
+
+The missing alarm came from simulated cell 19 in the sensor-heavy run with seed 61330. The sensor missed regular timing and all 17 fallback schedules it could still use before the deadline. It transmitted zero packets. The border queues and the detour could have been completely empty with exactly the same result.
+
+\begin{sketch}
+\draw[wire](0,0)--(15.9,0);
+\foreach \x/\a/\b in {1.5/141.4 s/Home site,6/160.5 s/Both desks,10.3/167.7 s/Receipts home,14.5/180 s/Deadline}{
+\fill[leaf] (\x,0) circle (.09);\node[font=\sffamily\bfseries,text=forest] at (\x,.48){\a};
+\node[note] at (\x,-.43){\b};}
+\node[note] at (7.9,-1.03){Recovered incident, elapsed since generation. Spacing shows event order.};
+\end{sketch}
+
+\subhead{Give the sensor a second place to listen}
+
+A targeted experiment lets two neighboring sites help each other. Both already advertise fallback schedules using spreading factor 10 (SF10), a slower LoRa setting. The pair needs distinct radio channels, coordinated receive windows and prior permission to relay the alarm. After four consecutive missed schedules for the same alarm and no fallback transmission, the sensor alternates between its partner's channel and its home channel.
+
+The client still tunes to just one channel per opportunity. It keeps its existing identity, home assignment and original deadline. No extra schedule broadcast is needed. In the failed case, the fifth listen to the partner succeeded. The sensor sent three scheduled copies, none heard directly at home. Cell 18 passed the alarm to cell 19 using a scheduled relay turn.
+
+The home site got the report 141.4 seconds after generation. Both desks had it by 160.5 seconds. Both receipts came back after 167.747 seconds, leaving just over 12 seconds to spare.
+
+\subhead{What happened on other workloads?}
+
+The neighboring receiver recovered the original miss. Further trials exposed different failures. For selected weak medium-range clients, a stronger partner gave up a transmission opportunity to listen. At a full originating border, the experiment also allowed an alarm to replace the routine export sample nearest expiry. Five sample copies yielded their places and remained in the denominator.
+
+Across 90 paired runs, these combined changes raised returned alarm receipts from 69,105 to 69,120 out of 69,120. The changes cost 257 native direct-message receipts within the first minute, though final confirmations rose by two. The experiments include cases used to choose the policy. Only the last twelve runs used the final set of unused seeds, and the baseline already passed those twelve.
+
+\evidence{docs/capacity/municipal-rescue.md, docs/capacity/municipal-rescue.csv}
+
+\unit{SENSOR COLLECTION}{09}{How far should a reading travel?}
+
+
+Between incidents, the pump produces a much more predictable load. A sensor that reports once every three minutes has twenty appointments per hour. Fill all 2,816 positions in the regional example with such sensors and even one reading at each appointment offers 56,320 readings per hour. Four readings in each batch would bring that to 225,280.
+
+A 16-byte reading travels as a 24-byte backhaul record. In a 216-byte packet with a 24-byte envelope, eight records fit exactly. Filling the eighth place saves sending another packet for a reading left behind by a seven-record limit. Batching also has a cost. The first reading can already be old when the sensor sends its batch. For freshness the experiment starts the clock at sampling.
+
+\subhead{Three ways to serve the same demand}
+
+\tabstart
+\begin{tabular}{lrr}
+\toprule
+Collection policy & Received per hour & Under 180 s per hour \\
+\midrule
+Regional, standard & 94,814 & 40,380 \\
+Regional, eight records & 109,429 & 55,908 \\
+At the serving tower & 167,077 & 166,321 \\
+\bottomrule
+\end{tabular}
+\tabstop
+
+Each row offers 225,280 readings per hour in a dedicated simulation. Rates are rounded from 48 scored network-hours per policy. The fuller packet increased regional collection by 15.4\%. Even then, fewer than half the readings reached their collectors. With one reading per appointment, standard regional collection had delivered 53,592 per hour, including 41,759 fresh ones. Quadrupling the offer under that policy actually reduced the number arriving fresh.
+
+Moving collection to the serving tower changes the endpoint. If the local pump operator only needs a trend for maintenance, the tower could keep the readings there and send a summary onward. That would be a separate service with its own storage, validation and delivery requirements. If dispatch needs every raw reading, a local count cannot establish that it got them.
+
+A useful design question for each sensor is therefore who needs the raw observation, where they need it and when it stops being useful. The answer determines which scarce links carry the routine load between alarms.
+
+\call{Where should a reading stop?}{Local collection moved 110,413 more readings per hour inside the deadline than the eight-record regional alternative. The operator still has to decide how the local collector will deliver them to the application.}
+
+\evidence{DATASHEET.md, docs/capacity/engineering/sensors.csv, docs/capacity/engineering/collectors.csv}
+
+\unit{SERVICE POLICY}{10}{Keeping local service usable}
+
+
+A crew beside the pump can keep exchanging messages through one cell even when a distant feeder is busy. But a surge of incoming regional traffic can occupy the same downlink the crew needs. Serving every request in order lets work from distant sites consume a local resource that has no easy substitute.
+
+\begin{sketch}
+\foreach \x/\label/\shade in {0/Local/forest,3.2/Local/forest,6.4/Local/forest,9.6/Local/forest,12.8/Regional/leaf}{
+\fill[\shade,rounded corners=2pt] (\x,0) rectangle ++(3.09,.83);
+\node[text=white] at (\x+1.54,.415){\label};}
+\node[note] at (7.94,-.48){Share of contested ordinary turns under pressure. This illustration excludes priority traffic.};
+\end{sketch}
+
+\subhead{Give preference where the delay occurs}
+
+LoRaCell treats a conversation as local when it stays in one cell. Crossing cells within the network counts as regional, even between two boards on the same tower. Traffic crossing a network boundary counts as outside. The preferred order within an ordinary service class is local, regional, then outside. An authorized urgent message keeps its higher class.
+
+The five-second simulator watches how busy a cell is and how long work has waited. As pressure rises, it defers new visitor demand first, restricts outside starts, then paces regional starts. A first delivery can displace an ordinary repeat. When local and regional demand compete under protection, the scheduler gives regional traffic one in five contested ordinary turns. Either side can use spare capacity. Local starts can also be limited when the cell itself is overwhelmed.
+
+\subhead{Compare the same conversations}
+
+Across twelve paired runs at 8,439 planned direct messages per network hour, the reference with the same queue limit returned 195,675 receipts. The default returned 200,913 out of the same 202,536 plans. Four seeds each covered a ring, a star and a line. A conversation has six planned messages and closes one hour after it opens. If a lost opener blocks five replies, all six count as misses. Refusing new work cannot improve the score simply by shrinking the denominator.
+
+At 16,796 messages per hour, confirmation rose from 73.13\% to 84.79\%. That still leaves roughly one in six messages unconfirmed. Routine collection also fell from 193,641 to 188,377 of 199,680 samples. The policy chooses which work survives overload. Beyond that point the operator needs fewer offers, more capacity at the constrained resource or a different service commitment.
+
+\evidence{docs/capacity/qos.md, docs/capacity/qos-stress.csv, tools/loracell\_qos.py}
+
+\unit{CAPACITY}{11}{Sizing a service area}
+
+
+A useful capacity figure names the traffic, the route and the deadline. An operator planning a town festival might start with one short-range cell, put four cells on the same site, then add a dedicated path to a second site. The number of radios on the path changes at each step.
+
+\subhead{Direct messages in a dedicated workload}
+
+The first four rows count messages offered per hour at each site. The last row counts messages across the entire region. The first percentage measures delivery to the recipient within ten seconds. The second measures receipts back at the sender by conversation close, one hour from opening. A run passes at 99.9\% or better. The pass count uses the unrounded result of each run.
+
+\tabstart
+\begin{tabular}{lrrrr}
+\toprule
+Scope & Offered/h & Within 10 s & Confirmed & Passes\\
+\midrule
+1 cell, 24 clients & 891 & 74.81\% & 99.993\% & 8/8\\
+4 cells, 96 clients & 3,633 & 70.82\% & 99.993\% & 8/8\\
+2 sites, 4+2 each & 3,627 & 54.45\% & 99.986\% & 8/8\\
+2 sites, 4+4 each & 3,627 & 56.36\% & 99.996\% & 8/8\\
+24-site region & 2,771 & 60.86\% & 99.977\% & 23/24\\
+\bottomrule
+\end{tabular}
+\tabstop
+
+A 4+2 site uses four access radios and two backhaul radios. Two more backhaul radios improved the fast share by 1.91 percentage points at the same offered rate. The next tested load of 4,250 messages per site per hour missed the target in both two-site layouts.
+
+In the regional experiment the median recipient waited 7.7 seconds. The median sender waited 19.6 seconds for confirmation. Of 132,984 planned messages, 132,954 returned receipts. One star layout fell to 5,570 of 5,580. A pooled rate above the target can conceal a weak town.
+
+\subhead{What a group hears}
+
+The group trial targeted 480 posts per hour to 103 listeners. Of 2,391,969 intended deliveries, 94.80\% arrived in a minute and 99.88\% by expiry. All 24 runs met the 99\% listener target. At nominal rates of 600 and 960 posts per hour, 19 and zero runs passed respectively. Listeners send no individual receipt.
+
+\call{Planning rule}{Pick one service row, then replay the proposed mix on the actual topology. Adding the rates from separate experiments would spend the same airtime several times.}
+
+\evidence{DATASHEET.md, docs/capacity/engineering/sites.csv, docs/capacity/engineering/regional.csv, docs/capacity/method.md}
+
+\unit{DEPLOYMENT}{12}{From a few rooftops to a region}
+
+
+Two volunteers want to start a network without maintaining a server. Logical Region 1 reserves addresses for private networks. A founder listens for five minutes and can create a network if it finds no sponsor. A new tower in Extend mode waits for a sponsor and available airtime. A public advertisement describes admission policy. It grants no authority to join.
+
+\subhead{A quiet road can still be a poor route}
+
+All eight towers joined in 128 of 128 simulated town layouts. All 24 joined in just 82 of 128 larger layouts. Formation is only the first test. The rows below compare separate mixed-load trials. They show the share of direct messages confirmed in three minutes, listeners reached in a minute and sensor reports at the root in three minutes.
+
+\tabstart
+\begin{tabular}{lrrr}
+\toprule
+Deployment & Messages & Group & Sensors\\
+\midrule
+8 fixed sites in one town & 100\% & 100\% & 100\%\\
+24 fixed sites on one road & 84.79\% & 53.06\% & 22.84\%\\
+4 towns of 6 fixed sites & 100\% & 99.85\% & 99.96\%\\
+4 towns with 6 mobile sites & 100\% & 99.61\% & 99.96\%\\
+\bottomrule
+\end{tabular}
+\tabstop
+
+The road is one network. Each town in the four-town layouts has its own network. Only approved messages and receipts cross one boundary. Groups and sensors stay local, reducing audience size and distance to the collector. The mobile case reached 99.61\% of listeners overall, yet only 13 of 16 runs met both message and group targets. Each requested site contributes 144 messages, 12 group posts, 240 readings and 12 alerts per hour, even when it fails to join.
+
+\subhead{When management earns its keep}
+
+A digital twin describes the radios, links, policies and enabled interfaces. An operator can compare a link against that plan and replay a failure before adding a radio. Routes must exclude disabled interfaces.
+
+A tower can request 16 bytes of link information or 50 bytes with reception maps and timing. A controller can compare sessions without a continuous stream.
+
+\call{First survey}{Measure time in the busiest queue and count unserved listeners. Recheck both after splitting a long route into local collection areas.}
+
+\evidence{ADHOCNET.md, docs/region1/region1.md, docs/loracell-core/configuration.md, firmware/pair/diagnostics.py}
+
+\unit{SERVICE OVERLAYS}{13}{Keeping a service during migration}
+
+
+A gateway lets a community keep existing access radios while trying a scheduled link between two congested areas. One radio at each end serves a MeshCore or a Meshtastic channel. Another carries selected traffic over LoRaCell. A third can separate local LoRaCell access from the trunk. The gateway preserves the legacy protocol's receipt rules. Its tunnel adds no retries of its own.
+
+\subhead{What the third radio buys}
+
+The harder simulation adds a short-range cell near each end and allows a nearby transmitter to block a receiver. Each protocol has four runs offering 18,663 remote direct messages in total, roughly 2,333 per hour. The figures measure receipts within a minute.
+
+\tabstart
+\begin{tabular}{lrr}
+\toprule
+Radios at each gateway & MeshCore & Meshtastic\\
+\midrule
+2, sharing access and trunk & 86.70\% & 64.33\%\\
+3, one dedicated trunk & 89.85\% & 69.70\%\\
+4, two trunks & 90.17\% & 68.87\%\\
+\bottomrule
+\end{tabular}
+\tabstop
+
+A third radio removed all 1,074 Meshtastic queue overflows in this comparison. A fourth barely helped MeshCore and Meshtastic lost ground. The original channel can still run out of time.
+
+In 24 further trials per protocol, coordinated receive windows, one beat of feedback and up to three sensor attempts per hop delivered 27,755 of 27,762 reports beside MeshCore and 27,757 beside Meshtastic within three minutes. Each gateway used about 12 extra LoRaCell transmit seconds per hour, excluding its legacy radio. Compared with one sensor attempt, legacy confirmations fell by 55 and 408 out of 110,640 respectively.
+
+\subhead{A different contract for a field team}
+
+The ATAK companion model carries positions, team points and addressed traffic. In a separate dedicated experiment, 48 mobile clients used three two-radio towers and two fixed gateway radios with direct dispatch. At 1,128 addressed messages per hour, 36,095 of 36,096 receipts returned within three minutes. Team points reached 4,602 of 4,608 intended listeners in a minute. All 16 runs passed. At every higher tested load at least one run missed the team point target.
+
+These are simulated services. A field trial still has to measure receiver blocking, verify the gateway against existing clients and test the dispatch application.
+
+\evidence{ADHOCNET.md, docs/region1/data/extensions.csv, docs/region1/data/validation-summary.csv, DATASHEET.md, tools/lc\_tak}
+
+\unit{VERIFICATION}{14}{What the radios have demonstrated}
+
+
+A simulation follows an alarm to dispatch. A controller replay checks selected queues and decisions. Radios tell us what happens when the client misses a timing signal or the tower stops transmitting.
+
+\subhead{A controller running on a host}
+
+In one busy municipal replay, a computer ran the HTV4 controller's C code for link admission, priority alarm handling, packet packing and local Wi-Fi reservations. Python supplied radio scheduling, access policy, losses and scoring. The counters and latency histograms agreed with the Python implementation on this ring and a lighter star.
+
+The ring used 28 radios at 24 sites, 416 ordinary clients and 832 additional sensors. Over two scored hours with seed 61305, senders received 16,633 of 16,848 planned confirmations. The directed link queues peaked at just 34 of 192 entries. The separate access downlink queue reached 185 entries and shed 844 repeat attempts. A monitor watching only the link queues would have missed that pressure.
+
+\subhead{A clock on a real client}
+
+PToB separates two questions. Which packet produced this timestamp? How well did the clock predict the next event?\refp{3}\refp{4} In a ten-minute test the T096 scheduled from HTV4 pilots and delayed launch reports. Its own PPS supplied an independent check. The largest internal error in 600 samples was 1.938 microseconds. No probe measured RF onset at the antenna.
+
+Of 1,740 scheduled synthetic exchanges, 1,706 returned a matching single-hop receipt. One timing signal failed validation, costing 29 exchanges despite a small clock error. Service resumed at the next signal. A precise clock alone could not keep the client operating through that loss.
+
+\subhead{Starting a test can be harder than finishing it}
+
+In a later indoor short-range test, one client never responded. Two independent receivers heard all 63 tower pilots and no client uplinks. All 1,740 scheduled exchanges remained unconfirmed. A new invitation succeeded without resetting the client. The records do not identify why the first invitation failed.
+
+The other client returned counters consistent with 1,736 of 1,740 receipts. That count is provisional. The tower stopped the follow-up after 568 exchanges with a PPS status. The log cannot identify the cause. A reliability estimate based only on completed runs would hide both interruptions.
+
+\call{Evidence}{The \hyperlink{p16}{references and data} identify the studies, replay commands and tests with private raw records.}
+\evidence{docs/capacity/firmware-replay.md, docs/two-node-results.md, docs/five-second/bench.md and docs/five-second/2027-01-01-radio.md.}
+
+\unit{MEASURED RADIO LINK}{15}{Two checks per authorization frame}
+
+Every ten seconds the tower sends a timing pilot. The T096 fits two 16-byte snapshots into existing packets. Each snapshot reports the tower's previous response, so the final response has no later echo. A separate 50-byte report covers the prior frame.
+
+\begin{sketch}
+\foreach \x in {0,7.9}{
+\fill[mist,rounded corners=2pt] (\x,0) rectangle ++(7.8,1.67);
+\node[box,fill=leaf,text=white] at (\x+2.12,1.1){Snapshot};
+\node[box,fill=forest,text=white] at (\x+5.85,1.1){Response};}
+\foreach \x/\v in {2.12/2.376,5.85/4.080,10.02/7.376,13.75/9.080}{
+\node[note] at (\x,.34){\v~s};}
+\draw[wire](6,1.68) .. controls (6,2.49) and (9.85,2.49) .. (9.85,1.68);
+\node[note] at (7.92,2.65){The next snapshot echoes the response};
+\end{sketch}
+
+\subhead{Two indoor runs near 50\% scheduled airtime}
+
+One HTV4 served each T096 for 600 seconds after 30 seconds of training. The radios used 32 centers, SF5--SF10, 30 ms guards, $-9$ dBm chip drive and no data retries.
+
+\tabstart
+\begin{tabular}{lrr}
+\toprule
+Observed per run & Client A & Client B\\
+\midrule
+Data packets delivered & 1,739/1,740 & 1,738/1,740 \\
+Link receipts returned & 1,737/1,740 & 1,737/1,740 \\
+Snapshots received & 120/120 & 120/120 \\
+Next-window echoes & 119/119 & 119/119 \\
+Full reports matched to USB & 59/59 & 59/59 \\
+Peak error at 600 client PPS samples & 1.986 $\mu$s & 1.267 $\mu$s \\
+\bottomrule
+\end{tabular}
+\tabstop
+
+Both clients returned 99.83\% of receipts. Client A missed one pilot and confirmed 29 of 29 exchanges on the existing clock estimate.\refp{5} All client PPS samples met the 5-microsecond limit. One tower launch remains unresolved at 3--7 microseconds late. A missing timing pair on client B required a USB check.
+
+\subhead{Recovery at 18\% scheduled airtime}
+
+A T096 saved a four-hour test profile in one 4~KiB flash page. After a controlled restart, it checked satellite time and resumed listening 46.7 seconds after the command. It received a fresh authenticated invitation and returned 203 of 203 receipts.
+
+With the client off USB, we stopped the tower after eight of 87 planned exchanges. Two receivers heard no client data in the next two frames. The client joined a fresh run on its own. The first follow-up failed, leaving all 58 of its exchanges unconfirmed. The next invitation recovered the earlier run's counters and verified 87 of 87 receipts. The final 29 exchanges of that last invitation have no later witness.
+
+\call{What these runs establish}{The radio link recovered without reprovisioning. These results do not establish a regional delivery rate, continuous availability or full-power coverage.}
+\evidence{docs/five-second/2027-01-01-radio.md. Local test build with firmware/pair/t096/visit\_store.c. Application SHA-256 prefix \texttt{c693badc}. Errors refer to internal timers.}
+
+\unit{REFERENCES}{16}{Timing references and data}
+
+\subhead{How LoRaCell uses PToB}
+
+LoRaCell borrows a method from \href{https://ptob.dev/}{PToB}. Pair a hardware timestamp with the packet that caused it, estimate the local clock's offset and rate from past observations, then check the prediction against an independent pulse. The LoRaCell T096 clock keeps up to four accepted observations. Bluetooth timing results cannot establish LoRa accuracy.
+
+{\small
+\newcommand{\entry}[4]{\par\noindent\hangindent=22pt\hangafter=1\hypertarget{r#1}{}\makebox[22pt][l]{\textbf{[#1]}}\href{#2}{\textbf{#3}}\enspace #4\par}
+\textbf{Jonathan Yantis, PToB.} Each title links to the cited work.
+
+\entry{1}{https://ptob.dev/blog/shared-time-lora-cell-network/}{Shared time could turn LoRa into a cell network.}{31 December 2026. How a common clock lets a community schedule airtime.}
+
+\entry{2}{https://ptob.dev/blog/extend-precision-timing/}{Extend precision timing to a wider area.}{26 December 2026. The trade between pilot airtime, update rate and link margin on LoRa.}
+
+\entry{3}{https://ptob.dev/research/zephyr-hardware-timestamps/}{Trustworthy Hardware Timestamps in Zephyr.}{1 November 2026. Event association, counter continuity and stale readings on the nRF52840.}
+
+\entry{4}{https://ptob.dev/research/esp32-s3-causal-clock-discipline/}{Precision Bluetooth Timing on ESP32-S3.}{22 October 2026. Separate a clock's prediction error from the timing of a physical output.}
+
+\entry{5}{https://ptob.dev/research/empirical-ble-holdover/}{Empirical Sub-Microsecond Holdover on BLE-Trained Software Clocks.}{30 October 2026. A method for checking a clock through missing observations. LoRaCell tested one missed pilot.}
+}
+
+\subhead{Checking the LoRaCell results}
+
+{\small The source paths on each page refer to the \href{https://github.com/yantisj2/LoRaCell}{LoRaCell repository}. The regional studies use revision \texttt{85db58a}. The January radio tests used \texttt{a6fc7a6} with additional local changes. The paper's SHA-256 manifest identifies this edition and selected data files.
+
+\textbf{Simulation.} Run \texttt{make check} for regression tests and selected data and manifest checks. To rerun 21 sample cases, follow \texttt{docs/capacity/method.md} and run the following command from the repository root.
+
+{\small\texttt{python3.11 -B tools/verify\_datasheet.py --replay --workers 4}}
+
+\textbf{Radios.} See the 1 January 2027 observations in \texttt{docs/five-second/2027-01-01-radio.md}. Raw captures remain private. Software replay cannot verify the RF launch time or recover a missing observation.}
+
+\call{Reading the numbers}{A simulated return to the sender, an acknowledgement on one radio link and a reading on a client clock answer different questions. Each needs its own denominator.}
+
+\vfill
+\smallline{\hyperlink{start}{Return to the reading paths}\hfill Jonathan Yantis\quad / \quad \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}
+\end{document}

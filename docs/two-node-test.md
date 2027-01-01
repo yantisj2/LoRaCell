@@ -1,10 +1,10 @@
 # QK-TDMA two-board bench
 
-**Development only.** The HTV4 tower runs the isolated bench. The T096 client now starts over USB and returns to its resident bootloader on a missed host reply or an explicit idle request. [Startup and recovery](#nordic-startup-and-recovery) describes how to repeat those checks. See [bench results](two-node-results.md) for the measured scope.
+**Development only.** The HTV4 tower runs the isolated bench. A new T096 build starts over USB and returns to its resident bootloader on a missed host reply or an explicit idle request. A saved diagnostic visit can resume listening on battery after restart. [Startup and recovery](#nordic-startup-and-recovery) describes how to repeat those checks. See [bench results](two-node-results.md) for the measured scope.
 
-For a quick check on the calibrated bench, use the [two-way timing procedure](#ten-second-timing-check-without-client-pps). See [QK5 carrier scheduling](#qk5-carrier-scheduling-on-the-nordic) for the 50% airtime experiment. This is a radio and scheduler experiment. It does not implement service admission, client key storage, the full QK timing exchange, encrypted user traffic or routed DM delivery. Keep this separate from the [receive-only diagnostic](htv4-diagnostic.md) and the [modeled regional calendar](qk-regions.md).
+For a quick check on the calibrated bench, use the [two-way timing procedure](#ten-second-timing-check-without-client-pps). See [QK5 carrier scheduling](#qk5-carrier-scheduling-on-the-nordic) for the 50% airtime experiment. This is a radio and scheduler experiment. It does not implement network admission, a subscriber directory, the full QK timing exchange, encrypted user traffic or routed DM delivery. Keep this separate from the [receive-only diagnostic](htv4-diagnostic.md) and the [modeled regional calendar](qk-regions.md).
 
-For live client link counters and tower-only replay, use the [diagnostics CLI](loracell-core/diagnostics.md). QKA adds authenticated tower activation for a [battery-powered client](loracell-core/diagnostics.md#authenticated-field-visit) after local preparation. QK9 still requires both consoles. The extra records occupy synthetic payload padding on an explicitly armed pair. Client reporting is off on boot and on the ordinary QK5–QK8 calendars.
+For live client link counters and tower-only replay, use the [diagnostics CLI](loracell-core/diagnostics.md). The lab profile uses QKA for authenticated tower activation for a [battery-powered client](loracell-core/diagnostics.md#authenticated-field-visit) after local preparation. QK9 still requires both consoles. The extra records occupy synthetic payload padding on an explicitly armed pair. Client reporting is off on boot and on the ordinary QK5–QK8 calendars.
 
 ## Verify without hardware
 
@@ -178,28 +178,30 @@ Timing records bracket the SPI chip-select release and record the first software
 
 ## Build boundaries
 
+**These commands select the low-drive lab image.** Keep it out of release packages. For fixed-drive builds, first review [radio image profiles](loracell-core/radio-images.md), amplifier limits and the packaging checks. Every measurement in this guide uses the lab setup.
+
 The [app-only builder](../firmware/pair/build.py) compiles in a disposable directory. It never accesses a port. Use a fresh output directory and an initialized ESP-IDF 5.5.5 environment for the HTV4. The Nordic test used Zephyr commit `8dbbc53ec6b89f7ebb151d07e6e8d49e2466f029`, Zephyr SDK 1.0.1 and the corresponding Python environment. Set `ZEPHYR_BASE`, `ZEPHYR_SDK_INSTALL_DIR` and `ZEPHYR_MODULES` (semicolon-separated paths to hal/cmsis, hal/cmsis_6 and hal/nordic from the matching west workspace).
 
 ```sh
-python firmware/pair/build.py htv4 artifacts/local/pair-htv4
-python firmware/pair/build.py t096 artifacts/local/pair-t096
+python firmware/pair/build.py htv4 artifacts/local/pair-htv4-lab --profile lab
+python firmware/pair/build.py t096 artifacts/local/pair-t096-lab --profile lab
 ```
 
 ## Nordic startup and recovery
 
-The [T096 sources](../firmware/pair/t096/ptob/provenance.md) adapt the PToB board, clock, USB console and pinned Nordic driver fixes. Flash access and Bluetooth stay disabled. The builder checks ownership of both idle functions in Zephyr’s link map. A previous build supplied the application delay routine as the kernel idle thread. This prevented USB startup even with a valid application readback.
+The [T096 sources](../firmware/pair/t096/ptob/provenance.md) adapt the PToB board, clock, USB console and pinned Nordic driver fixes. Bluetooth stays disabled. The T096 can store one [durable field visit](loracell-core/diagnostics.md#reboot-recovery) in a dedicated 4 KiB flash page. Ordinary bench runs never write it. The builder checks ownership of both idle functions in Zephyr’s link map. A previous build supplied the application delay routine as the kernel idle thread. This prevented USB startup even with a valid application readback.
 
-The boot sequence keeps GNSS, the SX1262 and its front end off until the host acknowledges a healthy startup. The early reset hook arms the 30-second watchdog. On a matching watchdog reset it consumes the retained request and asks the resident UF2 bootloader to start. The request is bound to the silicon and the build and kept in upper SRAM. The handshake identifies this boot for the bench. It provides no client authentication.
+The boot sequence keeps GNSS, the SX1262 and its front end off until the host acknowledges a healthy startup or a validated visit page identifies this build on this board. The early reset hook arms the 30-second watchdog. On a matching watchdog reset it consumes the retained request and asks the resident UF2 bootloader to start. The request is bound to the silicon and the build and kept in upper SRAM. The handshake identifies this boot for the bench. It provides no client authentication.
 
-1. Use the exact board identity and verified recovery image. Preserve the MBR, SoftDevice, bootloader, enrollment, fault records and every byte outside the new application. The application starts at `0x26000` and must end by `0xd5000`. The builder never writes a board.
+1. Use the exact board identity and verified recovery image. Preserve the MBR, SoftDevice, bootloader, enrollment, fault records and every byte outside the new application. The application starts at `0x26000` and must end by `0x50000` (exclusive). The separate visit page spans `[0x50000, 0x51000)`. Check the page before first use. If it is occupied, stop until its provenance is verified and the exact initialization range is reviewed. Do not erase a broader region. The builder never writes a board.
 2. On a fresh boot, open the identified application port exclusively with DTR asserted and bounded timeouts. The [startup helper](../firmware/pair/startup.py) accepts this port and the `startup_id` in the matching `build.json`. Call `admit(port, startup_id)` promptly. The board accepts `LC READY <boot-id>` followed by LF within 24 seconds and responds with `QK2 T BOOT`. It then enables VEXT, waits 10 ms, enables GNSS and starts the UART.
-3. To test recovery, withhold the reply on a fresh boot. To request DFU after admission, send `LC DFU` followed by LF while idle and check for `DFU`. Both paths allow the watchdog to expire. Wait for the actual `HT-n5262G` volume and recheck its identity. A serial acknowledgement alone does not prove entry.
+3. To test recovery, withhold the reply on a fresh boot **before saving the first visit**. An initialized, intact page for the same board and build allows autonomous startup after five seconds, including after logical closure. Closed pages start in USB setup. To request DFU after admission, send `LC DFU` followed by LF while idle and check for `DFU`. Both paths allow the watchdog to expire. Wait for the actual `HT-n5262G` volume and recheck its identity. A serial acknowledgement alone does not prove entry.
 4. Before RF testing, verify both return paths, read back the installed application and compare the protected regions. If automatic entry fails, double-press RST on the T096 and verify the disk before proceeding. Keep the physical reset accessible.
 
 For an optional CPU-level test, install `unicorn==2.1.4` in a separate Python environment and run
 
 ```sh
-python firmware/pair/test_reset.py artifacts/local/pair-t096/app.bin
+python firmware/pair/test_reset.py artifacts/local/pair-t096-lab/app.bin
 ```
 
 This runs the compiled Thumb reset vector with simulated Nordic registers, reset causes and retained RAM. The watchdog, USB electrical attachment and RF measurements require hardware.

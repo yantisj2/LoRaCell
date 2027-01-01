@@ -24,7 +24,7 @@ Use the [24-site placement and scoring rules](../beat-stress.md#fixed-network). 
 
 | Reference case | Expected simulation result |
 |---|---|
-| Municipal ring, 61305 | `five_second_queue` is `idle`. The 5 s arm gets 13,251 of 16,848 ordinary receipts within a minute and 16,590 by close. All 384 alarms meet 180 s. |
+| Municipal ring, 61305 | `five_second_queue` is `idle`. The 5 s arm gets 13,260 of 16,848 ordinary receipts within a minute and 16,633 by close. All 384 alarms meet 180 s. |
 | Event ring, 61319 | Compare `regional60` against `previous`. Of 5,768 intended listeners, 5,213 hear the post within a minute at 10 s and 4,850 at 5 s. This regression occurs with ATAK off. |
 | Shared, same case | Both fixed 5 s arms give identical ordinary outcomes. All 264 ATAK receipts return. `measured_tests_pass` is true. Ordinary confirmation is below 99%, so `joint_pass` is false. |
 | Shared light ring, 61330 | Ordinary confirmation clears 99%. Only 66 of 72 point recipients get the point within a minute. `points_pass` and `joint_pass` are false. |

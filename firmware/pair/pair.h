@@ -9,8 +9,8 @@ typedef struct {
     unsigned start, count, id;
     uint8_t channel[32];
     bool down, tight, carrier, follow, watch;
-    uint8_t client_step; // authenticated field visits only, -9 + 3 * step dBm
-    uint8_t pattern; // 0 original, 1 swap 7/9, 2 alternate by busy beat
+    uint8_t client_step; // authenticated visit, index within the compiled drive table
+    uint8_t pattern; // 0 original, 1 swap 7/9, 2 alternate, 3 five, 4 five with 3/18 exchanged, 5..7 see phy.h
     bool last_visit;
     unsigned field_bytes; // 0 local, 16 summary, 50 extended
     unsigned client_mode; // Local USB policy. No change to QK5 radio frames.
@@ -42,4 +42,8 @@ int input(void);
 void pair_idle(void);
 void restore(void);
 void display(const panel *state, bool active);
+#ifdef ESP_PLATFORM
+void display_watch(const panel *,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned);
+void display_result(unsigned id);
+#endif
 void gnss(char ch);

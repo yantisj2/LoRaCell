@@ -15,7 +15,7 @@ def listen(plan):
             plan['version']!=5 or not 2<=plan['beats']<=60 or
             plan['field_bytes'] not in (16,50) or pattern not in carrier.PATTERNS):
         raise ValueError('Bad field plan')
-    phy='base' if pattern=='five' else pattern
+    phy='base' if pattern in ('five','five3') else pattern
     order=plan['order']
     if sorted(order)!=list(range(32)):
         raise ValueError('Bad channel order')

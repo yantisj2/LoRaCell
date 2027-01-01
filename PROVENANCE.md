@@ -25,6 +25,12 @@ the inputs. Firmware source includes the [T096 adaptation](firmware/pair/t096/pt
 and [vendor components](firmware/pair/vendor/provenance.md) under their
 respective notices.
 
+The [2G first edition](papers/loracell-2g-v1.pdf) and its
+[manifest](papers/loracell-2g-v1.sha256) identify selected source data.
+The [indoor radio summary](docs/five-second/2027-01-01-radio.md)
+reports aggregate link observations. The [BLE gateway trials](docs/loracell-core/hotspot.csv)
+are simulator results. Both datasets are by Jonathan Yantis under CC BY 4.0.
+
 ## Terms
 
 - Original code, documentation and configuration snapshots are copyright

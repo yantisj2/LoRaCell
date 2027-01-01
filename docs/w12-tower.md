@@ -132,10 +132,36 @@ It is not proof that the network delivered an extra message.
 
 The [passive adapter](../firmware/pair/passive.py) checks that every
 frequency, spreading factor, length and start matches the requested
-receive map. For the five-second diagnostic calendar it sends the base
-PHY map to existing W12 listeners. It assigns directions from the
+receive map. Both mixed five-second calendars use the base PHY map
+on existing W12 listeners. The SR, MR and LR experiment calendars require
+an updated listener. Their QW1 pattern values are 5, 6 and 7. An older
+listener rejects these values. Neither the profile code nor the received
+packets grant permission to transmit. The adapter assigns directions from the
 actual plan during replay. Missing rows, timeouts and rejected packets
 stay visible. This changes neither QL1 nor the separate RTT permissions.
+
+During a passive watch, PILOT holds the timing channel and SF for the
+ten-second frame. CARRIER shows whether the pilot was received. RX counts
+clear-header and CRC matches including pilots. It never counts a receipt
+or certifies delivery. Dashes in the sidebar mean the radio is idle.
+
+The three pairs of larger lamps keep their positions across all frames.
+On the five-second calendars the pairs correspond to these physical slots.
+
+| Left | Middle | Right |
+|---|---|---|
+| 0 pilot · 1 report | 7 snapshot · 12 echo | 22 snapshot · 27 echo |
+
+A dot is pending, a solid lamp is a reception and a dash is a miss. The
+first three frames have only the pilot. The report starts after the first
+busy frame. On earlier calendars the indicators show the same positions
+even when those positions have different roles.
+
+The three lower rows each have eight lamps. Their assignment changes once
+per frame and matches across observers. The screen task shuffles only
+the display positions. The receiver publishes a small snapshot once per
+second in the busy phase and after the final turn. The newest snapshot
+replaces any queued one. The radio still follows every scheduled frequency.
 
 ## Interface control and the digital twin
 
@@ -205,9 +231,13 @@ From the LoRaCell root with a C11 compiler and assertions enabled, run
   cc -std=c11 -Wall -Wextra -Werror -Wno-unused-function -I.. -I../../htv4/main \
     test.c ../plan.c ../vendor/monocypher.c -lm -o "$tmp/test"
   "$tmp/test"
+  cc -std=c11 -Wall -Wextra -Werror -I../../htv4/main \
+    main/w12_preview.c main/w12_ui.c -o "$tmp/preview"
+  "$tmp/preview" > "$tmp/pilots.ppm"
 )
 ```
 
+The preview checks all 30 positions across 60 busy frames and both cell labels.
 The C test uses synthetic keys and timestamps. It covers a +10 ppm clock,
 clock expiry, counter rollover, pilot losses, a tampered downlink, four authenticated returns, a simulated
 200 µs effective RTT and 121 scheduled operations including one withheld receipt.

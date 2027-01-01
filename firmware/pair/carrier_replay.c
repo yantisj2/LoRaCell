@@ -63,7 +63,7 @@ bool transfer(const uint8_t *d,uint8_t *rx,unsigned size,uint32_t target,sample 
         case 0x8e:
             assert(size==3 && d[2]==2);
             radio_drive=(int8_t)d[1];
-            assert(radio_drive==-9 || (!master && field.used && field.listen &&
+            assert(radio_drive==LC_PAIR_DBM || (!LC_FIELD_BUILD && !master && field.used && field.listen &&
                    job.client_step<=field.max_step && radio_drive==-9+3*job.client_step));
             break;
         case 0x11:rx[2]=1;break;
@@ -94,11 +94,11 @@ bool transfer(const uint8_t *d,uint8_t *rx,unsigned size,uint32_t target,sample 
             bool tx=d[0]==0x83;
             unsigned ch=job.channel[qk_channel(n,ack)];
             assert(pll==(((uint64_t)(902600000u+800000u*ch)<<25)+16000000)/32000000);
-            assert(current_sf==slot_sf(n) && len==(ack?16:qk_size(n)));
+            assert(current_sf==slot_sf(n) && len==(ack?16:length(n)));
             // Independent of the transmitter's length-based selection.
             assert(current_cr==((!ack && n%540==0)?3:2));
             unsigned span=carrier(n)&&len==108?112768:airtime(current_sf,len);
-            unsigned at=10000000+(n/3)*1000000+qk_offset(n)+(ack?airtime(current_sf,qk_size(n))+30000:0);
+            unsigned at=10000000+(n/3)*1000000+qk_offset(n)+(ack?airtime(current_sf,length(n))+30000:0);
             assert(tx==(master==((!slot_uplink(n))!=ack)));
             if (tx || n) {
                 int dt=(int)(s->target_tick-local(at-(tx?0:15000)));
@@ -113,7 +113,7 @@ bool transfer(const uint8_t *d,uint8_t *rx,unsigned size,uint32_t target,sample 
             assert(!silent || master);
             assert(!no_return || !tx);
             if (tx) {
-                assert(radio_drive==(master?-9:-9+3*job.client_step));
+                assert(radio_drive==(master?LC_PAIR_DBM:LC_TX_DBM(job.client_step)));
                 if (air>=0) {if (!silent) exchange_bytes(true);}
                 else {
                 assert(frame[0]=='L' && frame[1]=='C' && frame[2]==5 && frame[3]==ack);

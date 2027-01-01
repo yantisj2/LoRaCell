@@ -105,3 +105,22 @@
   #flow button[aria-pressed=true] { border: 2px solid Highlight }
   .stack i { border-inline: 1px solid CanvasText }
 }
+
+.ble-sample {
+  background: var(--mist);
+  padding: clamp(1.1rem, 2.6vw, 2rem);
+  border-radius: 12px;
+}
+.ble-sample h3 { margin-top: 0 }
+.ble-sample p:last-child { margin-bottom: 0 }
+.ble-results { display: block; margin: 1.35rem 0; font-variant-numeric: tabular-nums }
+.ble-results > div {
+  display: grid;
+  grid-template-columns: 3.1rem 1fr;
+  align-items: center;
+  gap: .8rem;
+  margin-block: .75rem;
+}
+.ble-results dd { display: grid; grid-template-columns: 1fr 4.5rem; align-items: center; gap: .7rem; margin: 0; text-align: right; color: var(--forest); font-weight: 600 }
+.ble-results i { height: .6rem; background: var(--local); border-radius: 2px }
+.ble-results i::before { content: ""; display: block; height: 100%; width: var(--share); background: var(--native); border-radius: inherit }

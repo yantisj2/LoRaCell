@@ -38,7 +38,7 @@ def build(ab=False):
                                     'main/site.c', 'main/site.h', 'main/w12_ui.c', 'main/w12_display.c', 'main/w12_ui.h')]
     if ab:
         sources += [HERE / p for p in ('w12-ab.csv','sdkconfig.ab','main/trial.c','main/trial.h')]
-    sources += [HERE.parent / p for p in ('pair.h', 'plan.c', 'shadow.h', 'follower.h', 'field.h',
+    sources += [HERE.parent / p for p in ('pair.h', 'plan.c', 'shadow.h', 'follower.h', 'phy.h', 'field.h', 'rf_profile.h',
                                            'diagnostic.h', 'vendor/monocypher.c', 'vendor/monocypher.h')]
     sources.append(ROOT / 'firmware/htv4/main/status.h')
     sources.append(ROOT / 'firmware/htv4/main/render.c')

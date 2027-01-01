@@ -117,6 +117,9 @@ static bool pilot_turn(unsigned n) {
     return true;
 }
 
+#ifdef ESP_PLATFORM
+static unsigned watch_rx;
+#endif
 static bool busy_turn(unsigned n) {
     unsigned off=qk_offset(n),delay=airtime(slot_sf(n),length(n))+30000;
     bool first=master!=slot_uplink(n);
@@ -126,7 +129,10 @@ static bool busy_turn(unsigned n) {
         if (first || d.ok) CHECK(scheduled(!first,true,n,off+delay,&r));
     }
     if (job.watch) {
-        if (!master) diag_sample(n,&d,&r);
+        if (!master) {
+            diag_sample(n,&d,&r);
+            if (slot_uplink(n) && r.ok) ++five_acks[n%30];
+        }
         if (diag_slot(n)) diag_log(n,&d);
     }
 #ifdef __ZEPHYR__
@@ -138,6 +144,9 @@ static bool busy_turn(unsigned n) {
         (unsigned)(first?d.target_tick:r.target_tick),(unsigned)(first?d.fired:r.fired),
         first?d.open:r.open,first?d.close:r.close,d.done,r.done);
     emit(line);
+#ifdef ESP_PLATFORM
+    if (master && (first?r.ok:d.ok)) ++watch_rx;
+#endif
     if (master && d.ok && five_slot(n) && !first) five_log(n);
     // Tower-local radio measurements only. Never reuse an old packet
     // status on CRC errors or missing frames. No new LoRa frames.
@@ -166,6 +175,9 @@ static bool tower_edge(unsigned second) {
 
 static void busy_run(void) {
     five_reset();
+#ifdef ESP_PLATFORM
+    watch_rx=0;
+#endif
     follow=(follower){0};
     memset(reports,0,sizeof reports);
     uint32_t gap=master?(job.start+86400-nav.utc)%86400:0;
@@ -175,12 +187,18 @@ static void busy_run(void) {
         if (!gap || gap>20) {finish("ARM");return;}
         for (unsigned k=0;k<gap;k++) {
             if (!tower_edge((job.start+86401-gap+k)%86400)) {finish("PPS");return;}
+#ifdef ESP_PLATFORM
+            display_watch(&screen,job.pattern,0,(job.count+QK_TRAIN)*10,0,0,nav.sats);
+#endif
         }
     }
     unsigned seconds=(job.count+QK_TRAIN)*10;
     for (unsigned i=0;i<=seconds;i++) {
         if (master) {
             if (i && !tower_edge((job.start+i)%86400)) {finish("PPS");return;}
+#ifdef ESP_PLATFORM
+            display_watch(&screen,job.pattern,i,seconds,slot,watch_rx,nav.sats);
+#endif
         } else if (i) {
             uint64_t check;
             if (!radio_time((uint64_t)i*1000000000+35000000,false,&check)) {
@@ -202,5 +220,12 @@ static void busy_run(void) {
             }
         }
     }
+    if (!master && job.field_bytes && job.pattern>=3 && !job.last_visit) {
+        field.previous=job.id;
+        memcpy(field.returned,five_acks,sizeof five_acks);
+    }
+#ifdef ESP_PLATFORM
+    if (master && job.field_bytes) display_result(job.id);
+#endif
     finish("OK");
 }

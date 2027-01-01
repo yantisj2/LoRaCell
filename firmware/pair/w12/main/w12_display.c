@@ -115,3 +115,11 @@ void w12_ui_show(const char *state,unsigned beat,unsigned channel,
     else strcpy(v.state,"UNKNOWN");
     xQueueOverwrite(frames,&v);
 }
+
+void w12_ui_monitor(unsigned beat,unsigned channel,unsigned sf,unsigned heard,
+                    unsigned observed,uint32_t mask) {
+    if (!frames) return;
+    w12_face v={.state="PILOT",.cell=cell,.beat=beat,.channel=channel,.sf=sf,
+                .monitor=true,.mask=mask,.heard=heard,.observed=observed};
+    xQueueOverwrite(frames,&v);
+}

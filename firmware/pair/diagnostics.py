@@ -83,6 +83,10 @@ def _up(n,p):
     return carrier.uplink(n,p.get('pattern','base'))
 
 
+def report_type(p):
+    return carrier.report_type(p.get('pattern'))+(32 if p.get('client_dbm') in field.FIXED else 0)
+
+
 def record(n,text,p):
     b,j=divmod(n,30)
     size=p.get('field_bytes',50)
@@ -92,11 +96,11 @@ def record(n,text,p):
     x=bytes.fromhex(text)
     ref=int(p['id'],16)%256
     extended=size==50
-    require(x[:3]==bytes([17,ref,b-1]) and (not extended or x[24:27]==bytes([18,ref,b-1])),
+    require(x[:3]==bytes([report_type(p),ref,b-1]) and (not extended or x[24:27]==bytes([18,ref,b-1])),
             'Wrong request, sample beat or type')
     flags,pos=x[3:5]
     require(flags>>6==field.step(p.get('client_dbm',-9)), 'Client drive echo mismatch')
-    require((flags>>4)&3==carrier.PATTERNS.index(p.get('pattern','base'))
+    require((flags>>4)&3==min(3,carrier.PATTERNS.index(p.get('pattern','base')))
             and bool(flags&8)==p.get('last_visit',False),'Field calendar or stop echo mismatch')
     flags&=7
     require(flags in (1,2,4) and x[15]==int(flags!=1) and (not extended or x[27]<=31),
@@ -130,9 +134,30 @@ def tower_trigger(n,row,pattern='base'):
     return None
 
 
-def compressed(beat,x,h,order,pattern='base'):
+def compressed(beat,x,h,order,pattern='base',*,fixed=False):
     """Reconstruct both client Done captures relative to its TX compare."""
     result=dict(status='RECHECK',samples=[])
+    if fixed or pattern in carrier.SPREAD:
+        # Elapsed sender TxDone to receipt RxDone. At the client the two
+        # residuals share a compare origin, so it cancels in the difference.
+        # Keep native ticks. No propagation, clock or path correction.
+        elapsed=[]
+        for k,pos in enumerate(POSITIONS):
+            n=beat*30+pos
+            row=h.get(('L',n))
+            if not x[27]&(1<<k) or not row or row[4:6]!=[1,1]:
+                continue
+            client=carrier.uplink(n,pattern)
+            if client:
+                rx,tx=struct.unpack_from('<hh',x,30+4*k)
+                ticks=16*(30000+layout(n,order,pattern)[-1])+rx-tx
+            else:
+                ticks=timing.ticks(row[9],row[8])
+            hz=16000000 if client else 80000000
+            require(0<ticks<hz//4,'Invalid receipt interval')
+            elapsed.append(dict(seq=n,sf=row[0],sender='T' if client else 'H',
+                                nominal_hz=hz,tx_done_to_rx_done_ticks=ticks))
+        return dict(result,reason='uncalibrated fixed drive' if fixed else 'uncalibrated PHY trial',receipt_intervals=elapsed)
     c=h.get(('C',beat))
     if not c or c[0]!=1 or abs(c[4]-80000000)>40000 or x[27]!=31 or x[3]==4:
         return dict(result,reason='reference or missing pairs')
@@ -182,15 +207,20 @@ def capture(path,target,origin):
     events=[]
     radio=[]
     probes=[]
+    closures=[]
     for line in path.read_text().splitlines():
         stamp,r,m=json.loads(line)
         if r=='H' and isinstance(m,str) and m.startswith('R '):
             radio.append(m)
         if r=='H' and isinstance(m,str) and m.startswith('F '):
             probes.append(m)
+        if r=='H' and isinstance(m,str) and m.startswith('Z '):
+            closures.append(m)
         if r=='plan' or (r=='H' and (m=='ARMED' or m.startswith(('C ','L ','D ','END ')))):
             events.append([stamp,m])
     body=dict(schema=SCHEMA,origin=origin,binding=target,events=events)
+    if closures:
+        body['closures']=closures
     if probes:
         body['probes']=probes
     if radio:
@@ -253,12 +283,16 @@ def events(doc,target):
     if 'client_dbm' in p:
         require('field_bytes' in p,'Client drive requires an authenticated visit')
         field.step(p['client_dbm'])
+    if p.get('client_dbm') in field.FIXED:
+        require(p.get('rf_profile')==field.fixed_profile(p['client_dbm']), 'Pair profile and drive differ')
+    else:
+        require('rf_profile' not in p, 'Unexpected fixed-drive profile')
     require(p.get('pattern','base') in carrier.PATTERNS and
             ('field_bytes' in p or ('pattern' not in p and 'last_visit' not in p)) and
             type(p.get('last_visit',False)) is bool,'Bad field options')
     duration=2<=p['beats']<=60 if 'field_bytes' in p else p['beats'] in (2,7)
     require(p['watch'] is True and p['version']==5 and p['client_mode']==6 and duration
-            and p['timing_fixture']==carrier.FIXTURE and p['start']%10==0 and
+            and p['timing_fixture']==(None if 'rf_profile' in p else carrier.FIXTURE) and p['start']%10==0 and
             re.fullmatch('[0-9a-f]{8}',p['id']) and int(p['id'],16),'Not a QK9 session')
     budget=carrier.audit(carrier.calendar(p['beats'],p['order'],p.get('pattern','base')))
     require(all(p[k]==v for k,v in budget.items()),'Schedule budget changed')
@@ -286,8 +320,9 @@ def events(doc,target):
             if p.get('field_bytes')==16:
                 report['timing']=dict(status='unmeasured',reason='summary only',samples=[])
             else:
-                report['timing']=compressed(n//30-1,bytes.fromhex(text),h,p['order'],p.get('pattern','base'))
-            if doc['origin']=='virtual' and report['timing']['status']!='unmeasured' and report['timing'].get('reason')!='tower trigger':
+                report['timing']=compressed(n//30-1,bytes.fromhex(text),h,p['order'],p.get('pattern','base'),
+                                            fixed='rf_profile' in p)
+            if doc['origin']=='virtual' and 'rf_profile' not in p and p.get('pattern') not in carrier.SPREAD and report['timing']['status']!='unmeasured' and report['timing'].get('reason')!='tower trigger':
                 report['timing'].update(status='RECHECK',reason='virtual radio')
             received[report['beat']]=report
             continue
@@ -311,8 +346,49 @@ def events(doc,target):
                 ('L',seq) in h and h['L',seq][5] and 'field_bytes' in p and
                 -255<=int(rssi)<=0 and -128<=int(snr)<=127,'Invalid tower RF sample')
         seen.add(seq)
-    require(not doc.get('probes') or p.get('pattern')=='five','Unscheduled diagnostic')
+    require(not doc.get('probes') or p.get('pattern') in carrier.FIVE,'Unscheduled diagnostic')
     return p,h,received
+
+
+def closed_watch(doc,following,target):
+    """Reconcile a full field watch with the next authenticated first snapshot.
+
+    Use consecutive activations of the same locally bound client. This is
+    evidence about the previous watch only, never another receipt attempt.
+    """
+    p,h,_=events(doc,target)
+    q,_,_=events(following,target)
+    a=replay(doc,target)
+    b=replay(following,target)
+    z=following.get('closures',[])
+    require(len(z)==1 and p.get('pattern') in carrier.FIVE and q.get('pattern') in carrier.FIVE
+            and p['id']!=q['id'] and doc['origin']==following['origin']
+            and p.get('rf_profile')==q.get('rf_profile')
+            and not p['last_visit'] and p['order'][0]==q['order'][0]
+            and p['start']+(p['beats']+TRAIN)*10+12<=q['start']<p['start']+1800
+            and any(row.split()[2]==str(30*TRAIN+7) for row in following['probes'])
+            and b['five_seconds']['snapshots'] and a['tower']['logged']==29*p['beats'],
+            'Incomplete or unrelated closing watch')
+    tag,new,old,text=z[0].split()
+    require(tag=='Z' and new==q['id'] and old==p['id'] and re.fullmatch('[0-9a-f]{60}',text),
+            'Wrong closing record')
+    counts=bytes.fromhex(text)
+    returns=[0]*30
+    confirmed=[0]*30
+    for (tag,n),row in h.items():
+        if tag=='L':
+            returns[n%30]+=row[5]
+    for j,c in enumerate(counts):
+        require(c<=returns[j] and (not c or _up(j,p)), 'Impossible client receipt count')
+        confirmed[j]=c if _up(j,p) else returns[j]
+    observed=[w for w in a['rows'] if w['status']=='observed']
+    known=sum(w['uplink']['receipts'] for w in observed)
+    gaps=set(range(TRAIN,TRAIN+p['beats']))-{w['beat'] for w in observed}
+    possible=sum(v[5] for (tag,n),v in h.items() if tag=='L' and n//30 in gaps and _up(n,p))
+    require(known<=sum(counts)<=known+possible,'Client summaries disagree')
+    return dict(session=p['id'],witness=q['id'],planned=29*p['beats'],confirmed=sum(confirmed),
+                uplink_confirmed=sum(counts),downlink_confirmed=sum(confirmed)-sum(counts),
+                by_slot=confirmed[1:],tower_returns=returns[1:])
 
 
 def five_windows(doc,p,h):
@@ -327,13 +403,14 @@ def five_windows(doc,p,h):
         n,d,u=int(seq),int(seen),int(echo)
         w=(n-base)//15
         x=bytes.fromhex(raw)
+        sent=sum(_up(j,p) for j in range(1,n%30))
         require(tag=='F' and token==p['id'] and n==base+w*15+7 and
                 0<=w<total and w not in received and h.get(('L',n),[])[4:5]==[1] and
-                len(x)==16 and x[:3]==bytes([17,int(token,16)&255,n//30]) and
+                len(x)==16 and x[:3]==bytes([report_type(p),int(token,16)&255,n//30]) and
                 x[3]>>3==(field.step(p['client_dbm'])*8+6+int(p.get('last_visit',False))) and
                 x[3]&7 in (1,2) and x[15]==int((x[3]&7)==2) and
-                x[8]==(3 if not w%2 else 10) and sum(x[9:12])==x[8] and
-                x[12]==x[13]==(3 if not w%2 else 11) and x[14]<=x[13],
+                x[8]==n%30-1-sent and sum(x[9:12])==x[8] and
+                x[12]==x[13]==sent and x[14]<=x[13],
                 'Invalid five-second snapshot')
         received.add(w)
         if d!=255:
@@ -418,10 +495,13 @@ def replay(doc,target):
                 **(dict(pattern=p['pattern'],last_visit=p.get('last_visit',False),
                         signal_samples=len(doc.get('radio',[]))) if 'pattern' in p else {}),
                 **(dict(client_dbm=p['client_dbm']) if 'client_dbm' in p else {}),
-                **(dict(five_seconds=five_windows(doc,p,h)) if p.get('pattern')=='five' else {}),
+                **(dict(five_seconds=five_windows(doc,p,h)) if p.get('pattern') in carrier.FIVE else {}),
+                **(dict(phy_trial=dict(profile=p['pattern'],range_mixed_short_sf=list(carrier.SPREAD[p['pattern']]),
+                                      probe_turns=24*p['beats'],diagnostic_turns=5*p['beats']))
+                   if p.get('pattern') in carrier.SPREAD else {}),
                 reported_turns=dict(planned=29*len(covered),confirmed=covered_dl+covered_ul,
                                     outside_coverage=expected-29*len(covered)),
-                transport='QKA' if 'field_bytes' in p else 'QK9',record_bytes=p.get('field_bytes',50),
+                transport='QFA' if 'rf_profile' in p else 'QKA' if 'field_bytes' in p else 'QK9',record_bytes=p.get('field_bytes',50),
                 sha256=doc['sha256'],received=len(received),expected=len(rows),rows=rows,
                 calendar=dict(max_center_10s_us=p['max_center_10s_us'],guard_us=30000,
                               busy_us=sum(a for t,r,ch,a,n,k in air if n>=TRAIN*30),
@@ -446,7 +526,7 @@ def verify(doc,target,witness):
         key=tag,int(s)
         require(session==result['session'] and key not in rows,'Mismatched client log')
         rows[key]=values[-1] if tag=='D' else list(map(int,values))
-    if p.get('pattern')=='five':
+    if p.get('pattern') in carrier.FIVE:
         # Validate a prefix of client counters at the instant of each
         # snapshot. Do not treat a missing echo as proof of non-delivery.
         seen=returned=last_up=255
@@ -468,7 +548,10 @@ def verify(doc,target,witness):
                 last_up=w
             if rows['L',n+5][4]:
                 seen,returned=w,last_up
-    usb=timing.diagnose(witness.read_text().splitlines(),carrier.FIXTURE)
+    # Preserve counter and raw interval comparisons without applying the lab
+    # calibration to a different front-end drive.
+    usb=(timing.diagnose(witness.read_text().splitlines(),carrier.FIXTURE)
+         if p['timing_fixture'] else dict(decisions={'unmeasured':p['beats']},windows=[]))
     decisions={w['beat']:w for w in usb['windows']}
     changes=[]
     differences=[]
@@ -496,6 +579,13 @@ def verify(doc,target,witness):
         require((sample['last_rx'] or {}).get('position')==max(heard,default=None),
                 'Wrong last receive position')
         t=sample['timing']
+        for interval in t.get('receipt_intervals',[]):
+            if interval['sender']=='T':
+                turn=turns[interval['seq']%30]
+                require(interval['tx_done_to_rx_done_ticks']==timing.ticks(turn[9],turn[8]),
+                        'Receipt interval differs from USB witness')
+        if not p['timing_fixture']:
+            continue
         full=decisions[b]
         refs={n:(err,path) for n,err,path in full['samples']}
         for n,err,path in t['samples']:
@@ -702,6 +792,10 @@ def display(result):
         print('Latest report age at host',result['age_s'],'s')
     if 'client_dbm' in result:
         print('Requested client drive',result['client_dbm'],'dBm, matching reports',result['received'])
+    if 'phy_trial' in result:
+        trial=result['phy_trial']
+        print('PHY trial',trial['profile'].upper(),'range/mixed/short SF',*trial['range_mixed_short_sf'],
+              'planned probe turns',trial['probe_turns'])
     t=result['tower']
     print(f"{result['received']}/{result['expected']} reports   "
           f"{t['downlink_confirmed']}/{t['downlink_planned']} DL receipts   "
@@ -734,7 +828,7 @@ def display(result):
 
 def collect_field(mode,target,folder,size,attach,visit,client_dbm=-9,pattern='base',reports=None,last=False,*,client_label=None):
     if attach:
-        require(field.step(client_dbm)<=field.step(visit[3]),'Drive exceeds local visit ceiling')
+        field.check_drive(client_dbm,visit[3])
     require(pattern in carrier.PATTERNS and (reports is None or
             (mode=='watch' and 1<=reports<=59)),'Watch permits 1 to 59 reports')
     beats=reports+1 if reports else {'snapshot':2,'watch':7}[mode]
@@ -753,8 +847,10 @@ def collect_field(mode,target,folder,size,attach,visit,client_dbm=-9,pattern='ba
         # Operator-side association only. The radio frame is unchanged.
         horizon=None
         if attach and not last and replay(body,target)['received']:
-            horizon=min(body['events'][0][1]['start']+1800,visit[2])
+            horizon=visit[2] if isinstance(visit,field.DurableVisit) else min(body['events'][0][1]['start']+1800,visit[2])
         body['local_client']=dict(label=client_label,listen_until_estimate=horizon)
+        if isinstance(visit,field.DurableVisit):
+            body['local_client']['durable']=True
         body['sha256']=digest({k:v for k,v in body.items() if k!='sha256'})
     write(folder/'tower.json',body)
     return body
@@ -765,30 +861,32 @@ def log_request(path,doc,target,image,client_label):
     require(local is None or local['label']==client_label,'Local client assignment mismatch')
     attribution='virtual' if doc['origin']=='virtual' else ('prepared' if local else 'operator')
     return ledger.record(path,replay(doc,target),client_label,image['payload_sha256'],attribution,
-                         local['listen_until_estimate'] if local else None)
+                         local['listen_until_estimate'] if local else None,
+                         durable=local.get('durable',False) if local else False)
 
 
 def main(attach=None,field_port=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['prepare','compare','snapshot','watch','inspect','replay','trace','plan','verify','history'])
+    parser.add_argument('action',choices=['prepare','compare','snapshot','watch','inspect','replay','trace','plan','verify','history','receipts'])
     parser.add_argument('folder',type=Path,help='Visit file for prepare, private DB for history, otherwise a run folder')
     parser.add_argument('--twin',required=True,type=Path)
     parser.add_argument('--node',required=True,help='Desired access hostname')
     parser.add_argument('--generation',default=1,type=int,help='Desired generation, default 1')
     parser.add_argument('--manifest',type=Path,help='Cross-check desired compiler manifest')
     parser.add_argument('--plan-version',type=int,default=1,help='Desired compiler schedule version')
-    parser.add_argument('--reference',type=Path,help='Earlier capture folder for compare')
+    parser.add_argument('--reference',type=Path,help='Earlier capture folder for compare or receipts')
     parser.add_argument('--visit',type=Path,help='Private field visit file for OTA runs')
-    parser.add_argument('--calendar',choices=carrier.PATTERNS,help='Base, swapped, alternating or five-second diagnostics')
+    parser.add_argument('--calendar',choices=carrier.PATTERNS,help='Bench calendar or five-second PHY trial (sr, lr, mr)')
     parser.add_argument('--reports',type=int,help='Authenticated watch length in 10 s reports, 1 to 59')
     parser.add_argument('--end-visit',action='store_true',help='Stop client listening after this run')
     parser.add_argument('--apart-from',type=Path,action='append',default=[],
                         help='Prepare on a different listening center than another local visit')
-    parser.add_argument('--field-hours',type=int,choices=[1,2,4],help='Opt into a renewable visit at local preparation')
-    parser.add_argument('--max-client-dbm',type=int,choices=field.DRIVES,
-                        help='Local prepare only. Cap client drive for this visit (default -9)')
-    parser.add_argument('--client-dbm',type=int,choices=field.DRIVES,
-                        help='Client drive for one authenticated run (default -9)')
+    parser.add_argument('--field-hours',type=int,choices=[1,2,4],help='Set visit length at local preparation')
+    parser.add_argument('--durable',action='store_true',help='Store a fixed-duration visit on the client across reboots')
+    parser.add_argument('--max-client-dbm',type=int,choices=field.ALL_DRIVES,
+                        help='Local prepare. Lab ceiling (default -9) or exact positive drive on both boards')
+    parser.add_argument('--client-dbm',type=int,choices=field.ALL_DRIVES,
+                        help='Lab drive (default -9) or exact positive drive matching the prepared visit')
     parser.add_argument('--field',action='store_true',help='Authenticated OTA activation, summary by default')
     parser.add_argument('--extended',action='store_true',help='Include maps and five timing samples')
     parser.add_argument('--virtual',action='store_true',help='Use compiled virtual radios, no hardware')
@@ -811,6 +909,7 @@ def main(attach=None,field_port=None):
                     (a.field and a.action in ('snapshot','watch'))),'Record a labeled field request or replay')
         require(not a.apart_from or a.action=='prepare','Separate centers require prepare')
         require(a.field_hours is None or a.action=='prepare','Time limit requires prepare')
+        require(not a.durable or a.field_hours,'Durable preparation requires --field-hours')
         require(a.reports is None or (a.action=='watch' and a.field and 1<=a.reports<=59),
                 'Need an authenticated watch with 1 to 59 reports')
         require(not (a.calendar or a.end_visit) or (a.field and a.action in ('snapshot','watch')),
@@ -819,7 +918,7 @@ def main(attach=None,field_port=None):
         require(a.client_dbm is None or (a.field and a.action in ('snapshot','watch')),
                 'Client drive requires a field snapshot or watch')
         require(a.action=='plan' or not a.scenario,'Scenarios require plan')
-        require(a.action=='compare' or a.reference is None,'Reference requires compare')
+        require(a.action in ('compare','receipts') or a.reference is None,'Reference requires compare or receipts')
         target=binding(a.twin,a.node,a.generation,a.plan_version)
         image=desired_image(a.twin,target,a.manifest,a.plan_version)
         if a.action=='history':
@@ -835,7 +934,7 @@ def main(attach=None,field_port=None):
             require(len(occupied)<32,'No remaining rendezvous centers')
             with redirect_stdout(sys.stderr), field_port('T') as port:
                 ceiling=-9 if a.max_client_dbm is None else a.max_client_dbm
-                expiry=field.prepare(port,a.folder,target,ceiling,a.field_hours or 0,occupied,client_label=a.client_label)
+                expiry=field.prepare(port,a.folder,target,ceiling,a.field_hours or 0,occupied,client_label=a.client_label,durable=a.durable)
             print(json.dumps(dict(listening=True,expires=expiry,max_client_dbm=ceiling)))
             return
         require(not a.extended or a.field,'Extended selection requires --field')
@@ -862,6 +961,18 @@ def main(attach=None,field_port=None):
             doc=json.loads((a.folder/'tower.json').read_text())
         if a.record_to:
             log_request(a.record_to,doc,target,image,a.client_label)
+        if a.action=='receipts':
+            require(a.reference is not None,'Specify --reference PREVIOUS')
+            previous=json.loads((a.reference/'tower.json').read_text())
+            totals=closed_watch(previous,doc,target)
+            if a.json:
+                print(json.dumps(dict(totals,origin=doc['origin'],binding=target,
+                                      sha256=previous['sha256'],witness_sha256=doc['sha256']),indent=2))
+            else:
+                print(f"{doc['origin']}  {totals['session']}  {totals['confirmed']}/{totals['planned']} "
+                      f"confirmed  UL {totals['uplink_confirmed']}  DL {totals['downlink_confirmed']}  "
+                      f"witness {totals['witness']}")
+            return
         if a.action=='compare':
             require(a.reference is not None,'Specify --reference RUN')
             result=compare(doc,json.loads((a.reference/'tower.json').read_text()),target)

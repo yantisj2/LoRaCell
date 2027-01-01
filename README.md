@@ -6,7 +6,7 @@ service windows. Sites can operate without the internet. Add radios at
 a busy site or link existing MeshCore and Meshtastic coverage areas
 through matching gateways.
 
-[Ad hoc networks](ADHOCNET.md) · [Operator datasheet](DATASHEET.md) · [Simulator guide](docs/simulator.md) · [Architecture paper (PDF)](papers/loracell-1g-scaling-v2.pdf)
+[Ad hoc networks](ADHOCNET.md) · [Operator datasheet](DATASHEET.md) · [Simulator guide](docs/simulator.md) · [2G paper (PDF)](papers/loracell-2g-v1.pdf)
 
 ## Capacity at a glance
 
@@ -39,8 +39,8 @@ missed 99.9%. [See the deadlines and tests](DATASHEET.md#messaging).
 
 One fixed founder and seven single-radio extensions joined in all 128
 simulated town layouts. A 24-site road admitted every site but returned
-only 84.79% of receipts. [Plan an ad hoc network](ADHOCNET.md) or
-[try a layout](https://loracell.net/designer.html).
+only 84.79% of receipts. [Simulate your own layout](docs/loracell-core/auto-mesh.md)
+or [draw one online](https://loracell.net/designer.html).
 
 ## Supported protocols in the simulator
 
@@ -49,6 +49,8 @@ only 84.79% of receipts. [Plan an ad hoc network](ADHOCNET.md) or
 - **ATAK** uses an optional [Cursor on Target profile](docs/five-second/README.md)
   for positions, messages and map points. Native companions run against
   simulated links. Android interoperability still needs a bench test.
+- **BLE gateways** let phones and sensors [share a LoRa radio](docs/loracell-core/hotspot.md)
+  while keeping separate client addresses.
 - **MeshCore and Meshtastic** use [dedicated gateway radios](docs/region1/gateways.md)
   to carry each protocol over a scheduled LoRaCell path.
 
@@ -69,6 +71,18 @@ Use `make simulate` or `make compare` for the same runs.
 The [simulator guide](docs/simulator.md) covers traffic, seeds and CSV
 output. Start with the [bench checklist](docs/five-second/bench.md) to
 compare the default profile with optional ATAK service.
+
+## Test a single radio link
+
+[Rehearse a field test offline](docs/loracell-core/lab-recipes.md#rehearse-offline)
+or [review two-node measurements](docs/two-node-results.md). The HTV4
+tower and T096 client test one link. The network capacity figures above
+come from simulations.
+
+By default, a T096 loses its test settings on reboot. With
+[a visit saved over USB](docs/loracell-core/diagnostics.md#reboot-recovery),
+it can resume listening after checking GNSS time. A new authenticated
+invitation is required to start another run.
 
 ## Where would you add a radio?
 

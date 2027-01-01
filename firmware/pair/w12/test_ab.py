@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 import ab_check
+import replay
 
 HERE = Path(__file__).resolve().parent
 
@@ -23,6 +24,15 @@ def table(rows):
 
 
 class ABTests(unittest.TestCase):
+    def test_heartbeat(self):
+        one=[0,'H','C abc 0 1']
+        end=[0,'H','END abc 58 OK']
+        for tail in ([],[[0,'H','U abc 59 0 1']]):
+            self.assertEqual(replay.tower_rows([None,None,one,*tail,end],'abc'),[one])
+        for line in ('U foreign 59 0 1','U abc 59 0 2','U abc -1 0 1'):
+            with self.assertRaises(ValueError):
+                replay.tower_rows([None,None,one,[0,'H',line],end],'abc')
+
     def test_layout(self):
         layout = ab_check.LAYOUT
         self.assertEqual(ab_check.partitions(table(layout)), layout)

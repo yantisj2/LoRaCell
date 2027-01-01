@@ -20,7 +20,7 @@ At four simulated sites with 96 handsets, MeshCore US returned 3,399 receipts wi
 
 [Mesh comparison](https://loracell.net/compare.html) · [Original route](https://loracell.net/compat-before.csv) · [Tower upgrades](https://loracell.net/compat-handsets.csv) · Jonathan Yantis · CC BY 4.0
 
-[Scaling LoRa Networks with LoRaCell 1G](https://loracell.net/loracell-1g-scaling-v2.pdf) · Jonathan Yantis · Second edition · 30 December 2026 · 14 pages
+[Planning a shared LoRa network](https://loracell.net/loracell-2g-v1.pdf) · Jonathan Yantis · 2G first edition · 1 January 2027 · 17 pages
 
 [Simulated deliveries and receipts](https://loracell.net/results.json)
 

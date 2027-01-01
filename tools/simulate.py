@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jonathan Yantis. MIT. Simulation data CC BY 4.0.
-"""Run a 24-site LoRaCell trial or compare the published trials offline."""
+"""Run LoRaCell 2G five-second service or compare earlier 24-site trials offline."""
 import argparse
 import csv
 from pathlib import Path
@@ -72,6 +72,9 @@ def main(argv=None):
     if argv and argv[0] == "coordinate":
         from loracell_coord import main as coordinate
         return coordinate(argv[1:])
+    if argv and argv[0] == "auto-mesh":
+        from loracell_auto_mesh import main as auto_mesh
+        return auto_mesh(argv[1:])
     if argv and argv[0] == "region1-upgrade":
         from loracell_region1_upgrade import main as upgrade
         return upgrade(argv[1:])
@@ -106,7 +109,7 @@ def main(argv=None):
         from loracell_groups import main as groups
         return groups(argv[1:])
     parser = argparse.ArgumentParser(description=__doc__,
-        epilog="Try coordinate --help, region1 --help, region1-upgrade --help, hotspot --help, municipal --help, compatibility --help, legacy-backhaul --help, groups --help, waves --help, express --help, feeders --help or booked --help. See docs/simulator.md.")
+        epilog="Try auto-mesh --help, coordinate --help, region1 --help, region1-upgrade --help, hotspot --help, municipal --help, compatibility --help, legacy-backhaul --help, groups --help, waves --help, express --help, feeders --help or booked --help. See docs/simulator.md.")
     parser.add_argument("--saved", action="store_true", help="read the published trials without simulating")
     parser.add_argument("--graph", choices=(*GRAPHS, "all"), help="default star, or all for --saved")
     parser.add_argument("--load", choices=LOADS, help="default eighth, or plus for --saved")

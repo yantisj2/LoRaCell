@@ -8,6 +8,8 @@ The [field visit](#authenticated-field-visit) uses an HTV4 and a battery-powered
 
 Replay multiple [virtual clients](virtual-clients.md) from completed or growing captures. The [location study](location.md) uses synthetic fixes. The [W12 observer](../w12-tower.md) can listen to these turns without acquiring a client credential.
 
+Plan a [short sequence of trials](lab-recipes.md), check a [field scorecard](field-gate.md) and [share a sanitized replay](sharing.md).
+
 ## Try a watch offline
 
 From the repository root, use Python 3.11, a C11 compiler and Node.js for the review image compiler. The following commands create fresh files under ignored local storage. They never open a serial port.
@@ -24,6 +26,7 @@ diag() {
 diag snapshot "$out/start" --virtual --field
 diag watch "$out/run" --virtual --field --extended
 diag watch "$out/five" --virtual --field --extended --calendar five --reports 59
+diag watch "$out/sr" --virtual --field --extended --calendar sr --reports 59
 diag compare "$out/run" --reference "$out/start"
 diag inspect "$out/run"
 diag trace "$out/run"
@@ -74,6 +77,79 @@ CRC and clear-header observations never contribute to these counts.
 
 This exercises a single radio pair under load. Regional forwarding,
 admission and group delivery still need separate service trials.
+
+### SR, LR and MR PHY trials
+
+On matching HTV4 and T096 builds, select `--field --calendar sr` for
+short range. After a watch ends and the cooldown expires, a fresh
+authenticated activation can select `lr` or `mr` within the same local
+visit. The twin and its access profile stay unchanged. Selecting a tower
+with an SR binding alone leaves the bench waveform unchanged. Use
+`--calendar five` for the original mixed control.
+
+| Calendar | Range SF | Mixed SF | Short SF | Maximum scheduled RF per 10 s beat |
+| --- | ---: | ---: | ---: | ---: |
+| `sr` | 8 | 7 | 5 | 1.869408 s |
+| `lr` | 10 | 9 | 8 | 4.918912 s |
+| `mr` | 9 | 8 | 7 | 2.961920 s |
+
+These fixed trials use [the active model’s spreading factors](../../tools/loracell_active.py)
+at BW500. Each busy beat keeps the timing pilot and five-second directions.
+Positions 1, 7, 12, 22 and 27 use SF8 for reports and echoes. In each
+remaining turn, the offset selects a 40-byte range probe at +680 ms,
+a 40-byte mixed probe at +376 ms or a 64-byte short probe at +80 ms.
+That gives 10 range, 7 mixed and 7 short probes per beat. Each has a
+conditional 16-byte receipt at the same SF. Shorter frames bound LR
+airtime. Keeping lengths identical across profiles permits matched trials.
+The table includes all conditional returns. None of these calendars reaches
+50% scheduled RF. They exercise neither adaptive grants nor service
+traffic. A clean trial cannot qualify 50% load, range or clock accuracy.
+
+Replay reports the selected `phy_trial` separately from the binding.
+Extended reports include `timing.receipt_intervals` at positions 4, 6,
+13, 19 and 29 when both ends have the exchange. Each interval runs
+from data TxDone to receipt RxDone on the sender’s counter and includes
+turnaround and receipt airtime. The tower runs at nominal 80 MHz and
+the client at 16 MHz. Missing samples stay absent. Timing stays at
+`RECHECK` until an independent calibration covers the trial. Summary
+reports have no timing samples.
+
+QKA uses option 19, 35 or 51 for SR, MR or LR plus the existing stop
+bit. In the authenticated activation, calendar 3 with size bit 3 set
+requires selector 5, 6 or 7 at byte 67. Older builds reject the option
+or report size. Client summaries and snapshots echo types 0x14, 0x15
+or 0x16. The visit lifetime, drive ceiling, report count and final
+receipt closure rules still apply.
+
+### SF9 position experiment
+
+Use `--calendar five3` on matching bench images to exchange the sender
+at slots 3 and 18. Both use SF9 and start 80 ms into their second, five
+seconds apart. The client now transmits at 18 and the tower at 3. Each
+position keeps its original payload length, hop index and receipt offset.
+Slot 3 uses 98 bytes with periodic 44- and 75-byte variations. Slot 18
+uses 104 bytes. A difference can therefore implicate the position or
+packet length. This comparison cannot isolate subsecond phase. Virtual
+client grants require an ordered request and return. Use `five` for those
+runs.
+
+For a full receipt count on battery power, run a subsequent five-second
+watch in the same authenticated visit. The first client snapshot carries
+the previous completed watch ID and 30 one-byte counters in existing
+padding. Each counter records uplink receipts received by the client at
+that position. The tower records a `Z` row on a successful decode.
+`diagnostics.closed_watch(previous, following, target)` combines the
+counters with the tower's downlink receipts and checks them against the
+previous watch. A missing snapshot leaves the full count unknown. Keep
+the reported interval count and uncovered turns separate. The follow-up
+watch has its own denominator. No data or receipt is retried.
+
+Replay the two run folders with the same tower twin. Use the local
+client inventory to keep each visit separate.
+
+```sh
+PYTHONPATH=tools python3.11 firmware/pair/diagnostics.py receipts NEXT_RUN --reference PREVIOUS_RUN --twin TWIN.json --node NAME
+```
 
 ## Keep observation and intent separate
 
@@ -139,7 +215,7 @@ The T096 can now run on battery between local preparation and the end of a walk.
 2. After normal USB admission, the operator's adapter opens only the verified T096 port for `prepare`. Supply a fresh private file path in ignored storage. The client receives a fresh 32-byte key, coarse host UTC and a randomly selected rendezvous center. It starts receive-only listening. The host key file is private to the operator. Keep it out of captures, command arguments, version control and shared evidence.
 3. Disconnect USB without interrupting power. After local preparation the tower needs only its own USB connection, the matching twin and the private visit file. Its PPS lock gates every run. No client GNSS fix or second serial port is needed to schedule an exchange.
 4. Use `snapshot --field` for a 16-byte summary. Use `watch --field --extended` for six 50-byte reports. Either size works with either lease. The client listens again after cooldown. Keep the setup unchanged during a run. Missing reports stay unknown. A watch does not automatically retry the activation.
-5. After the walk, close the visit from the client console with `!` or let it expire. Keep the antenna installed until the run has ended. A tower-side abort stops the tower. It cannot guarantee immediate cancellation at the client across a lost link. One previously authorized holdover beat can remain. A reboot loses the client key and requires the normal USB boot handshake and a fresh visit. Remove expired key files from the operator's private storage.
+5. After the walk, close a RAM visit from the client console with `!` or let it expire. For a saved visit, use the [recovery controls](#reboot-recovery). Keep the antenna installed until the run has ended. A tower-side abort stops the tower. It cannot guarantee immediate cancellation at the client across a lost link. One previously authorized holdover beat can remain. A RAM visit loses its key at reboot and requires fresh preparation. Remove expired key files from the operator's private storage.
 
 The [CLI](../../firmware/pair/diagnostics.py) accepts a trusted local `field_port(role)` context manager from the hardware owner. Role `T` is used only for preparation. Role `H` is used for an actual run. Neither the stock CLI nor a capture can select an arbitrary port. Example command shapes for an adapter calling `diagnostics.main(field_port=...)` are shown below. The adapter supplies local identity and ownership checks.
 
@@ -159,7 +235,24 @@ The client checks the initial tag, shape, center permutation, clock window and p
 
 ### Iterate without reconnecting the client
 
-For longer field work, add `--field-hours 1`, `2` or `4` at **local USB preparation**. Each accepted activation renews the client's 30-minute listen window from the start of that run. It cannot exceed the original hard deadline or 128 starts. A missed request never renews the client. The host advances its conservative estimate only after a valid report. Retain the private visit file and its adjacent `.lease` locally. A single visit without this option still has its original 30 minutes and eight starts. Long listening consumes battery.
+For longer RAM-only field work, add `--field-hours 1`, `2` or `4` at **local USB preparation**. Each accepted activation renews the client's 30-minute listen window from the start of that run. It cannot exceed the original hard deadline or 128 starts. A missed request never renews the client. The host advances its conservative estimate only after a valid report. Retain the private visit file and its adjacent `.lease` locally. A single visit without this option still has its original 30 minutes and eight starts. Long listening consumes battery.
+
+### Reboot recovery
+
+For a battery trial, provision a T096 over trusted USB with a fresh private file. This example allows four hours of listening at the default −9 dBm ceiling.
+
+~~~sh
+owner-cli prepare "$private/walk.key" --durable --field-hours 4 --node solo --twin "$twins/solo.json" --manifest "$manifest"
+~~~
+
+* **Saved settings.** QL2 stores the visit key, rendezvous center, issue time, 1, 2 or 4 hour limit and drive ceiling. The operator file becomes usable only after `QL2 LISTEN`. The absolute deadline never slides. The client can accept up to 128 fresh invitations. It does not need to hear one every 30 minutes. Without `--durable`, QL1 keeps the RAM-only behavior.
+* **After reboot.** The T096 waits five seconds for wired recovery. An intact local record for this firmware and board permits startup. `UTC WAIT` needs three consecutive valid GNSS RMC seconds to check expiry. If time stays unavailable for two minutes, the screen shows `SETUP` and continues to check UTC while accepting wired setup. No GNSS fix is required for uninterrupted listening after USB preparation. Keep host and GNSS UTC accurate. The RMC check cannot detect a spoofed clock.
+* **Rejoin.** `LISTEN` searches the provisioned channel. Idle radio resets are placed about four seconds after an invitation boundary. A missed invitation costs no journal entry. Each accepted start commits the next permitted time before transmission, including the full reservation and 12 seconds of cooldown. After interruption, send a new authenticated request once that reservation ends. A reset never resumes a slot, power command, timing estimate or receipt bitmap. Calendar, hop order, duration, report type and requested drive arrive in each fresh request.
+* **Stop.** A successfully received `--end-visit` consumes the final permission at activation. Over USB, send `!` and wait for idle. This pauses a saved visit until restart. Send `QL CLEAR` and require `QL2 CLEARED` for permanent revocation, or `LC REBOOT` for a controlled watchdog restart of an open visit. A missing or expired key needs trusted wired provisioning. The client never enrolls from an unsigned broadcast.
+
+The [flash journal](../../firmware/pair/t096/visit_store.c) occupies one 4 KiB page. Only explicit USB provisioning can erase and replace a known page. Expiry and logical closure leave the key readable to someone with physical access. Keep the device, full readbacks and visit files private. Damaged pages, a different build or a different board require reviewed recovery. This test mechanism adds no RF packets. Continuous receive uses battery.
+
+### Multiple clients
 
 Use one visit file per client. The second preparation can exclude the first listening center with `--apart-from`. Each preparation uses a different key. Only the selected client participates in a watch. This is a sequential test fixture with a single radio at the tower. Do not run two tower commands concurrently.
 
@@ -178,12 +271,13 @@ A watch takes 1–59 reports. The default is six. The radio schedule lasts 10 ×
 | --- | --- | --- |
 | `base` | SF8 then SF9 | Original calendar |
 | `five` | SF8 then SF9 | Two snapshots and two responses per frame. Reverse directions at 22 and 27. |
+| `five3` | SF8 then SF9 | Five-second diagnostics with SF9 senders at 3 and 18 exchanged |
 | `swap` | SF9 then SF8 | Keep both 104-byte payload lengths, roles and hop indices fixed |
 | `alternate` | Base on the first measured beat, swap on the second, repeat | Compare conditions seconds apart in one run |
 
 An even report count balances the alternating calendar. The final busy frame has no following full report. Its five-second snapshots are still observable. `link_losses.py` separates actual maps under `mapping` and `mapped_pos`. Compare denominators before comparing rates. Each validated receive at the tower can now produce a local signal sample with its turn number, RSSI and SNR. These readings require no uplink bytes. Signal statistics describe successful decodes only.
 
-The two high bits of the encrypted count select the calendar. The low bit of the size field marks the final visit. The client echoes both in bits 5–3 of report flags. The original count, size and flags remain unchanged for the base map and default choices. No extra frames, larger reports or extra receipt bytes are required. The optional duration ceiling is local only. Neither a reboot nor another client inherits this permission.
+The two high bits of the encrypted count select the calendar. The low bit of the size field marks the final visit. The client echoes both in bits 5–3 of report flags. The original count, size and flags remain unchanged for the base map and default choices. No extra frames, larger reports or extra receipt bytes are required. The optional duration ceiling is local only. A reboot always cancels the current run. Only the same device and firmware can reopen a saved listening window.
 
 ### Compare field runs
 
@@ -198,13 +292,15 @@ Each row gives the report count, total tower uplinks and median RSSI of decoded 
 
 ### T096 field panel
 
-The 80 × 160 TFT displays the last two hex digits of the local board ID, radio state, busy beat number, last successful receive level, SF and SNR. The five rows of six lamps run left to right, starting with the blue carrier. Green means a valid downlink, amber a returned uplink receipt, red a missed event and dark a pending or unobserved slot. RX and ACK are cumulative over this run. The final extra beat is included in the screen totals. The footer shows A or B for the actual calendar, client drive in dBm and whether visit listening is enabled. LAST holds the completed run and STOP indicates an interrupted run. A signal reading on a retained page is historical.
+The 80 × 160 TFT displays the last two hex digits of the local board ID, radio state, busy beat number, last successful receive level, SF and SNR. The five rows of six lamps run left to right, starting with the blue carrier. Green means a valid downlink, amber a returned uplink receipt, red a missed event and dark a pending or unobserved slot. RX and ACK are cumulative over this run. The final extra beat is included in the screen totals. The footer shows SR, MR or LR for a PHY trial or A or B for the original maps, client drive in dBm and whether visit listening is enabled. LAST holds the completed run and STOP indicates an interrupted run. A signal reading on a retained page is historical.
 
 The screen uses its own SPI peripheral. A redraw has a 60 ms budget and uses an indexed buffer plus a small DMA buffer. Only positions 4, 10, 16 and 25 are eligible for a busy-beat refresh, and the next slot must be more than 160 ms away. Startup, listening, initial acquisition and completion can refresh separately. A display transfer error disables updates until restart. The client needs no display acknowledgement to run.
 
 ### Client drive during a diagnostic visit
 
-The field test profile supports four T096 drive settings, −9, −6, −3 and 0 dBm. The tower stays at −9 dBm. These are [SX1262 command settings](https://github.com/Lora-net/sx126x_driver/blob/master/src/sx126x.c), with no measurement of radiated power. Keep the local ceiling and requests at −9 unless higher settings have been cleared for that setup. The original battery tests used only −9. See the [bench records](../two-node-results.md) for the settings tested on air.
+The default `lab` image supports four T096 drive settings, −9, −6, −3 and 0 dBm. The tower stays at −9 dBm. These are [SX1262 command settings](https://github.com/Lora-net/sx126x_driver/blob/master/src/sx126x.c), with no measurement of radiated power. Keep the local ceiling and requests at −9 unless higher settings have been cleared for that setup. The original battery tests used only −9. See the [bench records](../two-node-results.md) for the settings tested on air.
+
+For a [fixed-drive build](radio-images.md), both radios must use the same explicit profile. Preparation and each activation must request that exact setting. The following defaults apply to `lab` only.
 
 On trusted USB, the operator can add `--max-client-dbm -6` to `prepare` to permit one step above the default. This ceiling lasts only for that visit. The tower can then request `--client-dbm -6` for one authenticated snapshot or watch. Omitting the request always selects −9, including on the next watch. Without an explicit ceiling the client refuses every increase. There is no autonomous power control.
 
@@ -243,6 +339,6 @@ After three training beats, the tower embeds one request in its first active car
 
 The [encoder](../../firmware/pair/diagnostic.h) retains both completion events to preserve actual TX launch variation. This adds ten bytes to the proposed timing extension. The tower checks positions 4, 6, 13, 19 and 29 and screens **all** local TX brackets. A missing selected pair, wide bracket, excessive path change or ambiguous offset requires rechecking. The ±5 µs limit and 2 µs diagnostic reserve remain unchanged. A passing sample cannot qualify unsampled client events. The client PPS witness never sets a deadline.
 
-Request and report bytes replace synthetic padding in fixed-length frames. Receipts remain 16 bytes. Production traffic may have no such space. QK9 uses a run ID, expected synthetic frame content and radio CRC. Only the separate QKA profile authenticates the activation and diagnostic frames. Keep these commands confined to the authorized pair.
+Request and report bytes replace synthetic padding in fixed-length frames. Receipts remain 16 bytes. Production traffic may have no such space. QK9 uses a run ID, expected synthetic frame content and radio CRC. The separate QKA and QFA profiles authenticate the activation and diagnostic frames. Keep these commands confined to the authorized pair.
 
 © 2026 Jonathan Yantis. MIT.

@@ -1,12 +1,13 @@
 {
   "scope": "LoRaCell 2G (TDMA) is a proposed multi-protocol standard for LPWAN sensors and reliable messaging over LoRa. Network capacity, field coverage and gateway interoperability remain unverified on deployed networks.",
   "paper": {
-    "title": "Scaling LoRa Networks with LoRaCell 1G",
+    "title": "Planning a shared LoRa network",
     "author": "Jonathan Yantis",
-    "edition": 2,
-    "date": "2026-12-30",
-    "pages": 14,
-    "url": "https://loracell.net/loracell-1g-scaling-v2.pdf"
+    "edition": 1,
+    "status": "2G first edition",
+    "date": "2027-01-01",
+    "pages": 17,
+    "url": "https://loracell.net/loracell-2g-v1.pdf"
   },
   "source": "https://loracell.net/loracell-repair-order.csv",
   "original_source": "https://loracell.net/loracell-service-seeds.csv",

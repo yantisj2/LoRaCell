@@ -140,6 +140,7 @@
       <div>
         <h2>In-band diagnostics</h2>
         <p>Which leg lost the packet? From the tower CLI, request a snapshot or watch a LoRaCell client for one minute. The client replies over LoRa only when asked.</p>
+        <p>Prepare the T096 over USB. A reboot normally ends the visit. An optional <a href="https://github.com/yantisj2/LoRaCell/blob/main/docs/loracell-core/diagnostics.md#reboot-recovery">saved visit</a> lets the client check GNSS time and listen again before expiry. Each new run needs a fresh authenticated request.</p>
         <p>In an indoor test, a battery-powered T096 returned all 12 reports to an HTV4 tower. The reports showed that the tower missed 7 of 180 uplinks while the client received all 168 downlinks.</p>
       </div>
       <dl class="cases">

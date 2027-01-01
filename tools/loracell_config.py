@@ -25,7 +25,8 @@ SECTIONS = {
               'legacy (meshcore preset us|meshtastic preset mediumfast) channel [a-z0-9-]+','shutdown','no shutdown'),
     'router': ('directory single','directory (standby|primary) peer [0-9]+ via (tower-wifi|backhaul)',
                'directory server [0-9]+ backup [0-9]+','client-limit [0-9]+','hotspot-limit [1-8]','storage (sd|flash)',
-               'dial-plan home','enrollment (invite|closed|open)','reauth days 30',
+               'dial-plan home','discovery private-gnss lanes [1248]',
+               'enrollment (invite|closed|open)','reauth days 30',
                'parent [0-9]+','resident-limit [34]','alarm-idle 30','subscribe sensor [0-9]+',
                'gateway [a-z0-9-]+ epoch [0-9]+',
                'contact [0-9]+ key-ref [a-z0-9-]+ permit [0-9]+ generation [0-9]+',
@@ -222,6 +223,17 @@ def validate(nodes):
         require(len(ends)==2 and ends[0].home!=ends[1].home,'Unpaired border')
         backhaul.append(slot)
     for home,group in homes.items():
+        # A private network must never have a public fallback on a spare
+        # radio or after an interface is brought back into service.
+        modes={tuple(n.args.get('discovery',())) for n in group}
+        require(len(modes)==1,'Inconsistent network discovery profile')
+        mode=next(iter(modes))
+        if mode:
+            # The manual planner treats these sites as mutually audible.
+            # An administrative shutdown never yields a reserved sequence.
+            count=int(mode[-1])
+            sites={n.site for n in group if 'access' in n.args}
+            require(len({(s-1)%count for s in sites})==len(sites),'Timing sequence collision')
         members={n.node for n in group}
         reached={group[0].node}
         while (new:=set().union(*(adjacency[i] for i in reached))-reached):

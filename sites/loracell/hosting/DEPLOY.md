@@ -17,8 +17,8 @@ find sites/loracell/public ! -type d -print | sort
 
 To test the production server without publishing, start Docker and run
 this loopback-only check from the repository root. The check compares
-HTTP responses with the files in the release directory, including both
-PDFs, page representations and the image used for shared links.
+HTTP responses with the files in the release directory, including the 2G paper,
+both archived 1G PDFs, page representations and the image used for shared links.
 
 ```sh
 (

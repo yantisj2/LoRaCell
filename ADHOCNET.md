@@ -9,6 +9,10 @@ modes. Field interoperability still needs testing.
 
 [Operator datasheet](DATASHEET.md) · [Run the simulator](docs/region1/region1.md#reproduce) · [Gateway tests](docs/region1/gateways.md)
 
+[Customize an offline auto-mesh test](docs/loracell-core/auto-mesh.md)
+with Astra or from the command line. Try your site count and traffic load
+before comparing the larger studies below.
+
 ## Start a private network
 
 1. **Choose one founder.** Auto listens for five minutes. If no sponsor

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "region": 1,
+  "founder": "hall",
+  "extensions": ["east", "west", "ridge"],
+  "shape": "towns",
+  "plan": "survey",
+  "mobile_percent": 0,
+  "load": "mixed",
+  "seeds": [61305, 61306]
+}

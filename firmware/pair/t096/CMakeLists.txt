@@ -3,15 +3,19 @@ cmake_minimum_required(VERSION 3.20)
 list(APPEND BOARD_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(lc_pair_t096)
-set(sources main.c lamps.c ptob/tft.c recovery.c ptob/board.c ptob/dc_platform.c ptob/console.c
+set(sources main.c visit_store.c lamps.c ptob/tft.c recovery.c ptob/board.c ptob/dc_platform.c ptob/console.c
     ptob/usb_reference_interface.c ../pair.c ../plan.c ../vendor/monocypher.c ../../htv4/main/status.c)
 target_sources(app PRIVATE ${sources})
 target_include_directories(app PRIVATE .. ../../htv4/main ../../../tools/loracell_r2)
 # Materialize PToB's verified USB drivers in the disposable build directory.
 include(ptob/cmake/usb_ep0_recovery.cmake)
 include(ptob/cmake/usb-cdc-recovery.cmake)
-set(binding "")
-foreach(f IN ITEMS ${sources} lamps.h
+if(NOT DEFINED LC_PAIR_DBM)
+    set(LC_PAIR_DBM -9)
+endif()
+set(binding "pair drive=${LC_PAIR_DBM}/")
+target_compile_definitions(app PRIVATE LC_PAIR_DBM=${LC_PAIR_DBM})
+foreach(f IN ITEMS ${sources} lamps.h visit_store.h visit_time.h ../phy.h ../rf_profile.h
         ptob/cmake/usb_ep0_recovery.cmake ptob/cmake/usb-cdc-recovery.cmake
         ptob/cmake/usb-ep0-recovery.json ptob/cmake/usb-ep0-recovery.patch
         ptob/cmake/usb-dma-health.json ptob/cmake/usb-dma-health.patch

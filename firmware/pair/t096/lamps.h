@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 enum { DARK, STEEL, EDGE, LABEL, IVORY, HONEY, AMBER, MINT, RED, ICE, WAKE, LIT };
-enum { WAIT, LISTEN, TRAINING, LOCK, COAST, MUTED, COMPLETE, STOPPED };
+enum { WAIT, LISTEN, TRAINING, LOCK, COAST, MUTED, COMPLETE, STOPPED, UTC_WAIT };
 typedef struct {
     unsigned state,beat,beats,pattern,step;
     unsigned good,down,returned,sent;

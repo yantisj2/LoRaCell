@@ -75,6 +75,11 @@ def verify(image):
     assert execute(image, ram, reason=2, running=True)[1] == []
     assert execute(image, reason=2)[1] == arm
     marker = ram.index(word(0x4c435535))
+    restart = bytearray(ram)
+    restart[marker:marker+4] = word(0)
+    fresh, writes = execute(image, bytes(restart), reason=2)
+    assert writes == arm and execute(image, fresh, reason=2)[1] == dfu
+    assert execute(image, ram, reason=4, running=True)[1] == []
     for offset in range(80):
         stale = bytearray(ram)
         stale[marker + offset] ^= 1

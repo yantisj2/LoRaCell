@@ -27,6 +27,9 @@ def verify(public, port):
         return data, r
 
     files = [p for p in sorted(public.rglob('*')) if p.is_file()]
+    archive = {'loracell-1g-scaling-v1.pdf', 'loracell-1g-scaling-v2.pdf'}
+    primary = 'loracell-2g-v1.pdf'
+    assert {p.name for p in files if p.suffix == '.pdf'} == archive | {primary}
     for p in files:
         rel = p.relative_to(public)
         assert not p.is_symlink() and all(not x.startswith('.') for x in rel.parts)
@@ -41,7 +44,7 @@ def verify(public, port):
             assert mime == expected[p.suffix], (path, mime)
         if p.suffix == '.pdf':
             assert r.getheader('Content-Disposition') == 'inline'
-            assert ('noindex' in r.getheader('X-Robots-Tag','')) == p.stem.endswith('v1')
+            assert ('noindex' in r.getheader('X-Robots-Tag','')) == (p.name in archive)
             partial, q = request(path, 206, Range='bytes=0-511')
             assert partial == data[:512] and q.getheader('Content-Range') == f'bytes 0-511/{len(data)}'
             request(path, 304, **{'If-None-Match':r.getheader('ETag')})
@@ -70,7 +73,9 @@ def verify(public, port):
                 assert 'no-store' in r.getheader('Cache-Control','')
             tags.add(r.getheader('ETag'))
         assert len(tags)==3 and None not in tags
-    assert json.loads((public/'results.json').read_bytes())['paper']['pages'] == 14
+    paper = json.loads((public/'results.json').read_bytes())['paper']
+    assert paper['pages'] == 17 and paper['url'] == 'https://loracell.net/' + primary
+    assert paper['status'] == '2G first edition'
     for node in ET.parse(public/'sitemap.xml').findall('.//{*}loc'):
         assert node.text.startswith('https://loracell.net/')
         request(node.text[len('https://loracell.net'):])

@@ -28,6 +28,7 @@ node_modules/
 # Author review copies and typesetting output
 /papers/history/
 /papers/*-draft-*
+/papers/*-review-*
 /papers/*.aux
 /papers/*.out
 /papers/*.synctex.gz

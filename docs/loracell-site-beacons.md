@@ -1,5 +1,7 @@
 # Public site discovery with fewer listening windows
 
+For enrolled ATAK clients with GNSS, the [private discovery study](loracell-core/private-discovery.md) tests omitting public announcements.
+
 **One 100 ms window every 100 seconds reserves 0.10% of a tower radio.** In a four-site neighborhood, 728 of 1,024 cold clients found any network in five minutes. Only 278 found the specific network they wanted. A 40-second interval raised those counts to 985 and 580 at 0.25% reservation. With [separate visits per site](#separate-the-visits-for-each-site) at 0.10% local cost, those counts rose to 1,012 and 754, with slower background discovery of unpeered towers.
 
 This is an [offline Python study](../tools/loracell_site_beacons.py). It adds no transmissions to the existing simulator, controller or devices.

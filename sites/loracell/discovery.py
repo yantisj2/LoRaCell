@@ -12,8 +12,9 @@ from html import unescape
 
 BASE = "https://loracell.net/"
 AUTHOR = "Jonathan Yantis"
-PAPER = dict(title="Scaling LoRa Networks with LoRaCell 1G", author=AUTHOR,
-             edition=2, date="2026-12-30", pages=14, url=BASE + "loracell-1g-scaling-v2.pdf")
+PAPER = dict(title="Planning a shared LoRa network", author=AUTHOR,
+             edition=1, status="2G first edition", date="2027-01-01",
+             pages=17, url=BASE + "loracell-2g-v1.pdf")
 CSV = "loracell-repair-order.csv"
 LICENSE = "https://creativecommons.org/licenses/by/4.0/"
 SCOPE = ("LoRaCell 2G (TDMA) is a proposed multi-protocol standard for LPWAN sensors and reliable messaging over LoRa. "
@@ -31,6 +32,7 @@ PAGES = {
     "operators": ("Which in-band diagnostics can operators use today?",
                   "The field prototype supports authenticated snapshots and one-minute watches from the tower CLI. "
                   "A LoRaCell client returns a 16-byte summary or a 50-byte extended report. "
+                  "A T096 with a visit saved over USB can resume listening after reboot once GNSS time confirms the visit is still valid. "
                   "The optional SD-WAN management console is planned."),
     "compatibility": ("Can a LoRaCell 2G user roam back to MeshCore or Meshtastic?",
                       "Outside LoRaCell coverage, switch manually to a radio on the local mesh. "
@@ -115,7 +117,8 @@ def graph(page, image):
                       "distribution": {"@type": "DataDownload", "contentUrl": BASE + LEDGER, "encodingFormat": "text/csv"}})
         nodes.extend([
             {**paper, "@type": "ScholarlyArticle", "url": PAPER["url"], "headline": PAPER["title"],
-             "author": person, "datePublished": PAPER["date"], "version": "2", "license": LICENSE, "inLanguage": "en",
+             "author": person, "datePublished": PAPER["date"], "version": str(PAPER["edition"]),
+             "creativeWorkStatus": PAPER["status"], "license": LICENSE, "inLanguage": "en",
              "pageStart": 1, "pageEnd": PAPER["pages"], "encodingFormat": "application/pdf", "about": project},
             {**dataset, "@type": "Dataset", "url": BASE + "compare.html#deliveryUpgrades", "creator": person, "license": LICENSE,
              "name": "Archived LoRaCell paired retry order simulations",
@@ -180,6 +183,37 @@ def update_head(html, stem, page):
 ''' + end + body
 
 
+def ble_summary(assets):
+    """One cohort of the isolated two-hotspot experiment, paired across link settings."""
+    rows = list(csv.DictReader(io.StringIO(assets["hotspot-trials.csv"].decode())))
+    trials = {}
+    html = ['<dl class="ble-results">']
+    for sf in (7, 9, 10):
+        group = [r for r in rows if (r["scenario"], r["mode"], r["sf"], r["clients_per_gateway"])
+                 == ("mixed", "batch", str(sf), "4")]
+        seeds = {r["seed"] for r in group}
+        if (len(group) != 8 or len(seeds) != 8 or (trials and seeds != trials[7]["seeds"]) or
+                any((r["slot_ms"], r["joined"], r["offered_dm"], r["offered_samples"])
+                    != ("300", "8", "240", "96") for r in group)):
+            raise ValueError("BLE workload changed, review gateway copy")
+        totals = {k:sum(int(r[k]) for r in group)
+                  for k in ("dm10", "offered_dm", "confirmed", "samples", "offered_samples")}
+        if not (totals["confirmed"] == totals["offered_dm"] and totals["samples"] == totals["offered_samples"]):
+            raise ValueError("BLE delivery totals changed, review gateway results")
+        pct = f'{100 * totals["dm10"] / totals["offered_dm"]:.2f}%'
+        html.append(f'<div><dt>SF{sf}</dt><dd><i aria-hidden="true" style="--share:{pct}"></i>{pct}</dd></div>')
+        trials[sf] = {"seeds":seeds, "pct":pct}
+    html.append('</dl>')
+    result = (f'At each setting, all {totals["confirmed"]:,} DMs returned receipts within three minutes '
+              f'and all {totals["samples"]:,} sensor reports reached the tower.')
+    html.append(f'<p>{result}</p>')
+    summary = ("In a separate simulation, two BLE gateways each served four clients. "
+               f'The share of DMs delivered in ten seconds was {trials[7]["pct"]} at SF7, '
+               f'{trials[9]["pct"]} at SF9 and {trials[10]["pct"]} at SF10. ' + result)
+    return "\n          ".join(html), summary
+
+
+
 def build(public, assets):
     output = {}
 
@@ -214,6 +248,7 @@ def build(public, assets):
                f"receipts within 60 seconds on the original channel and {after['proof']:,} with two "
                f"radios per upgraded site. Each layout had {before['remote']:,} planned cross-site DMs. "
                "Only the upgraded sites also served native clients. Radio compatibility remains unverified.")
+    ble_html, ble_text = ble_summary(assets)
     examples = {
         "index": ("The simulated backup route returned 18,430 of 18,432 alert receipts within 180 seconds. "
                   "Twenty-three of twenty-four runs met the 99.9% target. One missed uplink cost two destinations.",
@@ -227,7 +262,7 @@ def build(public, assets):
                       "additional receipts by the one-hour deadline. Only 71.76% were confirmed before restoration.",
                       "Check receipt deadlines", "operators.html#receipts"),
         "compatibility": ("In one simulated MeshCore exchange, 1,914 of 1,920 acknowledgements returned "
-                          "within a minute, but only 1,864 messages reached the LoRaCell recipient in that time.",
+                          "within a minute, but only 1,864 messages reached the LoRaCell recipient in that time. " + ble_text,
                           "Follow a gateway message", "compatibility.html#chat"),
         "designer": ("In the 12-tower example, adding a dedicated radio at each hub raises the estimate "
                      "from 3,880 to 4,040 direct messages per hour. This assumes adequate isolation. "
@@ -237,7 +272,7 @@ def build(public, assets):
     links = [f"[Engineering data]({BASE}engineering.csv) · {AUTHOR} · CC BY 4.0",
              f"[Mesh comparison]({BASE}compare.html) · [Original route]({BASE}compat-before.csv) · "
              f"[Tower upgrades]({BASE}compat-handsets.csv) · {AUTHOR} · CC BY 4.0",
-             f"[{PAPER['title']}]({PAPER['url']}) · {AUTHOR} · Second edition · 30 December 2026 · 14 pages",
+             f"[{PAPER['title']}]({PAPER['url']}) · {AUTHOR} · {PAPER['status']} · 1 January 2027 · {PAPER['pages']} pages",
              f"[Simulated deliveries and receipts]({BASE}results.json)",
              f"[Original trials]({BASE}{LEDGER}) · {AUTHOR} · CC BY 4.0",
              f"[Paired retry CSV]({BASE}{CSV}) · {AUTHOR} · CC BY 4.0"]
@@ -254,8 +289,16 @@ def build(public, assets):
         page = dict(canonical=url, title=title, description=description, scope=SCOPE, question=question,
                     answer=answer, simulation=example, details=BASE + section,
                     results=BASE + "results.json", paired_replay=BASE + CSV, paper=PAPER)
+        if stem == "compatibility":
+            start, end = "<!-- BLE results -->", "<!-- End BLE results -->"
+            if html.count(start) != 1 or html.count(end) != 1:
+                raise ValueError("Missing BLE study on gateway page")
+            html = html.split(start)[0] + start + "\n          " + ble_html + "\n          " + end + html.split(end)[1]
+            page["ble"] = dict(url=BASE + "compatibility.html#ble", data=BASE + "hotspot-trials.csv")
         write(name, update_head(towers.render(html, stem, trials), stem, page))
         write(stem + ".json", page)
+        if stem == "compatibility":
+            example += f" [BLE gateway]({page['ble']['url']}) · [Trials]({page['ble']['data']})"
         write(stem + ".md", "\n\n".join([f"# [{title}]({url})", description, SCOPE, "## " + question, answer,
                                         "## Planning example", example, f"[{label}]({BASE}{section})",
                                         "## Research", *links]) + "\n")
@@ -267,7 +310,7 @@ def build(public, assets):
           + f"\n- [Page summaries in Markdown and JSON]({BASE}agent-formats.json)\n")
     urls = [entry["canonical"] for entry in formats] + [PAPER["url"]]
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-          + "".join(f"  <url><loc>{url}</loc><lastmod>{PAPER['date'] if url == PAPER['url'] else '2027-01-01' if url in (BASE, BASE+'compare.html', BASE+'engineering.html') else '2026-12-31'}</lastmod></url>\n" for url in urls) + "</urlset>\n")
+          + "".join(f"  <url><loc>{url}</loc><lastmod>{PAPER['date'] if url == PAPER['url'] else '2027-01-01' if url in (BASE, BASE+'compare.html', BASE+'engineering.html', BASE+'compatibility.html', BASE+'operators.html') else '2026-12-31'}</lastmod></url>\n" for url in urls) + "</urlset>\n")
     write("site.webmanifest", dict(name="LoRaCell 2G (TDMA)", short_name="LoRaCell", display="browser", start_url="/",
           theme_color="#f7f8f4", background_color="#f7f8f4",
           icons=[dict(src=f"icon-{s}.png", sizes=f"{s}x{s}", type="image/png") for s in (192, 512)]))
@@ -314,7 +357,9 @@ def validate(public, output, assets):
         check(webpage["url"] == summary["canonical"] and webpage["name"] == summary["title"], stem + " WebPage")
         if stem == "index":
             article, = (node for node in nodes if node["@type"] == "ScholarlyArticle")
-            check(article["url"] == PAPER["url"] and article["license"] == LICENSE, "article")
+            check(article["url"] == PAPER["url"] and article["license"] == LICENSE
+                  and article["creativeWorkStatus"] == PAPER["status"]
+                  and article["pageEnd"] == PAPER["pages"], "article")
             downloads = {node["distribution"]["contentUrl"] for node in nodes if node["@type"] == "Dataset"}
             check(downloads == {BASE + CSV, BASE + LEDGER}, "datasets")
         if stem == "compare":

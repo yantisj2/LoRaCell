@@ -60,6 +60,8 @@ def request(packet, kind, window, now, draw):
     draw is a fresh local uniform sample in [0,1). The calling simulation
     supplies one current page and a selected, unexpired candidate.
     """
+    if packet is None:  # private discovery has no public request path
+        return 0
     site, _, _, cells, _, policy = decode(packet)
     if (not window or not window.verified or not window.clock_valid
             or window.beat != now or now < 0 or window.site != site
@@ -84,9 +86,15 @@ SEED = 61305
 
 
 def beacon(boards, beat, *, policy=None, pressure=None):
-    """One validated manual site snapshot. Exclude gateway channels and secrets."""
+    """Public snapshot or None for private GNSS. No gateway channels or secrets."""
     if len({(b.home, b.site) for b in boards}) != 1 or beat < 0:
         raise ValueError("Expected one site and a current beat")
+    # Suppress before building *any* public inventory, including pressure.
+    # Mixed snapshots fail closed even before validation of a full twin.
+    if any('discovery' in b.args for b in boards):
+        if len({tuple(b.args.get('discovery', ())) for b in boards}) != 1:
+            raise ValueError('Conflicting discovery settings')
+        return None
     access = trunk = 0
     cells = [0] * 8
     eligible = []

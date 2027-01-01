@@ -41,7 +41,7 @@ OPS = (None,
        '  peer-limit B','  preference H','  permit roaming','  permit dm-home receipt',
        '  block network D',
        # Optional extension. Keep every existing opcode unchanged.
-       '  hotspot-limit B')
+       '  hotspot-limit B','  discovery private-gnss lanes B')
 TYPES={'S','D','B','H','I'}
 
 

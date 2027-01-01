@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Jonathan Yantis. SPDX-License-Identifier: MIT
 #include "pair.h"
+#include "rf_profile.h"
 #include "follower.h"
 #include <stdio.h>
 #include <string.h>
@@ -23,7 +24,17 @@ static void clock_update(void) {
     prev=t;
 }
 
-void gnss(char ch) { nmea_byte(&nav,ch,now); }
+#ifdef __ZEPHYR__
+#include "t096/visit_time.h"
+#include "t096/recovery.h"
+static bool awaiting_clock;
+#endif
+void gnss(char ch) {
+#ifdef __ZEPHYR__
+    if (awaiting_clock) visit_time_byte(ch,now);
+#endif
+    nmea_byte(&nav,ch,now);
+}
 
 static void pump(void) {
     clock_update();
@@ -59,7 +70,7 @@ static bool init_radio(void) {
     CMD(0x9d,1);
     CMD(0x8f,0,0);
     CMD(0x95,4,7,0,1);
-    CMD(0x8e,0xf7,2); // -9 dBm SX1262 setting, 40 us ramp. FEM gain unmeasured.
+    CMD(0x8e,(uint8_t)LC_PAIR_DBM,2); // SX1262 drive, 40 us ramp. External gain unmeasured.
     CMD(0x1d,8,0xd8,0,0);
     CMD(0x0d,8,0xd8,rx[4]|0x1e);
     CMD(0x0d,7,0x40,0x14,0x24);
@@ -80,15 +91,15 @@ static void wait_for(uint32_t when) {
 // QK4 inserts one physical carrier fixture every ten seconds. No time
 // authority or user payload. The other turns exercise normal bench data.
 static bool carrier(unsigned seq) { return job.follow?seq%30==0:job.carrier && seq%20==0; }
+#include "diagnostic.h"
 static unsigned length(unsigned seq) {
-    if (job.follow) return qk_size(seq);
+    if (job.follow) return phy_size(job.pattern,seq);
     return !carrier(seq)?DATA:(seq/20%18?76:108);
 }
 static unsigned coding(unsigned seq) {
     return carrier(seq) && length(seq)==108?3:2;
 }
 
-#include "diagnostic.h"
 #include "field.h"
 
 #ifdef __ZEPHYR__
@@ -106,7 +117,7 @@ static void screen_pilot(unsigned beat,bool got) {
     if (!field_active) return;
     if (beat>=QK_TRAIN) {
         face.beat=beat-QK_TRAIN+1;
-        face.pattern=slot_sf(beat*30+7)==9;
+        face.pattern=job.pattern>=PHY_SR?job.pattern:(slot_sf(beat*30+7)==9);
         face.state=got?LOCK:follow.armed?COAST:MUTED;
         memset(face.lamp,0,sizeof face.lamp);
         face.lamp[0]=got?ICE:RED;
@@ -134,7 +145,9 @@ static void screen_turn(unsigned n,const sample *data,const sample *receipt) {
         face.center=job.channel[qk_channel(n,slot_uplink(n))];
     }
     // All four are short turns. Check real remaining slack before painting.
-    if (pos==4 || pos==10 || pos==16 || pos==25) {
+    bool paint=job.pattern>=PHY_SR ? (pos==3 || pos==9 || pos==15 || pos==24)
+                                   : (pos==4 || pos==10 || pos==16 || pos==25);
+    if (paint) {
         uint64_t next;
         uint64_t ns=(uint64_t)((n+1)/3)*1000000000+qk_offset(n+1)*1000;
         if (qk_inverse(&follow.fit,ns,&next) &&
@@ -151,7 +164,7 @@ static bool turn(bool tx, bool ack, unsigned seq, unsigned sf, unsigned ch,
     for (unsigned i=15;i<len+2;i++) packet[i]=(uint8_t)(seq*17+i*29+sf);
     bool pilot=job.follow && carrier(seq) && !ack;
     bool search=pilot && !seq && !tx;
-    if (job.follow) packet[4]=job.field_bytes?10:5;
+    if (job.follow) packet[4]=job.field_bytes?LC_PACKET_VERSION:5;
     if (pilot) memcpy(packet+15,reports,sizeof reports);
     bool reply=!ack && diag_slot(seq);
     if (job.watch && pilot && seq/30==QK_TRAIN) {
@@ -209,7 +222,7 @@ static bool turn(bool tx, bool ack, unsigned seq, unsigned sf, unsigned ch,
     CHECK(transfer(op,rx,sizeof op,start,s));
     s->open+=(int32_t)(start-at);
     s->close+=(int32_t)(start-at);
-    uint32_t deadline=search?start+18000000:at+air+20000;
+    uint32_t deadline=search?start+field_search_us(now+(int32_t)(start-prev)):at+air+20000;
     while (!dio() && (int32_t)(deadline-tick())>0) {
         pump();
         if (search) {
@@ -269,9 +282,9 @@ static bool turn(bool tx, bool ack, unsigned seq, unsigned sf, unsigned ch,
             if (job.field_bytes) s->ok=field_open(packet+2,len,seq,ack);
             // Only the T096 can open the first training carrier. Apply once
             // in standby, before any TX. init_radio restores -9 next run.
-            if (search && s->ok && job.client_step) {
+            if (!LC_FIELD_BUILD && search && s->ok && job.client_step) {
                 CHECK(!master && field.listen && job.client_step<=field.max_step);
-                CMD(0x8e,(uint8_t)(-9+3*job.client_step),2);
+                CMD(0x8e,(uint8_t)LC_TX_DBM(job.client_step),2);
             }
         }
     }
@@ -366,13 +379,45 @@ static void execute(void) {
 
 void run_pair(bool tower) {
     master=tower;
+    emit(LC_RF_MARKER);
     char command[208];
     unsigned used=0;
     bool drop=false;
     uint32_t report=0, last=0, cooldown=0;
+#ifdef __ZEPHYR__
+    awaiting_clock=visit_saved();
+    if (awaiting_clock) {
+        emit("QL2 WAIT UTC");
+        face.state=UTC_WAIT;
+        lamps_show(&face);
+    }
+#endif
     for (;;) {
         pump();
+#ifdef __ZEPHYR__
+        uint32_t utc;
+        if (awaiting_clock && now>=120000000 && face.state==UTC_WAIT) {
+            // Keep checking UTC while accepting a fresh wired provision.
+            emit("QL2 SETUP UTC");
+            face.state=WAIT;
+            lamps_show(&face);
+        }
+        if (awaiting_clock && visit_time_now(now,&utc)) {
+            awaiting_clock=false;
+            bool restored=field_restore(utc,now);
+            face=(field_panel){.state=restored?LISTEN:WAIT,.listening=restored};
+            lamps_show(&face);
+            emit(restored?"QL2 RESUMED":"QL2 SETUP");
+        }
+#endif
         if (!tower && field_ready(now)) {
+#ifdef __ZEPHYR__
+            if (face.state!=LISTEN) {
+                face.state=LISTEN;
+                face.listening=true;
+                lamps_show(&face);
+            }
+#endif
             job=(plan){.follow=true,.tight=true,.down=true,.watch=true,.client_mode=6,
                        .field_bytes=DIAG_LINK,.count=7};
             job.channel[0]=field.center;
@@ -384,7 +429,9 @@ void run_pair(bool tower) {
 #ifdef __ZEPHYR__
         if (!field.listen && face.listening) {
             face.listening=false;
+            face.state=WAIT;
             lamps_show(&face);
+            emit("QL2 SETUP");
         }
 #endif
         bool fix=locked();
@@ -397,28 +444,51 @@ void run_pair(bool tower) {
                 if (!drop && used) {
                     bool client_clock=!tower && !strncmp(command,"QK",2) &&
                                       command[2]>='5' && command[2]<='9' && command[3]==' ';
-                    if (!strcmp(command,"LC DFU") && !tower) restore();
+                    if (!strcmp(command,"LC PROFILE")) emit(LC_RF_MARKER);
+                    else if (!strcmp(command,"LC DFU") && !tower) restore();
+#ifdef __ZEPHYR__
+                    else if (!tower && !field.listen && !strcmp(command,"LC REBOOT") && visit_saved()) {
+                        radio_off();
+                        emit("QL2 REBOOT");
+                        recovery_restart();
+                    } else if (!tower && !field.listen && !strcmp(command,"QL CLEAR")) {
+                        awaiting_clock=false;
+                        face=(field_panel){.state=WAIT};
+                        lamps_show(&face);
+                        emit(visit_forget()?"QL2 CLEARED":"REFUSED");
+                    }
+#endif
                     else if (!tower && !strcmp(command,"!")) {
+#ifdef __ZEPHYR__
+                        awaiting_clock=false;
+                        face=(field_panel){.state=WAIT};
+                        lamps_show(&face);
+#endif
                         crypto_wipe(&field,sizeof field);
+#ifdef __ZEPHYR__
+                        emit(visit_saved()?"QL2 PAUSED":"CLOSED");
+#else
                         emit("CLOSED");
-                    } else if (!tower && !strncmp(command,"QL1 ",4)) {
+#endif
+                    } else if (!tower && (!strncmp(command,LC_PREPARE,4) || !strncmp(command,LC_SAVE,4))) {
                         bool loaded=!field.listen && field_load(command,false,now);
                         crypto_wipe(command,sizeof command);
-                        emit(loaded?"LISTEN":"REFUSED");
+                        emit(loaded?(field.durable?"QL2 LISTEN":"LISTEN"):"REFUSED");
 #ifdef __ZEPHYR__
                         if (loaded) {
+                            awaiting_clock=false;
                             face=(field_panel){.state=LISTEN,.listening=true};
                             lamps_show(&face);
                         }
 #endif
                     } else if (!field.listen && (!cooldown || tick()-cooldown>12000000) &&
-                            ((client_clock && decode(&job,command,86400)) ||
+                            ((!LC_FIELD_BUILD && client_clock && decode(&job,command,86400)) ||
                             (!client_clock && fix &&
                              now-nav.edge>=300000 && now-nav.edge<900000 &&
                              nav.last_rmc>=nav.edge && nav.last_gga>=nav.edge &&
                              nav.gga_utc==nav.utc &&
-                             ((tower && !strncmp(command,"QKA ",4))?field_load(command,true,now):
-                               decode(&job,command,nav.utc))))) {
+                             ((tower && !strncmp(command,LC_ACTIVATE,4))?field_load(command,true,now):
+                               (!LC_FIELD_BUILD && decode(&job,command,nav.utc)))))) {
                         crypto_wipe(command,sizeof command);
                         slot=0;
                         display(&screen,true);

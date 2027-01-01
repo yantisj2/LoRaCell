@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Jonathan Yantis. SPDX-License-Identifier: MIT
 #include "lamps.h"
+#include "../rf_profile.h"
 #include <string.h>
 #include <stdio.h>
 
@@ -35,7 +36,7 @@ static void label(uint8_t *p,int x,int y,int z,unsigned color,const char *s) {
 }
 void lamps_paint(const field_panel *s,const char *id,uint8_t p[6400]) {
     char buf[24];
-    static const char *const mode[]={"IDLE","LISTEN","SYNC","LOCK","HOLD","MUTE","LAST","STOP"};
+    static const char *const mode[]={"SETUP","LISTEN","SYNC","LOCK","HOLD","MUTE","LAST","STOP","UTC WAIT"};
     unsigned status=s->state;
     unsigned ink=status==LOCK?MINT:status==MUTED || status==STOPPED?RED:status==COAST?HONEY:ICE;
     memset(p,0,6400);
@@ -70,7 +71,8 @@ void lamps_paint(const field_panel *s,const char *id,uint8_t p[6400]) {
     }
     block(p,0,141,80,1,EDGE);
     if (s->beats) {
-        snprintf(buf,sizeof buf,"%c %dDBM",s->pattern?'B':'A',-9+3*(int)s->step);
+        const char *name=s->pattern==5?"SR":s->pattern==6?"MR":s->pattern==7?"LR":s->pattern?"B":"A";
+        snprintf(buf,sizeof buf,"%s %dDBM",name,LC_TX_DBM(s->step));
         label(p,4,147,1,HONEY,buf);
     } else label(p,4,147,1,HONEY,"QK-TDMA");
     label(p,59,147,1,s->listening?MINT:LABEL,s->listening?"OTA":"USB");

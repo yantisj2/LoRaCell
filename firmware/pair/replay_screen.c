@@ -29,3 +29,14 @@ int main(int argc,char **argv) {
     }
     return rc;
 }
+
+// This fixture exercises the USB-only, volatile screen path. A reference
+// to persistent state other than the boot probe is a test failure.
+bool visit_saved(void) {return false;}
+bool visit_save(const uint8_t args[38]) {(void)args;abort();}
+bool visit_read(uint8_t args[38],uint32_t *floor,unsigned *used) {
+    (void)args; (void)floor; (void)used; abort();
+}
+bool visit_mark(uint32_t next,bool close) {(void)next; (void)close; abort();}
+bool visit_forget(void) {abort();}
+void recovery_restart(void) {abort();}

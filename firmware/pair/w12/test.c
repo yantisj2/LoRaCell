@@ -6,7 +6,7 @@
 
 static const char hex[]="000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
 static uint8_t pilots[5][108];
-static unsigned index_rx, fault, fits;
+static unsigned index_rx, fault, fits, updates;
 static bool passive;
 static int64_t wall;
 static char listen_line[88];
@@ -34,6 +34,12 @@ bool receive(unsigned ch,unsigned sf,unsigned cr,uint8_t *buf,unsigned size,
         if (pilot) {
             assert(sf==(cycle%9?7u:8u) && size==(large?108u:76u));
             span=large?112768:cycle%9?41536:73856;
+        } else if (job.pattern>=PHY_SR) {
+            unsigned j=n%30;
+            if (j==1 || j%15==7 || j%15==12)
+                assert(sf==8 && size==qk_size(n));
+            else
+                assert(sf==phy_sf(job.pattern,n) && size==phy_size(job.pattern,n));
         }
         int64_t due=10000000+(n/3)*INT64_C(1000000)+qk_offset(n);
         if (n) assert(deadline==due+span+15000);
@@ -236,15 +242,29 @@ int main(void) {
     // 3 acquisition and 60 busy beats. Includes large pilots at 18/36/54
     // and ordinary 108-byte data packets on the same hop calendar.
     passive=true;
-    for (unsigned pattern=0;pattern<3;pattern++) {
+    for (unsigned pattern=0;pattern<=PHY_LR;pattern++) {
         reset_fixture(7);
         snprintf(listen_line,sizeof listen_line,"QW1 2a0000003c%02x%s",pattern,hex);
-        assert(monitor(listen_line) && index_rx==3+60*30);
+        updates=0;
+        if (pattern==3 || pattern==4)
+            assert(!monitor(listen_line) && !index_rx);
+        else
+            assert(monitor(listen_line) && index_rx==3+60*30 && updates==663);
     }
-    puts("PASS 3 calendars x 63 pilots, coding rate and deadline across 18-beat rollover");
+    puts("PASS 6 calendars x 63 pilots, coding rate and deadline across 18-beat rollover");
     puts("PASS disciplined oscillator, 5 pilots, 7 rejected visits, tampered data, 4 replies, 121 appointments");
 }
 
+void w12_ui_monitor(unsigned beat,unsigned channel,unsigned sf,unsigned heard,
+                    unsigned observed,uint32_t mask) {
+    assert(beat<63 && observed>=1 && observed<=30 && heard==index_rx);
+    assert(beat>=3 || observed==1);
+    assert(mask==((1u<<observed)-1));
+    assert(channel==beat%32 && sf==(beat%9?7u:8u));
+    unsigned frame=observed==30?10:(observed-1)/3;
+    assert(updates==(beat<3?beat:3+(beat-3)*11+frame));
+    ++updates;
+}
 unsigned w12_ui_cell(void) { return 2; }
 void identify(bool ready) { (void)ready; }
 bool park(void) { return true; }

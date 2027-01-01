@@ -20,6 +20,18 @@ def elapsed(x,y):
     return (x-y+2**31)%2**32-2**31
 
 
+def tower_rows(entries,token):
+    """A newer tower adds one display heartbeat before END. It is never RF evidence."""
+    rows=entries[2:-1]
+    if rows and rows[-1][2].startswith('U '):
+        _,owner,line=rows.pop()
+        tag,run,writes,errors,worker=line.split()
+        require(owner=='H' and tag=='U' and run==token and worker in ('0','1') and
+                all(n.isascii() and n.isdecimal() and int(n)<2**32 for n in (writes,errors)),
+                'display row')
+    return rows
+
+
 def replay(folder,unit):
     """Keep missing pilots/returns visible. Only compare matched radio edges."""
     status=json.loads((folder/'visit.json').read_bytes())
@@ -31,7 +43,7 @@ def replay(folder,unit):
             sorted(p['order'])==list(range(32)), 'unexpected plan')
     require(entries[1][2]=='ARMED' and entries[-1][2]==f'END {token} 58 OK','unfinished tower')
     h={}
-    for _,owner,line in entries[2:-1]:
+    for _,owner,line in tower_rows(entries,token):
         what,run,turn,*raw=line.split()
         key=(what,int(turn))
         require(owner=='H' and run==token and what in ('C','L','R') and key not in h,'tower row')

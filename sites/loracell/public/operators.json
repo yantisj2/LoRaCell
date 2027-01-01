@@ -4,17 +4,18 @@
   "description": "Plan a MeshCore or Meshtastic upgrade. Explore LoRaCell in-band diagnostics, simulated route capacity and plans for an optional SD-WAN management console.",
   "scope": "LoRaCell 2G (TDMA) is a proposed multi-protocol standard for LPWAN sensors and reliable messaging over LoRa. Network capacity, field coverage and gateway interoperability remain unverified on deployed networks.",
   "question": "Which in-band diagnostics can operators use today?",
-  "answer": "The field prototype supports authenticated snapshots and one-minute watches from the tower CLI. A LoRaCell client returns a 16-byte summary or a 50-byte extended report. The optional SD-WAN management console is planned.",
+  "answer": "The field prototype supports authenticated snapshots and one-minute watches from the tower CLI. A LoRaCell client returns a 16-byte summary or a 50-byte extended report. A T096 with a visit saved over USB can resume listening after reboot once GNSS time confirms the visit is still valid. The optional SD-WAN management console is planned.",
   "simulation": "In 32 simulated outages, conversations opened during a 15-minute break and involving a weak client accounted for 31,572 planned direct messages. Home rescue returned 315 additional receipts by the one-hour deadline. Only 71.76% were confirmed before restoration.",
   "details": "https://loracell.net/operators.html#receipts",
   "results": "https://loracell.net/results.json",
   "paired_replay": "https://loracell.net/loracell-repair-order.csv",
   "paper": {
-    "title": "Scaling LoRa Networks with LoRaCell 1G",
+    "title": "Planning a shared LoRa network",
     "author": "Jonathan Yantis",
-    "edition": 2,
-    "date": "2026-12-30",
-    "pages": 14,
-    "url": "https://loracell.net/loracell-1g-scaling-v2.pdf"
+    "edition": 1,
+    "status": "2G first edition",
+    "date": "2027-01-01",
+    "pages": 17,
+    "url": "https://loracell.net/loracell-2g-v1.pdf"
   }
 }

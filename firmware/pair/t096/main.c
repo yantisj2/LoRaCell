@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Jonathan Yantis. SPDX-License-Identifier: MIT
-// Heltec T096 HT-n5262G. RAM-only on the existing application ABI.
+// Heltec T096 HT-n5262G. One opt-in, bounded field visit per device.
+#include "visit_store.h"
 #include <zephyr/kernel.h>
 #include <zephyr/init.h>
 #include <zephyr/drivers/gpio.h>
@@ -210,13 +211,21 @@ static void gps_event(const struct device *dev,struct uart_event *e,void *unused
 
 // Prove the USB path before enabling navigation or the radio. The
 // acknowledgement is specific to this build and this boot. Without it,
-// the unfed startup watchdog returns to the resident loader.
+// the unfed startup watchdog returns to the resident loader on new builds.
+// A known journal proves wired setup already ran for this board and image.
+// It never authorizes a transmission. Leave 5 s for manual recovery.
 static void admission(int watchdog,int clock) {
     char status[152],accept[48];
     snprintf(status,sizeof status,"QK2 T USB %.16s %016llx %d %d %d %d",
         LC_SOURCE_ID,(unsigned long long)id.boot,id.result,r2_board_safe(),watchdog,clock);
     snprintf(accept,sizeof accept,"LC READY %016llx",(unsigned long long)id.boot);
+    bool provisioned=!watchdog && !clock && visit_initialized();
     while (k_uptime_get()<24000) {
+        if (provisioned && k_uptime_get()>=5000) {
+            if (recovery_feed()) recovery_stop();
+            emit("QK2 T RESUME");
+            return;
+        }
         emit(status);
         for (unsigned i=0;i<20;i++) {
             struct r2_command cmd;

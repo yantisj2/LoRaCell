@@ -609,11 +609,12 @@ def exercise(page,capture=False):
             assert page.locator("#planes tbody tr").count() >= 4
             visible()
     # The one-route and one-group links should reproduce the figures on the home page.
-    paper = "loracell-1g-scaling-v2.pdf"
-    assert "Second edition" in page.locator("#paper").inner_text()
-    assert "14 pages" in page.locator("#paper").inner_text()
+    paper = "loracell-2g-v1.pdf"
+    assert "2G first edition" in page.locator("#paper").inner_text()
+    assert "17 pages" in page.locator("#paper").inner_text()
     assert "99.16%" in page.locator("#questions").inner_text()
     assert not page.locator('a[href$="scaling-v1.pdf"]').count()
+    assert page.locator('footer small a[href="loracell-1g-scaling-v2.pdf"]').count() == 1
     assert (SITE/paper).read_bytes() == (SITE.parents[2]/"papers"/paper).read_bytes()
     assert page.locator(f'#paper [download][href="{paper}"]').count()==1
     assert page.locator(f'#compare [href="{paper}"]').count()==1
@@ -665,6 +666,11 @@ def exercise(page,capture=False):
     for width in (320,360,390,440,541,760,768,921,961,1024,1151,1440):
         page.set_viewport_size({"width":width,"height":850})
         visible()
+    assert page.locator("#paths a[href='#ble']").count() >= 1
+    assert page.locator("#ble .ble-results dd").all_text_contents() == ["94.53%", "94.06%", "80.83%"]
+    assert "1,920 DMs" in page.locator("#ble").inner_text()
+    assert "768 sensor reports" in page.locator("#ble").inner_text()
+    assert page.locator("#ble a[download]").get_attribute("href") == "hotspot-trials.csv"
     fallback = page.locator("#chat").inner_text()
     for phrase in ("Switch back to the local mesh", "Switch manually", "stay separate", "pending receipts"):
         assert phrase in fallback

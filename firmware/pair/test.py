@@ -16,6 +16,8 @@ import test_carrier
 import test_timing_check
 import test_diagnostics
 import test_field
+import test_field_gate
+import test_lab_recipe
 
 HERE=Path(__file__).resolve().parent
 
@@ -67,8 +69,25 @@ def test_boot():
     assert port.sent==[b'LC READY 0123456789abcdef\n']
 
 
+def test_visit(tmp):
+    exe=tmp/'test_durable'
+    subprocess.run(['cc','-std=c11','-O2','-DTEST_DURABLE','-I.','-I../htv4/main',
+                    '-I../../tools/loracell_r2','test_field.c','plan.c','vendor/monocypher.c',
+                    '-o',exe,'-lm'],cwd=HERE,check=True)
+    subprocess.run([exe],check=True)
+    for name,extra in [('test_visit_store',['vendor/monocypher.c']),('test_visit_time',[])]:
+        exe=tmp/name
+        subprocess.run(['cc','-std=c11','-Wall','-Wextra','-Werror','-I.',
+                        f't096/{name}.c',*extra,'-o',exe],cwd=HERE,check=True)
+        subprocess.run([exe],check=True)
+
+
 def main(tmp):
     test_boot()
+    test_visit(tmp)
+    subprocess.run(['cc','-std=c11','-Wall','-Wextra','-Werror','htv4/test_watch.c',
+                    '-o',str(tmp/'test_watch')],cwd=HERE,check=True)
+    subprocess.run([tmp/'test_watch'],check=True)
     clock=shadow.build(tmp)
     def build(src):
         exe=tmp/src
@@ -185,3 +204,6 @@ if __name__=='__main__':
     test_timing_check.run()
     test_diagnostics.run()
     test_field.run()
+    for suite in (test_lab_recipe,test_field_gate):
+        with tempfile.TemporaryDirectory(prefix='lc-test-') as d:
+            suite.run(Path(d))

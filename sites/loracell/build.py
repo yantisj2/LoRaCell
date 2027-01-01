@@ -856,9 +856,9 @@ def migration_assets(assets):
 
 
 def proposal_assets(assets):
-    """Keep the original URL working and serve the approved second edition."""
-    for edition in ('v1','v2'):
-        name = f"loracell-1g-scaling-{edition}.pdf"
+    """Verify the 2G paper and preserve both 1G citation URLs."""
+    primary = discovery.PAPER["url"].removeprefix(discovery.BASE)
+    for name in (primary, "loracell-1g-scaling-v1.pdf", "loracell-1g-scaling-v2.pdf"):
         manifest = (ROOT / "papers" / name.replace(".pdf", ".sha256")).read_text()
         pdf = (ROOT / "papers" / name).read_bytes()
         require(f"{hashlib.sha256(pdf).hexdigest()}  papers/{name}" in manifest.splitlines(),
@@ -1006,6 +1006,7 @@ def build():
     assets["designer-data.js"] = designer_reference(assets)
     migration_assets(assets)
     proposal_assets(assets)
+    assets["hotspot-trials.csv"] = (ROOT / "docs/loracell-core/hotspot.csv").read_bytes()
     # Retain the original download URLs alongside the newer receiver study.
     for area in ("regional", "venues", "passes"):
         for suffix in ("", "-seeds"):

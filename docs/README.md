@@ -3,8 +3,9 @@
 Start with the [ad hoc guide](../ADHOCNET.md) for a few repeaters or
 the [operator datasheet](../DATASHEET.md) for a regional network.
 The [simulator guide](simulator.md) covers local runs. The
-[architecture paper](../papers/loracell-1g-scaling-v2.pdf) and its
-checksummed sources preserve the original edition and terminology.
+[2G paper](../papers/loracell-2g-v1.pdf) links the network design
+to [indoor measurements](five-second/2027-01-01-radio.md) and PToB timing research.
+[Sources and earlier editions](../papers/CHANGELOG.md) include verification steps.
 
 ## Reproduce a result
 
@@ -36,11 +37,28 @@ estimates capacity for a proposed layout.
    and [recovery](loracell-recovery.md) distinguish message arrival,
    confirmation and multicast listener reach.
 
+## Test a radio link
+
+- [Choose a radio image](loracell-core/radio-images.md) for the HTV4 and T096.
+  Check the board and requested chip drive before any installation.
+- [Rehearse a trial](loracell-core/lab-recipes.md) with the virtual schedulers.
+  The [two-node guide](two-node-test.md) covers the HTV4 and T096 bench.
+- [Save a T096 visit over USB](loracell-core/diagnostics.md#reboot-recovery)
+  to resume listening after a reboot. Check the expiry and revocation steps
+  before leaving a client in the field.
+- [Review a watch offline](loracell-core/field-gate.md) and compare it with
+  [earlier measurements](two-node-results.md). Keep private keys and raw
+  captures local. [Share a test case](loracell-core/sharing.md) after review.
+
 ## Operate and recover
 
+- [BLE gateways](loracell-core/hotspot.md) let nearby messaging and sensor
+  clients share a LoRa radio in the simulator.
 - [Operator configuration](loracell-core/configuration.md) covers device roles,
   local Wi-Fi and dedicated backhaul. [Diagnostics](loracell-core/diagnostics.md)
   covers on-demand measurements.
+- [Private ATAK discovery](loracell-core/private-discovery.md) models how an
+  enrolled receiver can find a tower using GNSS and a shared discovery key.
 - [Municipal service](capacity/qos-peering.md) and [sensor rescue](capacity/municipal-rescue.md)
   separate regional backup from a missed first hop.
 

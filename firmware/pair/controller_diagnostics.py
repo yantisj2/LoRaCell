@@ -32,8 +32,11 @@ def digest(value):
 
 
 def summarize(result, client, payload_sha256):
-    """Project validated QKA replay output. Never persist the raw link or visit object."""
-    check(result['transport'] == 'QKA' and result['record_bytes'] in (16, 50), 'Need a field request')
+    """Project validated QKA or QFA replay output. Never persist the raw link or visit object."""
+    drive = result.get('client_dbm', -9)
+    check(type(drive) is int and drive in (-9,-6,-3,0,5,10,18,22)
+          and result['transport'] == ('QFA' if drive > 0 else 'QKA')
+          and result['record_bytes'] in (16, 50), 'Need a matching field request')
     rows = result['rows']
     complete = [r for r in rows if r['status'] == 'observed']
     statuses = Counter(r['status'] for r in rows)
@@ -101,13 +104,14 @@ def _identity(summary):
     return summary['evidence'] if summary['origin'] == 'virtual' else summary['session']
 
 
-def record(path, result, client, payload_sha256, attribution='operator', deadline=None):
+def record(path, result, client, payload_sha256, attribution='operator', deadline=None, *, durable=False):
     """A failed write can be retried by replaying the same capture, without more RF."""
     summary = summarize(result, client, payload_sha256)
     check(attribution in ('operator','prepared','virtual'), 'Invalid provenance')
+    check(type(durable) is bool and (not durable or attribution == 'prepared'), 'Invalid visit mode')
     if deadline is not None:
         check(attribution == 'prepared' and result['received'] and not summary['terminal_requested']
-              and type(deadline) is int and result['start'] < deadline <= result['start'] + 1800,
+              and type(deadline) is int and result['start'] < deadline <= result['start'] + (14400 if durable else 1800),
               'Invalid visit horizon')
     summary.update(attribution=attribution, listen_until_estimate=deadline)
     key = (summary['origin'], summary['plan_sha256'], summary['started'], _identity(summary))

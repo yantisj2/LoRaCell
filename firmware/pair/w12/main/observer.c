@@ -31,7 +31,7 @@ static unsigned coding_rate(unsigned n) {
     return n%30==0 && qk_size(n)==108 ? 7 : 6;
 }
 static unsigned packet_us(unsigned n) {
-    return coding_rate(n)==7 ? 112768 : airtime(slot_sf(n),qk_size(n));
+    return coding_rate(n)==7 ? 112768 : airtime(slot_sf(n),phy_size(job.pattern,n));
 }
 
 static int64_t start;
@@ -124,7 +124,7 @@ static bool monitor(const char *cmd) {
     if (strlen(cmd)!=80 || !field_hex(args,cmd+4,sizeof args)) return false;
     job=(plan){.count=args[4],.pattern=args[5]};
     memcpy(&job.id,args,4);
-    if (!job.id || job.count<2 || job.count>60 || job.pattern>2) return false;
+    if (!job.id || job.count<2 || job.count>60 || (job.pattern>2 && (job.pattern<PHY_SR || job.pattern>PHY_LR))) return false;
     uint32_t seen=0;
     for (unsigned i=0;i<32;i++) {
         unsigned x=args[6+i];
@@ -143,7 +143,7 @@ static bool monitor(const char *cmd) {
             uint32_t raw=0;
             int64_t due=zero+(n/3)*INT64_C(1000000)+qk_offset(n);
             if (n && !pause_until(due-65000)) return false;
-            bool ok=receive(ch,sf,coding_rate(n),data,qk_size(n),
+            bool ok=receive(ch,sf,coding_rate(n),data,phy_size(job.pattern,n),
                           n?due+packet_us(n)+15000:zero+18000000,&raw);
             if (ok && !memcmp(data,"LC\x0a\x00\x01",5) && data[5]==sf && data[6]==ch &&
                 data[7]+256u*data[8]==n && !memcmp(data+9,&job.id,4)) {
@@ -152,7 +152,14 @@ static bool monitor(const char *cmd) {
                 site_observed(job.id,n,raw);
                 hits++;
             } else if (!n || !park()) return false;
-            if (!j) w12_ui_show("MONITOR",b,ch,sf,UINT_MAX,INT_MAX);
+            // Hold the pilot on the sidebar instead of flashing all data
+            // channels. Once a second plus the final two turns at beat end.
+            // UI shuffling and all display work stay off the receiver task.
+            if (j%3==0 || j==29) {
+                unsigned pilot=30*b;
+                w12_ui_monitor(b,job.channel[qk_channel(pilot,false)],slot_sf(pilot),
+                               hits,j+1,mask);
+            }
         }
         snprintf(line,sizeof line,"W12 OBS %08x %u %08x %u",job.id,b,(unsigned)mask,hits);
         emit(line);

@@ -9,6 +9,10 @@ A shutdown preserves the role, cell and slot assignments. Ethernet and
 cellular placeholders stay down. See [changing interface state](digital-twin.md#change-interface-state)
 for the offline editor and W12 readback.
 
+For a managed ATAK network, [private GNSS discovery](private-discovery.md)
+can replace public announcements in the simulator. It requires a common
+network profile on every board. Leave it unset for ordinary discovery.
+
 | Review in order | Plan files | Design choice |
 |---|---|---|
 | [First tower](#first-tower) | `solo`, `mixed` | Start standalone, then add a neighboring tower and a second directory copy. |

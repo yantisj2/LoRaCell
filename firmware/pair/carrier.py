@@ -19,12 +19,21 @@ SFS=(0,8,10,9,7,10,5,8,10,9,7,10,8,9,10,7,6,10,9,8,10,7,9,10,8,5,10,9,7,10)
 SECOND=1000000
 
 
-PATTERNS=('base','swap','alternate','five')
+# Range / mixed / short from loracell_active.SPREAD. Diagnostic PHY
+# trials use fixed slot classes, without the model's adaptive scheduling.
+SPREAD={'sr':(8,7,5),'mr':(9,8,7),'lr':(10,9,8)}
+FIVE=('five','five3',*SPREAD)
+PATTERNS=('base','swap','alternate',*FIVE)
+
+
+def report_type(pattern):
+    return {'five3':19,'sr':20,'mr':21,'lr':22}.get(pattern,17)
 
 
 def uplink(n,pattern='base'):
-    # Match slot_uplink(). The two SF9 turns exchange directions only.
-    return bool(n%2) != (pattern=='five' and n%30 in (22,27))
+    # Keep SF, size and center tied to the RF position. Only exchange roles.
+    reverse=(pattern in FIVE and n%30 in (22,27)) or (pattern=='five3' and n%30 in (3,18))
+    return bool(n%2) != reverse
 
 
 def swapped(beat,pattern):
@@ -45,6 +54,12 @@ def layout(n,order,pattern='base'):
         size=106 if b==9 else 108
     elif i==3:
         size=44 if not b else 75 if b==9 else 98
+    if pattern in SPREAD and i:
+        if i==1 or i%15 in (7,12):
+            sf=8
+        else:
+            sf=SPREAD[pattern][2-i%3]
+            size=40 if i%3 else 64
     start=n//3*SECOND+(80000,376000,680000)[i%3]
     return (start,sf,size,order[(i+beat)%32],order[(i+beat+16)%32],
             rf(sf,size,7 if not i and not b else 6),rf(sf,16))

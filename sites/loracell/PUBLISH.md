@@ -78,8 +78,8 @@ then run `python3 sites/loracell/icons.py`. The SVG mark is the master.
 The browser loads the web manifest only on HTTP and HTTPS.
 
 - [The sitemap](public/sitemap.xml) covers six canonical HTML pages and the
-  latest approved PDF. Keep the update dates tied to actual editorial changes.
-  The first edition stays accessible at its original URL with a noindex header.
+  2G paper. Both 1G editions remain available at their original URLs
+  with a noindex header.
 - [The guide index](public/llms.txt) links the pages, proposal and machine-readable
   evidence. [Page summaries](public/agent-formats.json) link back to their source
   pages and sections. Each summary is an extract. Use the page for interactive
@@ -104,13 +104,15 @@ establish what an external service saw.
 
 ## Proposal and compatibility guide
 
-The mesh comparison and compatibility guide link to the approved, 14-page
-[second edition](../../papers/loracell-1g-scaling-v2.pdf). Keep the [first edition](../../papers/loracell-1g-scaling-v1.pdf)
-at its existing URL for older citations. The builder checks both PDF files
-against their manifests. Keep review drafts and private work outside the
-web directory. Before shipping, check all inputs from the repository root.
+The main paper is the 17-page [2G first edition](../../papers/loracell-2g-v1.pdf).
+The footer links to the [previous 1G paper](../../papers/loracell-1g-scaling-v2.pdf).
+Keep the [first 1G edition](../../papers/loracell-1g-scaling-v1.pdf) for older citations.
+The builder checks all three PDFs against their manifests. Keep other
+drafts and private work outside the web directory. Before shipping, check
+all inputs from the repository root.
 
 ```sh
+shasum -a 256 -c papers/loracell-2g-v1.sha256
 shasum -a 256 -c papers/loracell-1g-scaling-v1.sha256
 shasum -a 256 -c papers/loracell-1g-scaling-v2.sha256
 ```
@@ -121,7 +123,7 @@ regenerates the [rollout](../../docs/loracell-transition.md) and
 [directional gateway](../../docs/loracell-gateway.md) results from the saved
 trials, then embeds the chart data in `compatibility-data.js`. Keep that
 file with the page, stylesheet, `compatibility.js` and both migration scripts.
-Pages 12–13 of the paper cover gateways and migration.
+Pages 12–13 of the second 1G edition cover gateways and migration.
 
 Example links open specific saved scenarios.
 
