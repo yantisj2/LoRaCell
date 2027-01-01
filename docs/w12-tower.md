@@ -130,6 +130,13 @@ header match on a data turn. Count authenticated uplinks and receipts at
 HTV4 separately. An extra observed copy is an opportunity for diversity.
 It is not proof that the network delivered an extra message.
 
+The [passive adapter](../firmware/pair/passive.py) checks that every
+frequency, spreading factor, length and start matches the requested
+receive map. For the five-second diagnostic calendar it sends the base
+PHY map to existing W12 listeners. It assigns directions from the
+actual plan during replay. Missing rows, timeouts and rejected packets
+stay visible. This changes neither QL1 nor the separate RTT permissions.
+
 ## Interface control and the digital twin
 
 Work at an idle visit boundary. The [desired plan](loracell-core/digital-twin.md)

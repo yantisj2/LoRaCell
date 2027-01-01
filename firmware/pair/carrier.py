@@ -19,7 +19,12 @@ SFS=(0,8,10,9,7,10,5,8,10,9,7,10,8,9,10,7,6,10,9,8,10,7,9,10,8,5,10,9,7,10)
 SECOND=1000000
 
 
-PATTERNS=('base','swap','alternate')
+PATTERNS=('base','swap','alternate','five')
+
+
+def uplink(n,pattern='base'):
+    # Match slot_uplink(). The two SF9 turns exchange directions only.
+    return bool(n%2) != (pattern=='five' and n%30 in (22,27))
 
 
 def swapped(beat,pattern):
@@ -53,7 +58,7 @@ def calendar(beats,order,pattern='base'):
         if n<TRAIN*30 and n%30:
             continue
         t,sf,size,a,b,air,ack=layout(n,order,pattern)
-        role='T' if n%2 else 'H'
+        role='T' if uplink(n,pattern) else 'H'
         slots.append((t,role,a,air,n,0))
         if n%30:
             slots.append((t+air+30000,'H' if role=='T' else 'T',b,ack,n,1))
@@ -220,7 +225,7 @@ def summarize(ns):
                 rms_us=math.sqrt(sum(x*x for x in values)/len(values)) if values else None)
 
 
-def replay_clock(events,beats,client_mode=5):
+def replay_clock(events,beats,client_mode=5,pattern='base'):
     """Repeat the causal fit from received reports alone, using the Python model.
 
     Compare with the client's phase reports and deadlines. No PPS supplies a
@@ -275,12 +280,12 @@ def replay_clock(events,beats,client_mode=5):
                 phases.append(abs(difference(raw,sec*10**9)-error))
         for n in range(b*30+1,b*30+30):
             row=events['T','L',n]
-            sent=row[4] if n%2 else row[5]
+            sent=row[4] if uplink(n,pattern) else row[5]
             if not armed:
                 assert not sent
             if sent:
-                start,sf,size,_,_,air,_=layout(n,range(32))
-                command=start if n%2 else start+air+30000
+                start,sf,size,_,_,air,_=layout(n,range(32),pattern)
+                command=start if uplink(n,pattern) else start+air+30000
                 commands.append(abs(difference(row[10],command*1000)))
         # Offline only. Withhold the NEXT carrier in isolation, even if it
         # actually arrived. Use no information from the next ten seconds
@@ -426,7 +431,7 @@ def score(path):
     for n in range(90,stop*3):
         if n%30==0:continue
         at,sf,size,a,b,air,ack=layout(n,order,pattern)
-        origin='H' if n%2==0 else 'T'
+        origin='H' if not uplink(n,pattern) else 'T'
         dest='T' if origin=='H' else 'H'
         tx=events.get((origin,'L',n))
         rx=events.get((dest,'L',n))
@@ -501,7 +506,7 @@ def score(path):
     blocked=29*len(muted)
     coast_pps=[events['T','P',s][2] for b in coast for s in range(10*b+1,10*b+11)
                if ('T','P',s) in events and events['T','P',s][1] and s not in bad_pps]
-    replay=replay_clock(events,beats,client_mode) if not missing else None
+    replay=replay_clock(events,beats,client_mode,pattern) if not missing else None
     if replay:
         for key,count,tolerance in [('pps_difference_ns',len(errors),.501),
                                     ('target_residual_ns',commands,64.501)]:

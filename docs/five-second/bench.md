@@ -1,6 +1,6 @@
 # Five-second bench checklist
 
-Start with the [municipal profile](../../configs/pilot/municipal.json). Keep ATAK off through the first baseline. The simulator and host controllers can supply test vectors. Device firmware still needs to implement the calendar and profile selection before a radio bench can verify them.
+Start with the [municipal profile](../../configs/pilot/municipal.json). Keep ATAK off through the first baseline. The simulator and host controllers can supply test vectors. The [paired diagnostic calendar](../loracell-core/diagnostics.md#five-second-diagnostic-calendar) exercises two authenticated exchanges per authorization frame on HTV4 and T096. The full routed service calendar and profile selection remain simulator work.
 
 ## Establish the offline reference
 

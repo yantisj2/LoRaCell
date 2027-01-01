@@ -12,6 +12,12 @@ static unsigned slot_sf(unsigned n) {
     bool swap=job.pattern==1 || (job.pattern==2 && (n/30)%2==0);
     return qk_sf(swap && (j==7 || j==9)?n-j+(16-j):n);
 }
+// Keep the ten-second timing pilot. Under the authenticated five-second
+// calendar the same offset in each half now serves the same direction.
+static bool slot_uplink(unsigned n) {
+    unsigned j=n%30;
+    return (n%2!=0) != (job.pattern==3 && (j==22 || j==27));
+}
 static uint8_t field_echo(void) {
     return (job.client_step<<6) | (job.pattern<<4) | (job.last_visit?8:0);
 }
@@ -44,8 +50,8 @@ static bool diag_short(unsigned pos,int32_t v) {
 static void diag_sample(unsigned n,const sample *d,const sample *r) {
     if (diag_current[3]&4) return; // intentionally muted, no expected receives
     unsigned j=n%30, sf=slot_sf(n);
-    const sample *rx=j%2?r:d, *tx=j%2?d:r;
-    if (j%2) {
+    const sample *rx=slot_uplink(n)?r:d, *tx=slot_uplink(n)?d:r;
+    if (slot_uplink(n)) {
         diag_current[12]+=d->ok;
         diag_current[13]+=d->ok;
         diag_current[14]+=r->ok;
@@ -58,7 +64,7 @@ static void diag_sample(unsigned n,const sample *d,const sample *r) {
     }
     if (rx->ok) {
         diag_current[4]=j;
-        diag_current[5]=((sf-5)<<5)|job.channel[qk_channel(n,j%2)];
+        diag_current[5]=((sf-5)<<5)|job.channel[qk_channel(n,slot_uplink(n))];
         diag_current[6]=-rx->rssi2;
         diag_current[7]=rx->snr4;
     }
@@ -74,7 +80,7 @@ static void diag_sample(unsigned n,const sample *d,const sample *r) {
             unsigned span=8000000+qk_offset(29)-qk_offset(4)-airtime(qk_sf(4),qk_size(4))-30000;
             if (!diag_short(28,(int32_t)(tx->target_tick-diag_first_target-span*16))) continue;
         }
-        unsigned tx_us=j%2?data:ack,rx_us=j%2?gap+ack:data-gap;
+        unsigned tx_us=slot_uplink(n)?data:ack,rx_us=slot_uplink(n)?gap+ack:data-gap;
         if (diag_short(30+4*k,(int32_t)(rx->done_tick-tx->fired-rx_us*16)) &&
             diag_short(32+4*k,(int32_t)(tx->done_tick-tx->fired-tx_us*16)))
             diag_current[27]|=1u<<k;

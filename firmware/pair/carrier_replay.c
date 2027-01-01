@@ -99,14 +99,22 @@ bool transfer(const uint8_t *d,uint8_t *rx,unsigned size,uint32_t target,sample 
             assert(current_cr==((!ack && n%540==0)?3:2));
             unsigned span=carrier(n)&&len==108?112768:airtime(current_sf,len);
             unsigned at=10000000+(n/3)*1000000+qk_offset(n)+(ack?airtime(current_sf,qk_size(n))+30000:0);
-            assert(tx==(master==((n%2==0)!=ack)));
+            assert(tx==(master==((!slot_uplink(n))!=ack)));
             if (tx || n) {
                 int dt=(int)(s->target_tick-local(at-(tx?0:15000)));
                 assert(abs(dt)<=(master?80:(tx?16:2560)));
             }
+            // Socket-only fault fixture, never linked into either device.
+            // Lost pilots 5 and 6 leave one holdover and one silent client
+            // frame. A missing data packet has no conditional response.
+            bool silent=mode==11 && b==6 && n%30;
+            bool damaged=mode==11 && (n==112 || n==132 || n==211);
+            bool no_return=damaged && ack;
+            assert(!silent || master);
+            assert(!no_return || !tx);
             if (tx) {
                 assert(radio_drive==(master?-9:-9+3*job.client_step));
-                if (air>=0) exchange_bytes(true);
+                if (air>=0) {if (!silent) exchange_bytes(true);}
                 else {
                 assert(frame[0]=='L' && frame[1]=='C' && frame[2]==5 && frame[3]==ack);
                 assert(frame[7]+256u*frame[8]==n);
@@ -117,7 +125,14 @@ bool transfer(const uint8_t *d,uint8_t *rx,unsigned size,uint32_t target,sample 
                 go=at+span+210;mark=local(go);flags=1;
             } else {
                 memset(frame,0,sizeof frame);
-                if (air>=0) exchange_bytes(false);
+                if (air>=0) {
+                    if (silent || no_return) return true;
+                    exchange_bytes(false);
+                    if (mode==11) {
+                        if (n==150 || n==180 || (n==115 && ack)) return true;
+                        if (damaged) frame[len-1]^=1; // wrong tag with good CRC
+                    }
+                }
                 else {
                 uint8_t header[]={'L','C',5,ack,1,current_sf,ch,n,n>>8};
                 memcpy(frame,header,9);memcpy(frame+9,&job.id,4);
@@ -157,7 +172,7 @@ int main(int argc,char **argv) {
     mode=atoi(argv[2]);
     if (master) while (t<5800000) {pump();pair_idle();}
     else t=5000000;
-    if (mode==10) {
+    if (mode==10 || mode==11) {
         assert(argc==5);
         air=atoi(argv[4]);
         assert(field_load(argv[3],master,t));

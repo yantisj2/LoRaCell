@@ -99,6 +99,28 @@ class VirtualTest(unittest.TestCase):
         self.assertEqual(list(v.prefix(rows,2)),[v.Beat(0x7ffe,0x3ffd)])
         self.assertRaises(ValueError,list,v.prefix(rows+rows[-1:],2))
 
+    def test_five_second_direction_order(self):
+        plan=dict(field_bytes=50,id='feed',beats=2,pattern='five')
+        rows=[json.dumps([0,'plan',plan])]
+        for j in range(1,30):
+            fields=[0]*16
+            fields[4:6]=[int(j==22),int(j==27)]
+            rows.append(json.dumps([j,'H','L feed '+str(90+j)+' '+' '.join(map(str,fields))]))
+        self.assertEqual(list(v.prefix(rows,2)),[v.Beat(1<<11,1<<12,True)])
+        self.assertRaises(ValueError,v.radio_positions,dict(plan,pattern='unknown'))
+
+    def test_five_second_budget(self):
+        model=v.Exercise(self.lib,self.queue,12,[v.Event(0,'set',1,12,1)],1,admissions=3,parcels=5)
+        calls=[]
+        original=model.forward
+        def trace(now,limit):
+            calls.append((now,limit,model.stats['requests']))
+            original(now,limit)
+        model.forward=trace
+        model.step(v.Beat(five=True))
+        self.assertEqual(calls,[(0,3,0),(5000000,2,2)])
+        self.assertEqual(model.report()['counts']['requests'],3)
+
     def test_grant_loss_and_overload(self):
         events=v.scenario(100,120)
         dry=v.run(self.lib,self.queue,100,events,[v.Beat(0,0)]*120)

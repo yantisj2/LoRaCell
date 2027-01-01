@@ -56,6 +56,7 @@ def summarize(result, client, payload_sha256):
     return dict(schema=1, origin=result['origin'], client=label(client), session=result['session'],
                 started=result['start'], evidence=result['sha256'], plan_sha256=digest(result['binding']),
                 payload_sha256=payload_sha256, report_bytes=result['record_bytes'],
+                **({'five_seconds': result['five_seconds']} if 'five_seconds' in result else {}),
                 calendar=result.get('pattern','base'), drive_dbm=result.get('client_dbm',-9),
                 reports=result['received'], requested=result['expected'], incomplete=statuses['partial'],
                 confirmed=reported['confirmed'], covered=reported['planned'], outside=reported['outside_coverage'],

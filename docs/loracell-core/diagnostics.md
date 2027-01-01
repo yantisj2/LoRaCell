@@ -2,7 +2,7 @@
 
 [Bench procedure](../two-node-test.md) · [Measurements](../two-node-results.md#on-air-client-diagnostics) · [CLI](../../firmware/pair/diagnostics.py) · [Management design](in-band-review.md)
 
-Use a snapshot to check the next complete interval. Use a watch to follow the next minute of traffic. Each report covers a completed 10-second interval. The tower can replay a report without a client USB log. The optional audit uses both logs to check what the tower inferred.
+Use a snapshot to check the next complete interval. Use a watch to follow the next minute of traffic. Each regular report covers a completed 10-second interval. The [five-second calendar](#five-second-diagnostic-calendar) also returns two partial snapshots per interval. The tower can replay a report without a client USB log. The optional audit uses both logs to check what the tower inferred.
 
 The [field visit](#authenticated-field-visit) uses an HTV4 and a battery-powered T096. Use the 16-byte summary for link counters or explicitly select the 50-byte extended reading for packet maps and timing. A controller is optional. No background reporting, configuration activation or automatic retuning takes place.
 
@@ -23,6 +23,7 @@ diag() {
 }
 diag snapshot "$out/start" --virtual --field
 diag watch "$out/run" --virtual --field --extended
+diag watch "$out/five" --virtual --field --extended --calendar five --reports 59
 diag compare "$out/run" --reference "$out/start"
 diag inspect "$out/run"
 diag trace "$out/run"
@@ -44,6 +45,35 @@ Omit `--field` for the original QK9 bench without authenticated activation. QK9 
 | `compare` | Compare signal samples and delivery counts across two captures of the same plan and protocol. |
 | `verify` | Separately reconcile the radio bytes, counters, bitmaps and five timing samples against `witness.jsonl`. Include incomplete coverage and trigger exceptions. |
 | `plan` | Price new traffic for the observed session length and compare optional regional routes. This calculation has no write authority. |
+
+## Five-second diagnostic calendar
+
+Select `--calendar five` on a matching HTV4 and T096 build. The timing
+pilot and authorization still cover ten seconds. Each half carries a
+client snapshot 2.376 s in and a tower response 4.080 s in. Those are
+scheduled start offsets. The client echoes the response on its next
+snapshot. A complete 60-frame watch has 120 snapshots, 119 possible
+returns and 59 reports covering complete frames. The last snapshot
+has no later return window. It stays in the link totals.
+
+The two SF9 positions 22 and 27 exchange directions. Positions 7 and
+22 carry a 16-byte running link summary. Positions 12 and 27 return
+the latest observed window. The authenticated body replaces padding
+with a type, window index and two echo indices. The value 255 means no
+observation. Frame lengths, centers, guards and conditional 16-byte
+receipts stay unchanged. Each full report still uses position 1 of
+the next frame. Snapshot counters start over at the ten-second boundary.
+
+The tower emits an `F` observation only after an authenticated uplink.
+`five_seconds.next_window` counts complete exchanges returned in the
+very next snapshot. `round_trips` also credits later returns once.
+Missing observations remain in the scheduled denominator. A short
+link receipt alone does not prove a complete exchange. A passive W12
+uses the base receive map because the PHY and start times match. Its
+CRC and clear-header observations never contribute to these counts.
+
+This exercises a single radio pair under load. Regional forwarding,
+admission and group delivery still need separate service trials.
 
 ## Keep observation and intent separate
 
@@ -147,10 +177,11 @@ A watch takes 1–59 reports. The default is six. The radio schedule lasts 10 ×
 | Calendar | Positions 7 and 9 | Purpose |
 | --- | --- | --- |
 | `base` | SF8 then SF9 | Original calendar |
+| `five` | SF8 then SF9 | Two snapshots and two responses per frame. Reverse directions at 22 and 27. |
 | `swap` | SF9 then SF8 | Keep both 104-byte payload lengths, roles and hop indices fixed |
 | `alternate` | Base on the first measured beat, swap on the second, repeat | Compare conditions seconds apart in one run |
 
-An even report count balances reported intervals. The final busy beat always contributes tower observations only. `link_losses.py` separates actual maps under `mapping` and `mapped_pos`. Compare denominators before comparing rates. Each validated receive at the tower can now produce a local signal sample with its turn number, RSSI and SNR. These readings require no uplink bytes. Signal statistics describe successful decodes only.
+An even report count balances the alternating calendar. The final busy frame has no following full report. Its five-second snapshots are still observable. `link_losses.py` separates actual maps under `mapping` and `mapped_pos`. Compare denominators before comparing rates. Each validated receive at the tower can now produce a local signal sample with its turn number, RSSI and SNR. These readings require no uplink bytes. Signal statistics describe successful decodes only.
 
 The two high bits of the encrypted count select the calendar. The low bit of the size field marks the final visit. The client echoes both in bits 5–3 of report flags. The original count, size and flags remain unchanged for the base map and default choices. No extra frames, larger reports or extra receipt bytes are required. The optional duration ceiling is local only. Neither a reboot nor another client inherits this permission.
 
@@ -190,7 +221,7 @@ python3.11 -B firmware/pair/link_losses.py "$private/w1" "$private/w2" \
 
 The [loss analysis](../../firmware/pair/link_losses.py) counts scheduled uplinks and downlink receipts at the tower separately. It breaks each down by SF, center, slot position, time after the second boundary and watch. Receipt phase refers to the parent data slot. Use `witnessed` and `witnessed_missed` to restrict the denominator and losses to client-reported sends. A failed downlink can suppress a receipt. The last beat and gaps in reports remain visible in scheduled counts.
 
-For [RxDone with or without a CRC error](https://github.com/Lora-net/sx126x_driver/blob/master/src/sx126x.h), the tool subtracts the modeled frame end using an HTV4 transmit target in the same second, then subtracts the median of at least five good receptions of the same kind, SF and length. This tests whether failures finish unusually early or late. A missing edge has no timing result. These relative measurements cannot establish the client clock offset or the cause of corruption. Avoid inferring a bad frequency from one randomized order. SF, packet length and time within the second are partly coupled in this calendar.
+For [RxDone with or without a CRC error](https://github.com/Lora-net/sx126x_driver/blob/master/src/sx126x.h), the tool subtracts the modeled frame end using an HTV4 transmit target in the same second (or the preceding turn when all three slots are uplinks), then subtracts the median of at least five good receptions of the same kind, SF and length. This tests whether failures finish unusually early or late. A missing edge has no timing result. These relative measurements cannot establish the client clock offset or the cause of corruption. Avoid inferring a bad frequency from one randomized order. SF, packet length and time within the second are partly coupled in this calendar.
 
 ### Compare two positions
 

@@ -16,9 +16,74 @@ from copy import deepcopy
 from test_diagnostics import rejected
 
 
+def five_calendar(root):
+    import passive
+    from carrier import TRAIN, audit, calendar, score, uplink
+    path=root/'five'
+    field.virtual(path,60,50,pattern='five',last=True)
+    doc=diag.capture(path,{},'virtual')
+    p=doc['events'][0][1]
+    watch=passive.listen(p)
+    assert watch==passive.listen(dict(p,pattern='base')) and len(watch)==81
+    seen=['W12 OBS '+p['id']+f' {i} 00000001 {i+1}' for i in range(3)]
+    seen+=['W12 OBS '+p['id']+' 3 08400000 5']
+    a=passive.observe(p,seen)
+    assert a['uplink']==a['downlink']==1 and a['pilot']==3 and a['missing_rows']==59
+    assert a['planned']==1803 and a['hits']==5 and a['status']=='missing'
+    rejected(passive.observe,p,seen+seen[-1:])
+    rejected(passive.listen,dict(p,pattern='invalid'))
+    order=p['order']
+    schedule=calendar(60,order,'five')
+    original=calendar(60,order)
+    assert [r[:1]+r[2:] for r in schedule]==[r[:1]+r[2:] for r in original]
+    assert audit(schedule)['max_center_10s_us']<=400000
+    for j in (7,12):
+        times=[t for t,role,ch,air,n,k in schedule if not k and n%15==j]
+        assert len(times)==120 and all(b-a==5000000 for a,b in zip(times,times[1:]))
+        assert all(uplink(15*w+j,'five')==(j==7) for w in range(2*TRAIN,126))
+    result=diag.replay(doc,{})
+    assert result['five_seconds']==dict(planned=120,snapshots=120,echo_eligible=119,
+        downlinks_echoed=119,round_trips=119,next_window=119,final_without_return_window=1)
+    assert score(path)['counts']['confirmed']==1740
+    assert diag.verify(doc,{},path)['reports_matched']==59
+    assert link_losses.analyze([doc],{})['data']['successful_signal']['n']==900
+    def modified(probes):
+        copy=dict(doc,probes=probes)
+        copy['sha256']=diag.digest({k:v for k,v in copy.items() if k!='sha256'})
+        return copy
+    assert field_series.series([doc],{})[0]['maps']['five']['confirmed']==1711
+    probes=doc['probes']
+    missing=diag.replay(modified(probes[:-1]),{})['five_seconds']
+    assert missing['next_window']==118 and missing['planned']==120
+    rejected(diag.replay,modified(probes+[probes[-1]]),{})
+    rejected(diag.replay,modified([probes[0].replace('255 255','0 0')]),{})
+    skipped=diag.replay(modified([*probes[:2],probes[2].replace(' 1 1 ',' 0 0 ')]),{})
+    assert skipped['five_seconds']['round_trips']==1
+    compact=root/'five-compact'
+    field.virtual(compact,2,16,pattern='five')
+    a=diag.capture(compact,{},'virtual')
+    assert diag.verify(a,{},compact)['reports_matched']==1
+    assert diag.replay(a,{})['five_seconds']['next_window']==3
+    fault=root/'five-faults'
+    field.virtual(fault,8,50,pattern='five',faults=True)
+    a=diag.capture(fault,{},'virtual')
+    b=score(fault)
+    assert b['holdover']['beats']==[5] and b['muted_beats']==[6]
+    assert b['counts']==dict(planned=232,data_tx=217,delivered=200,receipt_tx=200,confirmed=199)
+    assert diag.verify(a,{},fault)['reports_matched']==5
+    assert diag.replay(a,{})['five_seconds']==dict(planned=16,snapshots=13,echo_eligible=15,
+        downlinks_echoed=11,round_trips=11,next_window=9,final_without_return_window=1)
+    a=passive.observe(p,seen+['W12 TIMEOUT 22 7 00000020 12 34 56',
+                              'W12 REJECT 25 9 1 00440170 98 98','W12 OBS END'])
+    assert a['timeouts']==a['rejects']==1 and a['hits']==5 and a['missing_rows']==59
+    print('PASS authenticated holdover, consecutive loss, corrupt snapshots and lost return')
+    print('PASS 120 five-second snapshots, 119 echoes, unchanged airtime and stale / missing probes')
+
+
 def run():
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp)
+        five_calendar(root)
         exe=root/'test'
         subprocess.run(['cc','-std=c11','-O2','-I../htv4/main','-I../../tools/loracell_r2',
                         'test_field.c','plan.c','vendor/monocypher.c','-o',exe,'-lm'],

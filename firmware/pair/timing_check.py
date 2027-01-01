@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from statistics import median
 
-from carrier import FIXTURE, TRAIN, calendar, layout
+from carrier import uplink, FIXTURE, TRAIN, calendar, layout
 
 # Previous PPS-witnessed QK5 calibration, fixed before the diagnostic trial.
 # Key: SF, data origin, data bytes. Values: forward (tower -> client) and
@@ -34,7 +34,7 @@ def ticks(x,y):
 def estimate(h,t,n,order,hz,rate,pattern='base'):
     """Return signed client lateness and change in half the effective RTT."""
     at,sf,size,a,b,air,_=layout(n,order,pattern)
-    i=n%2
+    i=uplink(n,pattern)
     origin='T' if i else 'H'
     if len(h)!=16 or len(t)!=16 or h[:4]!=[sf,size,a,b] or h[:4]!=t[:4]:
         raise ValueError('schedule mismatch')
@@ -72,8 +72,8 @@ def window(beat,rows,order,pattern='base'):
         if h is None or t is None or len(t)!=16 or len(h)!=16:
             return dict(report,reason='missing log')
         at,_,_,_,_,air,_=layout(n,order,pattern)
-        if t[6 if n%2 else 7]==1:
-            moments.append((at+(0 if n%2 else air+30000),t[10]))
+        if t[6 if uplink(n,pattern) else 7]==1:
+            moments.append((at+(0 if uplink(n,pattern) else air+30000),t[10]))
         pairs.append((n,h,t))
     if len(moments)<5 or moments[-1][0]-moments[0][0]<7000000:
         return dict(report,reason='insufficient TX span')

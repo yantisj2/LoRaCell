@@ -22,5 +22,10 @@ int main(int argc,char **argv) {
         assert(face.good==14*face.beats && face.returned==15*face.beats);
         assert(paints==2+4*face.beats);
     }
+    if (!master && mode==11) {
+        assert(face.state==COMPLETE && face.beat==face.beats);
+        assert(face.good==14*(face.beats-1)-1);
+        assert(face.returned==15*(face.beats-1)-3);
+    }
     return rc;
 }

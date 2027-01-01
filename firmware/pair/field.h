@@ -53,7 +53,7 @@ static bool field_load(const char *cmd,bool tower,int64_t clock_us) {
         // Only the authenticated field path can use arbitrary bounded
         // counts. Leave local QK9's two existing durations unchanged.
         plan_text[2]=extended?'5':'9';
-        if ((args[53]&~7u) || (args[53]&3)==3) goto done;
+        if ((args[53]&~7u)) goto done;
         if (!field_length(args[36]) || !decode(&job,plan_text,nav.utc) ||
             job.start!=v.epoch%86400 || job.count<2) goto done;
         job.watch=true;
@@ -101,6 +101,33 @@ static void field_nonce(uint8_t nonce[24],const uint8_t salt[16],uint32_t id,
     nonce[23]=tower?'H':'T';
 }
 
+// Bench stop-and-echo. Bind both echoes to the authenticated session and
+// absolute turn. 0xff means no prior observation. Only 104-byte frames
+// carry these 20 bytes in existing padding. No new transmission grant.
+enum { FIVE_NONE=255, FIVE_MAGIC=0x51 };
+static uint8_t five_seen, five_returned, five_round, five_link[DIAG_LINK];
+
+static void five_reset(void) {
+    five_seen=five_returned=five_round=FIVE_NONE;
+}
+static bool five_slot(unsigned n) {
+    return job.field_bytes && job.pattern==3 && n/30>=QK_TRAIN &&
+           (n%15==7 || n%15==12);
+}
+static unsigned five_index(unsigned n) {
+    return n/15-2*QK_TRAIN;
+}
+static void five_log(unsigned n) {
+    static const char hex[]="0123456789abcdef";
+    unsigned p=snprintf(line,sizeof line,"F %08x %u %u %u ",job.id,n,five_returned,five_round);
+    for (unsigned i=0;i<DIAG_LINK;i++) {
+        line[p++]=hex[five_link[i]>>4];
+        line[p++]=hex[five_link[i]&15];
+    }
+    line[p]=0;
+    emit(line);
+}
+
 // Header and session salt are public. Encrypted initial carrier contains
 // UTC start, duration, report size and the complete validated hop order.
 static void field_seal(uint8_t *buf,unsigned len,unsigned n,bool ack) {
@@ -113,6 +140,13 @@ static void field_seal(uint8_t *buf,unsigned len,unsigned n,bool ack) {
         buf[33]=job.count | (job.pattern<<6);
         buf[34]=job.field_bytes | (job.client_step<<6) | job.last_visit;
         memcpy(buf+35,job.channel,32);
+    }
+    if (!ack && five_slot(n) && len==104) {
+        buf[13]=FIVE_MAGIC;
+        buf[14]=five_index(n);
+        buf[15]=five_seen;
+        buf[16]=five_returned;
+        if (!master) memcpy(buf+17,diag_current,DIAG_LINK);
     }
     field_nonce(nonce,field.salt,job.id,n,ack,master);
     crypto_aead_lock(buf+clear,buf+len-FIELD_TAG,field.key,nonce,
@@ -140,7 +174,7 @@ static bool field_open(uint8_t *buf,unsigned len,unsigned n,bool ack) {
         memcpy(&start,buf+29,4);
         unsigned count=buf[33]&63, pattern=buf[33]>>6;
         if (!field_ready(now) || !id || start%10 || start<field.earliest ||
-            count<2 || count>QK_LIMIT || pattern==3 || !field_length(buf[34]&0xfe) ||
+            count<2 || count>QK_LIMIT || !field_length(buf[34]&0xfe) ||
             (buf[34]>>6)>field.max_step || buf[35]!=field.center)
             return false;
         int64_t dt=now-field.since;
@@ -172,6 +206,19 @@ static bool field_open(uint8_t *buf,unsigned len,unsigned n,bool ack) {
     } else if (n%30==0) {
         if (n/30==QK_TRAIN && (buf[25]!=0xd1 || buf[26]!=job.count-1)) return false;
         memcpy(follow.feedback,buf+13,sizeof follow.feedback);
+    } else if (five_slot(n)) {
+        if (len!=104 || buf[13]!=FIVE_MAGIC || buf[14]!=five_index(n) ||
+            (buf[15]!=FIVE_NONE && buf[15]>=buf[14]+(!master)) ||
+            (buf[16]!=FIVE_NONE && (buf[15]==FIVE_NONE || buf[16]>=buf[15]+master)))
+            return false;
+        if (master) {
+            if (buf[17]!=0x11 || buf[18]!=(uint8_t)id || buf[19]!=n/30 ||
+                (buf[20]&0xf8)!=field_echo()) return false;
+            memcpy(five_link,buf+17,DIAG_LINK);
+        }
+        five_seen=buf[14];
+        five_returned=buf[15];
+        five_round=buf[16];
     } else if (diag_slot(n)) {
         if (buf[13]!=0x11 || buf[14]!=(uint8_t)id || buf[15]!=n/30-1 ||
             (buf[16]&0xf8)!=field_echo()) return false;

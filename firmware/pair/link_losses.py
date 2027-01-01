@@ -8,7 +8,7 @@ from pathlib import Path
 from statistics import median
 
 import diagnostics as d
-from carrier import layout, TRAIN
+from carrier import layout, TRAIN, uplink
 from timing_check import ticks
 from loracell_config import require
 
@@ -20,7 +20,7 @@ def delta(n,h,order,pattern='base'):
     time for a missing edge. Subtract the typical modem delay later by class.
     """
     v=h['L',n]
-    i=n%2
+    i=uplink(n,pattern)
     if v[7-i] not in (2,66) or not v[9-i]:
         return None
     b=n//30
@@ -29,9 +29,10 @@ def delta(n,h,order,pattern='base'):
     require(abs(rate-80000000)<=40000,'Invalid tower clock')
     t,_,_,_,_,data,ack=layout(n,order,pattern)
     end=t+data+(0 if i else 30000+ack)
-    # Each second contains an even (tower-originated) turn or the carrier.
-    k=n//3*3
-    k+=k%2
+    # Some five-second windows have three uplinks within a second.
+    # Use a known tower launch, never a conditional ACK that may be absent.
+    start=n//3*3
+    k=next((j for j in range(start,start+3) if not uplink(j,pattern)),start-1)
     ref=h['L',k][10] if k%30 else c[10]
     return ticks(v[9-i],ref)*1e6/rate-(end-layout(k,order)[0])
 
@@ -71,9 +72,9 @@ def analyze(docs,target):
             timing_reasons=dict(Counter(t['reason'] for t in checks if 'reason' in t)),
             peak_us=max((t['peak_us'] for t in checks if 'peak_us' in t),default=None),
             paired_windows=sum('peak_us' in t for t in checks),
-            covered_uplink=sum(h['L',b*30+j][4] for b in reports for j in range(1,30,2)),
-            covered_downlink_receipts=sum(h['L',b*30+j][5] for b in reports for j in range(2,30,2)),
-            brackets=[bad for (tag,n),v in h.items() if tag=='L' and (bad:=d.tower_trigger(n,v))],
+            covered_uplink=sum(h['L',b*30+j][4] for b in reports for j in range(1,30) if uplink(j,pattern)),
+            covered_downlink_receipts=sum(h['L',b*30+j][5] for b in reports for j in range(1,30) if not uplink(j,pattern)),
+            brackets=[bad for (tag,n),v in h.items() if tag=='L' and (bad:=d.tower_trigger(n,v,pattern))],
             carriers=dict(Counter(r['carrier'] for r in reports.values())),
             client_downlinks=sum(r['downlink']['valid'] for r in reports.values()),
             client_returns=sum(r['uplink']['receipts'] for r in reports.values())))
@@ -81,7 +82,7 @@ def analyze(docs,target):
             if tag!='L':
                 continue
             b,pos=divmod(n,30)
-            i=n%2
+            i=uplink(n,pattern)
             w=reports.get(b)
             sent=None
             if w:
@@ -92,7 +93,7 @@ def analyze(docs,target):
             require(not v[5] or sent is not False,'Client and tower disagree on transmission')
             irq=v[7-i]
             cause={0:'no_irq',32:'header',66:'crc',512:'timeout',2:'invalid'}.get(irq,hex(irq))
-            mapping='swap' if d.carrier.swapped(b,pattern) else 'base'
+            mapping='five' if pattern=='five' else 'swap' if d.carrier.swapped(b,pattern) else 'base'
             phase=layout(n,p['order'],pattern)[0]%1000000//1000
             if sent is False:
                 cause='not_sent'

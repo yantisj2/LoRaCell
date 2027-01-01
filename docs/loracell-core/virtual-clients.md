@@ -46,6 +46,17 @@ A set event names a consecutive range of aliases and their desired site. Site ze
 
 Each event occupies eight bytes in the offline plan. The default sequence is 56 bytes. The harness accepts at most 64 events. A future test image could preinstall the sequence and select it with a short authenticated run identifier, shared start beat and explicit expiry. It would need a separate test namespace, matched firmware, acknowledgement of the same scenario digest, and fail-silent handling of stale or conflicting commands. There is no remote shell or live event interpreter in the installed radios.
 
+## Five-second service
+
+For captures made with the [five-second calendar](diagnostics.md#five-second-diagnostic-calendar),
+replay maps each physical turn by direction in time order. The first
+half has seven uplinks and seven downlinks. The second has eight and
+seven. A ten-second frame still funds at most three grant attempts and
+four simulated backhaul parcels by default. The replay divides grants
+2+1 and parcels 2+2. A second departure five seconds in can carry work
+from the first half. Event times and expiry remain on the original
+ten-second frame clock. Other captures keep a single departure.
+
 ## Interpret the counts
 
 Each busy beat offers 15 client uplinks and 14 conditional returns for tower downlinks. A valid uplink and the next successful return stand in for an admission. Up to three such pairs per beat can go to pending requests. Other client turns serve active aliases round robin. A fade consumes turns. Missing RF packets create no arrivals. These counters cannot establish end-to-end delivery between independent clients.

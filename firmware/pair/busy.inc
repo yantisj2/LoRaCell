@@ -119,7 +119,7 @@ static bool pilot_turn(unsigned n) {
 
 static bool busy_turn(unsigned n) {
     unsigned off=qk_offset(n),delay=airtime(slot_sf(n),length(n))+30000;
-    bool first=master==(n%2==0);
+    bool first=master!=slot_uplink(n);
     sample d={0},r={0};
     if (master || follow.armed==n/30+1) {
         CHECK(scheduled(first,false,n,off,&d));
@@ -138,6 +138,7 @@ static bool busy_turn(unsigned n) {
         (unsigned)(first?d.target_tick:r.target_tick),(unsigned)(first?d.fired:r.fired),
         first?d.open:r.open,first?d.close:r.close,d.done,r.done);
     emit(line);
+    if (master && d.ok && five_slot(n) && !first) five_log(n);
     // Tower-local radio measurements only. Never reuse an old packet
     // status on CRC errors or missing frames. No new LoRa frames.
     if (master && job.field_bytes) {
@@ -164,6 +165,7 @@ static bool tower_edge(unsigned second) {
 }
 
 static void busy_run(void) {
+    five_reset();
     follow=(follower){0};
     memset(reports,0,sizeof reports);
     uint32_t gap=master?(job.start+86400-nav.utc)%86400:0;

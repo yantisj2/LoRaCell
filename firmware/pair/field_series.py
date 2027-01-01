@@ -30,17 +30,17 @@ def series(docs,target):
         # Report b is carried by b+1. Do not count the last tower-only
         # beat as another base exposure in an even-length crossover.
         for b in range(d.TRAIN,d.TRAIN+w['expected']):
-            key='swap' if d.carrier.swapped(b,w['pattern']) else 'base'
+            key='five' if w['pattern']=='five' else 'swap' if d.carrier.swapped(b,w['pattern']) else 'base'
             m=maps.setdefault(key,dict(expected=0,observed=0,ul=0,dl=0,
                 ul_returns=0,dl_returns=0,missed={str(j):0 for j in (7,9,17)}))
             m['expected']+=1
             if b not in reports:
                 continue
             m['observed']+=1
-            m['ul']+=sum(h['L',30*b+j][4] for j in range(1,30,2))
+            m['ul']+=sum(h['L',30*b+j][4] for j in range(1,30) if d.carrier.uplink(j,w['pattern']))
             m['dl']+=reports[b]['downlink']['valid']
             m['ul_returns']+=reports[b]['uplink']['receipts']
-            m['dl_returns']+=sum(h['L',30*b+j][5] for j in range(2,30,2))
+            m['dl_returns']+=sum(h['L',30*b+j][5] for j in range(1,30) if not d.carrier.uplink(j,w['pattern']))
             for j in (7,9,17):
                 m['missed'][str(j)]+=1-h['L',30*b+j][4]
         for m in maps.values():

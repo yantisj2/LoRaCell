@@ -51,8 +51,10 @@ def request(start,beats,size,key,center,*,client_dbm=-9,pattern='base',last=Fals
     return raw,plan
 
 
-def virtual(path,beats,size,client_dbm=-9,pattern='base',last=False):
+def virtual(path,beats,size,client_dbm=-9,pattern='base',last=False,*,faults=False):
     """Two host schedulers linked by socket. Fixed test bytes only on their command lines."""
+    if faults and (pattern!='five' or beats<6):
+        raise ValueError('Fault case requires at least six frames of the five-second calendar')
     with tempfile.TemporaryDirectory() as tmp:
         tmp=Path(tmp)
         exe=tmp/'air'
@@ -67,7 +69,7 @@ def virtual(path,beats,size,client_dbm=-9,pattern='base',last=False):
             for role,s,raw in [('T',a,listen_command(key,5,7,client_dbm,1)),('H',b,cmd)]:
                 with (tmp/role).open('wb') as out:
                     fd=s.fileno()
-                    procs.append(subprocess.Popen([exe,role,'10',raw.decode().strip(),str(fd)],
+                    procs.append(subprocess.Popen([exe,role,'11' if faults else '10',raw.decode().strip(),str(fd)],
                                                  stdout=out,pass_fds=(fd,)))
                 s.close()
             for proc in procs:
@@ -202,7 +204,7 @@ def run(port,path,visit,beats,size,client_dbm=-9,pattern='base',last=False):
             limit=time.monotonic()+stop-time.time()+5
             while time.monotonic()<limit:
                 for m in receive():
-                    if m!='ARMED' and not m.startswith(('C ','L ','D ','R ','END ')):
+                    if m!='ARMED' and not m.startswith(('C ','L ','D ','R ','F ','END ')):
                         continue
                     print(json.dumps([time.time_ns(),'H',m]),file=f,flush=True)
                     if m=='ARMED':

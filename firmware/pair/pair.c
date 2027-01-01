@@ -118,9 +118,9 @@ static void screen_pilot(unsigned beat,bool got) {
 static void screen_turn(unsigned n,const sample *data,const sample *receipt) {
     if (!field_active || !job.field_bytes || follow.armed!=n/30+1) return;
     unsigned pos=n%30;
-    const sample *rx=n%2?receipt:data;
-    face.lamp[pos]=rx->ok?(n%2?HONEY:MINT):RED;
-    if (n%2) {
+    const sample *rx=slot_uplink(n)?receipt:data;
+    face.lamp[pos]=rx->ok?(slot_uplink(n)?HONEY:MINT):RED;
+    if (slot_uplink(n)) {
         face.sent+=data->ok;
         face.returned+=receipt->ok;
     } else {
@@ -131,7 +131,7 @@ static void screen_turn(unsigned n,const sample *data,const sample *receipt) {
         face.rssi=rx->rssi2/2;
         face.snr=rx->snr4/4;
         face.sf=slot_sf(n);
-        face.center=job.channel[qk_channel(n,n%2)];
+        face.center=job.channel[qk_channel(n,slot_uplink(n))];
     }
     // All four are short turns. Check real remaining slack before painting.
     if (pos==4 || pos==10 || pos==16 || pos==25) {

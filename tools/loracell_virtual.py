@@ -138,10 +138,33 @@ class Beat:
     # data. A missing return never proves the client received that packet.
     uplink:int=0x7fff
     returned:int=0x3fff
+    five:bool=False
+
+
+def radio_positions(plan):
+    # Pack in chronological order per direction. Every conditional grant
+    # slot follows the corresponding request, including the SF9 swap.
+    directory=str(controller.ROOT/'firmware/pair')
+    if directory not in sys.path:
+        sys.path.insert(0,directory)
+    import carrier
+    pattern=plan.get('pattern','base')
+    if pattern not in carrier.PATTERNS:
+        raise ValueError('unknown field calendar')
+    up=[j for j in range(1,30) if carrier.uplink(j,pattern)]
+    down=[j for j in range(1,30) if not carrier.uplink(j,pattern)]
+    assert len(up)==15 and len(down)==14 and all(a<b for a,b in zip(up,down))
+    return up,down
+
+
+def _mask(samples,start,positions):
+    return sum(samples[start+j]<<i for i,j in enumerate(positions))
 
 
 def physical(paths,twin,node,manifest):
-    sys.path.insert(0,str(controller.ROOT/'firmware/pair'))
+    directory=str(controller.ROOT/'firmware/pair')
+    if directory not in sys.path:
+        sys.path.insert(0,directory)
     import diagnostics as diag
     import field_series
     target=diag.binding(twin,node,1)
@@ -153,10 +176,11 @@ def physical(paths,twin,node,manifest):
     stream=[]
     for doc in docs:
         p,h,_=diag.events(doc,target)
+        up,down=radio_positions(p)
+        samples={n:r[4 if n%30 in up else 5] for (tag,n),r in h.items() if tag=='L'}
         for b in range(diag.TRAIN,diag.TRAIN+p['beats']):
-            up=sum(h['L',30*b+2*j+1][4]<<j for j in range(15))
-            returned=sum(h['L',30*b+2*j+2][5]<<j for j in range(14))
-            stream.append(Beat(up,returned))
+            stream.append(Beat(_mask(samples,30*b,up),_mask(samples,30*b,down),
+                               p.get('pattern')=='five'))
     return stream
 
 
@@ -223,8 +247,8 @@ class Exercise:
                 self.stats['priority_rejected']+=urgent
             self.stats['peak']=max(self.stats['peak'],self.q.used)
 
-    def forward(self,now):
-        for _ in range(self.parcels):
+    def forward(self,now,limit):
+        for _ in range(limit):
             batch=controller.Batch()
             self.lib.lc_pack(self.q,now,now,self.tick<self.outage,batch)
             self.stats['expired']+=batch.discarded
@@ -267,12 +291,20 @@ class Exercise:
         c['observed_return']+=row.returned.bit_count()
         c['synthetic_erasure']+=row.uplink.bit_count()-up.bit_count()
         now=self.tick*10*SECOND
-        self.forward(now)
+        # A second service window trades later departures for earlier
+        # delivery of new work. The frame budget and event clock stay fixed.
+        first=(self.parcels+1)//2 if row.five else self.parcels
+        self.forward(now,first)
+        grants=(self.admissions+1)//2 if row.five else self.admissions
         attempted=set()
         for j in range(15):
+            if row.five and j==7:
+                now+=5*SECOND
+                self.forward(now,self.parcels-first)
+            admission=j<grants or (row.five and 7<=j<7+self.admissions-grants)
             heard=bool(up&(1<<j))
             confirmed=bool(ack&(1<<j))
-            uid=self.clients.select(PENDING) if j<self.admissions else 0
+            uid=self.clients.select(PENDING) if admission else 0
             if uid and uid not in attempted:
                 attempted.add(uid)
                 c['requests']+=1
@@ -337,21 +369,23 @@ def prefix(lines,length):
             if plan or msg.get('beats')!=length or 'field_bytes' not in msg:
                 raise ValueError('unexpected capture plan')
             plan=msg
+            up,down=radio_positions(plan)
         elif role=='H' and msg.startswith('L '):
             v=msg.split()
             n=int(v[2])
             if (not plan or v[1]!=plan['id'] or len(v)!=19 or n in complete or not n%30
                     or not 3<=n//30<3+length or v[7] not in ('0','1') or v[8] not in ('0','1')):
                 raise ValueError('invalid provisional radio row')
-            complete[n]=int(v[7 if n%2 else 8])
+            complete[n]=int(v[7 if n%30 in up else 8])
         elif role=='H' and msg.startswith('END ') and not msg.endswith(' OK'):
             raise ValueError('radio ended early')
+    if not plan:
+        return
     for beat in range(3,3+length):
         n=beat*30
         if not all(n+i in complete for i in range(1,30)):
             break
-        yield Beat(sum(complete[n+2*j+1]<<j for j in range(15)),
-                   sum(complete[n+2*j+2]<<j for j in range(14)))
+        yield Beat(_mask(complete,n,up),_mask(complete,n,down),plan.get('pattern')=='five')
 
 
 def follow(paths,length,models,twin,node,manifest,timeout=90):
