@@ -38,7 +38,29 @@ receipts for 202,536 planned DMs (99.18%). Only 9 of 12 runs cleared
 python3.11 tools/simulate.py
 ```
 
-The default run builds a star, uses seed `61305` at light load
+The default pairs two calendars at 28 radios on the municipal ring using
+seed `61305`. Each has 416 ordinary clients and 832 extra sensors. The
+five-second service window keeps a ten-second authorization frame and
+allows early alarm retries. ATAK starts off. The JSON reports both arms
+and the fresh directory under `artifacts/local/`.
+
+```sh
+python3.11 tools/simulate.py pilot run --graph star --load light --seed 61305
+python3.11 tools/simulate.py pilot check --config configs/pilot/shared.json
+```
+
+See the [pilot guide](five-second/README.md) for native dependencies, ATAK
+profiles, discovery, limits and replay. Use `pilot run` for the new service
+when specifying options. Comparison flags outside `pilot` retain the
+original experiments.
+
+### Repeat the original comparison
+
+```sh
+python3.11 tools/simulate.py --plans range range4
+```
+
+This builds a star, uses seed `61305` at light load
 (`eighth`) and compares one radio per site with a second radio at each
 of four hubs. Each layout gets 1,230 planned DMs over two scored hours.
 The model simulates four hours including warm-up and time for receipts

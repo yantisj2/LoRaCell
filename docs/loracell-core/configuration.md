@@ -16,7 +16,7 @@ Read `solo.cfg` first, then compare `ridge-mixed.cfg` with `ridge.cfg` and `ridg
 
 Each plan is a separate example. Choose one plan at a time. A site groups boards. A board has a node ID and at most one LoRa radio in this draft. Only an access radio serves a cell. A client keeps its region, network and home ID across cell changes. Node IDs are unique across a review plan to keep references unambiguous.
 
-[Extract and verify the files](#check-the-files) · [Digital twin and device images](digital-twin.md) · [Simulation and recovery](findings.md)
+[Extract and verify the files](#check-the-files) · [Digital twin](../../tools/loracell_twin.py) · [Five-second pilot](../five-second/README.md)
 
 ## First tower
 
@@ -1309,17 +1309,13 @@ These are proposed startup semantics. The checker validates the listed subset. O
 
 ## Check the files
 
-Run at the repository root with Python 3.11. The first command verifies this guide. The second also extracts ordinary text files and one list of participating files per example. Use a new output directory.
+From the repository root use Python 3.11 and Node.js to check the examples, generate review images and verify round trips with an ephemeral signing key. Use a fresh output directory.
 
 ~~~sh
-mkdir -p artifacts/local
-python3.11 -B tools/loracell_border_plan.py
-python3.11 -B tools/loracell_border_plan.py --extract artifacts/local/operator-review
+python3.11 -B tools/loracell_config_binary.py artifacts/local/operator-review
 ~~~
 
-The 14 lists each name the files to load together. Three more directories, `star24`, `line24` and `ring24`, contain 28 generated boards per regional inventory and the site-to-site link list. These examples use the simulator's shared `range4` schedule for one operator at 5/34. A schedule reference selects a preset and board position. It requires an installed matching calendar. It cannot be mixed with manual slot assignments.
-
-Read the [simulation and recovery report](findings.md) for results and limitations. The optional `--book` argument reads an edited Markdown copy. The checks expect the reference plan names, dial examples and test contact bindings. The future shell could expose the same tree through `show running-config`, `show directory`, `show tower-wifi` and `show peering`. Those commands are not implemented.
+The 14 lists each name the files to load together. The exporter also checks three 28-board inventories, `star24`, `line24` and `ring24`, on the simulator's shared `range4` schedule. The images do not install a calendar. The [five-second pilot](../five-second/README.md) uses separate offline service settings.
 
 <details>
 <summary>Exact file membership of each checked example</summary>

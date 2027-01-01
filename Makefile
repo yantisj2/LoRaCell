@@ -23,6 +23,7 @@ smoke:
 
 check-evidence:
 	shasum -a 256 -c docs/qk-cell-v1.sha256 papers/loracell-1g-scaling.sha256 papers/loracell-1g-scaling-v*.sha256
+	shasum -a 256 -c docs/five-second/SHA256SUMS
 
 site:
 	$(PYTHON) -B $(SITE)/build.py

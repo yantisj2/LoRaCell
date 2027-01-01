@@ -1,0 +1,12 @@
+case,wave,trials,complete,requested,confirmed,at_capacity,hold,median_ok_s,p95_ok_s,within180,mean_collided,mean_air_s,mean_reserved_s,max_board_s,license
+one-slot,1,128,128,512,512,0,0,200,260,50,8.289,7.882,21.728,6.582784,"CC BY 4.0, Jonathan Yantis"
+three,1,128,128,512,512,0,0,150,210,111,2.484,6.784,18.181,4.767488,"CC BY 4.0, Jonathan Yantis"
+staged,1,128,128,256,256,0,0,70,100,128,0.703,2.423,6.112,3.426816,"CC BY 4.0, Jonathan Yantis"
+staged,2,128,128,256,256,0,0,70,110,128,0.0,3.746,10.475,2.916608,"CC BY 4.0, Jonathan Yantis"
+short-fade,1,128,124,512,508,0,4,230,330,13,1.898,9.292,29.887,7.271424,"CC BY 4.0, Jonathan Yantis"
+fade,1,128,128,512,512,0,0,240,360,13,1.898,9.337,30.037,7.892224,"CC BY 4.0, Jonathan Yantis"
+one-way,1,128,0,512,384,0,0,,,0,2.5,15.148,69.078,9.949184,"CC BY 4.0, Jonathan Yantis"
+fifth,1,128,128,256,256,0,0,70,100,128,0.703,2.423,6.112,3.426816,"CC BY 4.0, Jonathan Yantis"
+fifth,2,128,128,256,256,0,0,70,110,128,0.0,3.746,10.475,2.916608,"CC BY 4.0, Jonathan Yantis"
+fifth,3,128,0,128,0,128,0,,,0,0.0,0.0,0.0,0.0,"CC BY 4.0, Jonathan Yantis"
+no-report,1,128,0,512,329,0,128,,,0,2.406,12.056,33.35,7.113728,"CC BY 4.0, Jonathan Yantis"

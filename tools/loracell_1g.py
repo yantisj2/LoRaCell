@@ -561,7 +561,7 @@ def counters(m):
                     c[k+'_heard']+=got
     assert c['all_planned']==c['dialogs']*6
     assert c['all_verified']<=c['all_delivered']<=c['tower']<=c['uploaded']<=c['submitted']
-    assert c['fresh']<=c['landed']<=c['samples']==40*len(m.enrolled)
+    assert c['fresh']<=c['landed']<=c['samples']==getattr(m,'scored_samples',40*len(m.enrolled))
     c['boards']=m.router.cost
     c['clients']=len(m.enrolled)
     c['peak']=m.peak

@@ -110,5 +110,16 @@ def main(argv=None):
         print("Mesh comparisons use simplified single-channel models with 24 radios.")
 
 
+def dispatch(argv):
+    """Use five-second service by default. Keep the published comparison explicit."""
+    if not argv or argv[0] == "pilot":
+        from loracell_pilot import main as pilot
+        return pilot(argv[1:] if argv else ["run"])
+    if argv[0] in ("--help", "-h"):
+        print("Default: pilot run (5 s service). See pilot --help for ATAK and field setup.")
+        print("Explicit comparison flags below use the original benchmark calendars.")
+    return main(argv)
+
+
 if __name__ == "__main__":
-    main()
+    sys.exit(dispatch(sys.argv[1:]))

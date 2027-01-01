@@ -25,6 +25,8 @@ jobs:
           node-version: '22'
       - name: Check the simulator, site, controller and evidence
         run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends g++ pkg-config libxml2-dev libssl-dev libsqlite3-dev
           python3.11 -m pip install -r requirements.txt
           make check
           make smoke

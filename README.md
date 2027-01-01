@@ -16,11 +16,16 @@ run offline with the standard library.
 # Compare seven saved scenarios
 python3.11 tools/simulate.py --saved
 
-# Simulate 24 vs 28 radios
+# Compare the previous and five-second calendars on the same 28 radios
 python3.11 tools/simulate.py
 ```
 
 With Make, the same commands are `make compare` and `make simulate`.
+The [five-second pilot](docs/five-second/README.md) keeps the ten-second
+authorization frame. ATAK is off by default. Use `python3.11 tools/simulate.py
+pilot --help` for offline ATAK and field commissioning options. To repeat the
+original 24 vs 28 radio experiment use `python3.11 tools/simulate.py --plans range range4`.
+
 The [simulator guide](docs/simulator.md) covers traffic, topology, seeds,
 CSV output and the compiled controller.
 

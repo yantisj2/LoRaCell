@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "window_seconds": 5,
+  "atak": "mobile",
+  "radios_per_tower": 2,
+  "dispatch": "direct"
+}
