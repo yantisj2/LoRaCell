@@ -39,6 +39,21 @@ def build(folder, variant=None):
     subprocess.run(['sh', str(script), str(folder)] + ([variant] if variant else []), check=True)
 
 
+def fixed_checks(score, shared):
+    """Report the existing acceptance gates for one fixed-site pilot run."""
+    checks = dict(ordinary_99_pass=bool(score['dm99_runs']))
+    if shared:
+        checks.update(
+            measured_tests_pass=bool(score['all_runs']),
+            joint_pass=bool(score['joint_runs']),
+            messages_pass=bool(score['address_runs']),
+            tracking_pass=bool(score['tracking_runs']),
+            points_pass=bool(score['points_runs']),
+            coexistence_pass=bool(score['coexist_runs']),
+        )
+    return checks
+
+
 def service(folder, mode, load, graph, seed):
     import loracell_balanced as driver
     from loracell_balance_report import evaluate
@@ -67,11 +82,13 @@ def service(folder, mode, load, graph, seed):
             'fresh', 'samples', 'regional60', 'regional_wanted', 'total_s_h',
             'outer50_s', 'proof95_s', 'regional50_s', 'regional95_s', 'alarm95_s',
             'urgent95_s', 'urgent_in_minute', 'urgent_verified', 'urgent_n')}
+        results[label].update(fixed_checks(x, label == 'shared'))
         if label == 'shared':
             c = row['counts']
             results[label].update(receipt95_s=x['tak_ack95_s'], dispatch_tracks=(12 if c['full'] else 2) if c['active'] else 0,
                 planned=c['tak_n'], receipts=c['tak_ack'], receipts_60=c['tak_60'],
-                measured_tests_pass=bool(x['all_runs']), unchanged=bool(x['unchanged_runs']))
+                point_listeners=c['point_listeners'], point_listeners_60=c.get('point60', 0),
+                unchanged=bool(x['unchanged_runs']))
     return dict(graph=graph, load=load, seed=seed, five_second_queue=FIXED_POLICY, results=results)
 
 

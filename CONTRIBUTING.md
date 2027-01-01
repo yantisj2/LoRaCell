@@ -13,7 +13,9 @@ locations and keys out of reports.
 
 The [quick start](README.md#try-the-simulator) uses Python 3.11 alone.
 For the full suite on Linux or macOS, install Make, a C11 compiler named
-`cc`, Node.js 22 and `shasum`. Run from the repository root.
+`cc`, Node.js 22 and `shasum`. The native TAK tests also use a C++17
+compiler named `c++`, `pkg-config` and the development files for libxml2,
+SQLite and OpenSSL. Run from the repository root.
 
 ```sh
 python3.11 -m venv .venv

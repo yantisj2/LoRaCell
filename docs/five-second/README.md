@@ -1,6 +1,6 @@
 # Five-second service and optional ATAK
 
-**Merge the simulator change. Hold field activation.** The default offers an uplink and downlink to each outer site every five seconds. A single ten-second authorization frame covers both opportunities. Pending alarm parcels get an early retry. Keep ordinary traffic first and ATAK off unless the operator explicitly enables a profile. Five seconds describes access, not end-to-end delivery.
+**Merge the simulator change. Hold field activation.** The default offers an uplink and downlink to each outer site every five seconds. A single ten-second authorization frame covers both opportunities. Pending alarm parcels get an early retry. Keep ordinary traffic first and ATAK off unless the operator explicitly enables a profile. End-to-end delivery can take several turns.
 
 ## Choose a profile
 
@@ -13,7 +13,19 @@
 
 Schema 1 accepts integer `window_seconds` of 5 and `atak` of `off`, `shared` or `mobile`. Only mobile takes `radios_per_tower` (2 or 3) and `dispatch` (direct). Unknown, duplicate and incompatible settings fail validation. The files select offline experiments. They contain no device keys or radio programming commands.
 
-## What the decision trades away
+## Current fixed-site default
+
+The [selected queue](../beat-stress.md#selecting-a-fixed-5-s-queue) is `idle`. The scheduler serves its existing queues first. In an otherwise unused turn, it can repeat a pending group parcel after 5 seconds or a DM or receipt after 10 seconds. Sensor-only parcels get no extra copy. Source timers, priority order and the 10-second native ATAK retry stay unchanged. Mobile profiles use their own calendar.
+
+Across the [60 matched primary cases](../beat-stress.md#fixed-network), the 5 s default returned 479,590 of 571,662 ordinary receipts within a minute, up from 457,985 at 10 s. By conversation close it returned 86 fewer receipts. Aggregate transmit time rose 1.29%. Regional reach at 60 seconds fell by more than one percentage point in 8 cases, even with ATAK off. Keep those regressions in the bench plan.
+
+Enabling shared ATAK preserved the modeled ordinary counts in every pair under the assumed loss model. All 15,840 addressed receipts returned before expiry. Two runs missed the point deadline and six others missed 99% ordinary confirmation. The four additional overload runs all missed 99%. Reproduce the queue comparison with the [fixed replay script](../../tools/loracell_beat_replay.sh) using the `idle` rows in `balance/results`.
+
+Use [the bench checklist](bench.md) to reproduce both passing and failing checks. In a fixed run, `ordinary_99_pass` tests the share of planned ordinary turns confirmed by close. For shared service, `measured_tests_pass` covers messages, tracking, points and coexistence. Require `joint_pass` to clear both sets of checks. Inspect the alarm and priority counts separately.
+
+## Earlier pilot evidence
+
+The fixed-site numbers below describe the original five-second queue before idle retries. The mobile trials are unchanged. Keep the two editions separate when comparing runs.
 
 - **Mixed municipal.** Over 12 paired runs against the previous 28-radio schedule, the outer-route median fell from 24.4 to 20.0 seconds. The all-message 95th percentile rose from 159.8 to 166.5 seconds. Nine runs in each arm cleared 99% confirmation by close. Network transmit time rose 1.51% with five-second service alone and 4.22% with shared ATAK. Critical reports met 180 seconds in 4,605 of 4,608 cases. These are sums across radios.
 - **Fixed crews.** Measure spare whole 48-byte records over 30 minutes after serving ordinary traffic. Decline a session below 12/min in any direction. Send two leaders to dispatch unless both uplinks reach 32/min, then send all twelve. Local fixes are offered every 15 seconds. Of 80 matched trials, 79 passed the measured ATAK and coexistence criteria and 70 also cleared 99% ordinary confirmation. Event ring seed 61359 reached only 66/72 point listeners in a minute. All routes admitted at least leaders. Mid-session readmission remains untested.

@@ -21,9 +21,26 @@ class Pilot(unittest.TestCase):
             simulate.dispatch(['--saved'])
             original.assert_called_once_with(['--saved'])
         self.assertEqual(pilot.profile(pilot.DEFAULT)['atak'], 'off')
+        self.assertEqual(pilot.profile(pilot.DEFAULT)['window_seconds'], 5)
+        self.assertEqual(pilot.FIXED_POLICY, 'idle')
         self.assertEqual(pilot.profile(pilot.DEFAULT.with_name('shared.json'))['atak'], 'shared')
         doc = pilot.profile(pilot.DEFAULT.with_name('mobile.json'))
         self.assertEqual((doc['dispatch'], doc['radios_per_tower']), ('direct', 2))
+
+    def test_shared_success_does_not_hide_ordinary_failure(self):
+        score = dict(dm99_runs=0, address_runs=1, tracking_runs=1, points_runs=1,
+                     coexist_runs=1, all_runs=1, joint_runs=0)
+        self.assertEqual(pilot.fixed_checks(score, False), {'ordinary_99_pass': False})
+        checks = pilot.fixed_checks(score, True)
+        self.assertTrue(checks['measured_tests_pass'])
+        self.assertFalse(checks['ordinary_99_pass'])
+        self.assertFalse(checks['joint_pass'])
+        score.update(dm99_runs=1, points_runs=0, all_runs=0)
+        checks = pilot.fixed_checks(score, True)
+        self.assertTrue(checks['ordinary_99_pass'])
+        self.assertFalse(checks['points_pass'])
+        self.assertFalse(checks['measured_tests_pass'])
+        self.assertFalse(checks['joint_pass'])
 
     def test_malformed_configs(self):
         source = pilot.profile(pilot.DEFAULT.with_name('mobile.json'))
