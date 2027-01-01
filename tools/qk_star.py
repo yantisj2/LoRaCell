@@ -112,6 +112,12 @@ class Pipe:
 
 
 class Star:
+    stage_us=40000
+
+    def parcel_reception(self,sf,batch,width):
+        """Return physical transmissions and erasures for one custody parcel."""
+        return 1,int(self.noise.randrange(100)<self.a.loss)
+
     def __init__(self,a,seed):
         assert 1<=a.banks<=(5 if a.route=='hybrid' else 4) and a.spokes>=2 and a.hours>=3
         self.a=a
@@ -287,7 +293,7 @@ class Star:
         c=self.c
         pipe,rev=(self.up[i],self.down[i]) if up else (self.down[i],self.up[i])
         (src,tx),(dest,rx)=ends or (((i,0),(-1,radio)) if up else ((-1,radio),(i,0)))
-        cut=t-40000 if tx else t
+        cut=t-self.stage_us if tx else t
         batch=pipe.next_packet(t,cut,c)
         reports=rev.custody.report(cut)
         if rev.custody.dirty and reports:
@@ -307,16 +313,19 @@ class Star:
             pipe.reports-=1
         us=rf(sf,batch.size if batch else 52)
         assert us+30000<=width and us<=400000
+        copies,lost=self.parcel_reception(sf,batch,width)
+        assert 0<=lost<=copies and copies>=1 and copies*(us+30000)<=width
+        us*=copies
         c['up_us' if up else 'hub_us']+=us
-        c['rf_tx']+=1
+        c['rf_tx']+=copies
         if not up:
             self.air.append((t,us))
             self.charge+=us
             while self.air[0][0]<=t-H-BEAT:
                 self.charge-=self.air.popleft()[1]
             self.peak=max(self.peak,self.charge)
-        if self.noise.randrange(100)<self.a.loss:
-            c['erased']+=1
+        c['erased']+=lost
+        if lost==copies:
             return
         # Deliver simultaneous receptions to the local bus in one batch
         # at the end of the scheduled RF interval, independent of lane order.

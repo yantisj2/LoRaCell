@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "plan": "ridge",
+  "nodes": {
+    "ridge-local": {
+      "node": 101,
+      "site": 1,
+      "home": "5/34",
+      "features": [
+        "loracell",
+        "tower-wifi",
+        "directory"
+      ],
+      "pps": true,
+      "interfaces": {
+        "tower-wifi": [
+          "mode access-point",
+          "profile site-1",
+          "no shutdown"
+        ],
+        "lora0": [
+          "access cell 1 profile sr channel-slot 1",
+          "no shutdown"
+        ]
+      },
+      "router": [
+        "directory primary peer 110 via tower-wifi",
+        "client-limit 1024",
+        "storage flash"
+      ]
+    },
+    "ridge-copy": {
+      "node": 110,
+      "site": 1,
+      "home": "5/34",
+      "features": [
+        "loracell",
+        "tower-wifi",
+        "directory"
+      ],
+      "pps": false,
+      "interfaces": {
+        "tower-wifi": [
+          "mode station",
+          "profile site-1",
+          "no shutdown"
+        ]
+      },
+      "router": [
+        "directory standby peer 101 via tower-wifi",
+        "client-limit 1024",
+        "storage flash"
+      ]
+    },
+    "ridge-mc": {
+      "node": 130,
+      "site": 1,
+      "home": "5/34",
+      "features": [
+        "loracell",
+        "tower-wifi",
+        "gateway"
+      ],
+      "pps": true,
+      "interfaces": {
+        "tower-wifi": [
+          "mode station",
+          "profile site-1",
+          "no shutdown"
+        ],
+        "lora0": [
+          "legacy meshcore preset us channel mc-local",
+          "no shutdown"
+        ]
+      },
+      "router": [
+        "gateway ridge-mc epoch 1",
+        "contact 17 key-ref mc-contact permit 1207 generation 7",
+        "group import mc-local to 40"
+      ]
+    }
+  }
+}

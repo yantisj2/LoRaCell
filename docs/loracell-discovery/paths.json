@@ -1,0 +1,6 @@
+{
+  "office": {"ridge-local": [5, 9]},
+  "hall":   {"ridge-local": [9, 7], "east": [12, 9]},
+  "east":   {"ridge-local": [8, 6]},
+  "park":   {"east": [9, 12]}
+}

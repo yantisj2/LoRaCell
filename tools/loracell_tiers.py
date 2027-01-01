@@ -292,7 +292,7 @@ class Router(nr.Router):
             before=self.c['rf_tx']
             super().turn((sf,(entry,)),t,width)
             if self.c['rf_tx']>before:
-                self.busy['core' if x in HUBS else 'extra' if lo else 'shared']+=1
+                self.busy['core' if x in HUBS else 'extra' if lo else 'shared']+=self.c['rf_tx']-before
 
     def deliver(self,item,up,i,t):
         if START<=t<END:

@@ -1,0 +1,6 @@
+{
+  "office": {"id": 201, "role": "building"},
+  "hall":   {"id": 301, "role": "building"},
+  "east":   {"id": 401, "role": "tower"},
+  "park":   {"id": 501, "role": "tower"}
+}
