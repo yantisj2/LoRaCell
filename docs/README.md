@@ -1,15 +1,19 @@
-# LoRaCell documentation
+# LoRaCell 2G documentation
 
-Start with the [simulator guide](simulator.md) for a runnable experiment or
-the [second edition paper](../papers/loracell-1g-scaling-v2.pdf) for the
-architecture. [LoRaCell 1G](../README.md) is a proposal. The studies here
-test different assumptions and populations.
+Start with the [ad hoc guide](../ADHOCNET.md) for a few repeaters or
+the [operator datasheet](../DATASHEET.md) for a regional network.
+The [simulator guide](simulator.md) covers local runs. The
+[architecture paper](../papers/loracell-1g-scaling-v2.pdf) and its
+checksummed sources preserve the original edition and terminology.
 
 ## Reproduce a result
 
 | Question | Read | Inspect |
 | --- | --- | --- |
-| How many DMs get a receipt? | [24-site comparison](loracell-refresh/findings.md) | [Individual trials](loracell-refresh/loracell-service-seeds.csv) |
+| How many DMs get a receipt? | [Current five-second tests](../DATASHEET.md#messaging) | [Engineering trials](capacity/engineering.csv) |
+| Where can I add a site? | [Region 1 expansion](region1/region1.md) | [Placement](region1/data/places.csv) |
+| How do gateways share a tower? | [Coordinated radios](region1/coordination.md) | [Matched results](region1/data/validation-summary.csv) |
+| How did earlier radio layouts compare? | [24-site comparison](loracell-refresh/findings.md) | [Individual trials](loracell-refresh/loracell-service-seeds.csv) |
 | Does retry order matter? | [Paired replay](loracell-refresh/findings.md#when-two-retries-tie) | [99 runs](loracell-refresh/loracell-repair-order.csv) |
 | What happens when a link fails? | [Backbone outage](loracell-outage.md) | [C controller](../tools/loracell_r2/controller.c) |
 | What does the model miss? | [Verification and open issues](loracell-simulator-verification.md) | [Endpoint observer](../tools/test_loracell_e2e.py) |
@@ -34,6 +38,19 @@ estimates capacity for a proposed layout.
 
 ## Operate and recover
 
+- [Operator configuration](loracell-core/configuration.md) covers device roles,
+  local Wi-Fi and dedicated backhaul. [Diagnostics](loracell-core/diagnostics.md)
+  covers on-demand measurements.
+- [Municipal service](capacity/qos-peering.md) and [sensor rescue](capacity/municipal-rescue.md)
+  separate regional backup from a missed first hop.
+
+- [Security review and key management](loracell-security.md) covers client
+  enrollment, backbone and peer PSKs, multicast chat and lost radios.
+- [Client messaging plan](loracell-client-messaging.md) proposes a native
+  phone client and a way for friends on existing radios to join the pilot.
+- [Dedicated ATAK service](loracell-atak.md) proposes crew tracking, shared
+  points and confirmed check-ins. The [capacity check](loracell-atak-budget.md)
+  estimates how much room two field sites have for position reports.
 - [Legacy tunnels](loracell-compat.md), [chat gateways](loracell-gateway.md)
   and [migration](loracell-migration.md) model different levels of interoperability.
 - [Admission and renewal](loracell-onboarding/findings.md),
@@ -47,5 +64,5 @@ estimates capacity for a proposed layout.
 The [frozen QK v1 study](qk-cell-v1.md) and [manifest](qk-cell-v1.sha256)
 preserve an earlier model. Individual study reports describe their own
 parameters. Use the [comparison ledger](loracell-refresh/findings.md)
-for the current 24-site examples. See [paper editions](../papers/CHANGELOG.md)
+for the archived 24-site examples. See [paper editions](../papers/CHANGELOG.md)
 and [source credits](../PROVENANCE.md) for provenance.

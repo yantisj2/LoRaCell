@@ -1,4 +1,4 @@
-"""LoraCell 1G spare and priority service. Copyright (c) 2026 Jonathan Yantis. MIT."""
+"""LoRaCell 2G spare and priority service. Copyright (c) 2026 Jonathan Yantis. MIT."""
 from collections import Counter
 import unittest
 from unittest.mock import patch

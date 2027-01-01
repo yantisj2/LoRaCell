@@ -4,8 +4,6 @@
   --water: #a8cfda;
   --cut: #943b28;
 }
-.mast { padding-block: 16px }
-.mast nav { display: flex; gap: 1.6rem }
 .designer-title { display: flex; gap: 4%; align-items: center; justify-content: space-between; padding-block: 32px }
 .designer-title h1 { font-size: 2.85rem }
 .designer-title p { margin: 0; max-width: 41ch; color: var(--muted); line-height: 1.5 }
@@ -148,7 +146,6 @@ input[type=text] {
 @media (min-width: 911px) and (max-height: 810px) {
   .designer-title { padding-block: 18px }
   #steps { margin-bottom: 1.15rem }
-  .mast { padding-block: 10px }
   #hint { margin-bottom: .7rem }
 }
 @media (max-width: 1060px) {
@@ -166,9 +163,6 @@ input[type=text] {
   #steps { margin-bottom: 1.1rem }
 }
 @media (max-width: 640px) {
-  .mast { display: flex; gap: .5rem; padding-block: 10px }
-  .mast nav { display: flex; gap: .8rem }
-  .mast nav [aria-current] { display: none }
   .designer-title h1 { font-size: 2rem }
   .designer-title p { font-size: .94rem }
   #steps button { display: grid; justify-items: center; font-size: .8rem; gap: .35rem; padding-block: .6rem }
@@ -242,8 +236,6 @@ button.link-no[aria-pressed=true] { outline: 3px solid var(--peer); outline-offs
   .planning .designer-workspace { gap: 1rem }
 }
 @media (max-width: 640px) {
-  .mast nav { gap: .5rem }
-  .mast nav a { font-size: .83rem }
   .planning #plot { height: 216px }
   .planning .designer-title p { display: none }
   .planning #editor { scroll-margin-top: .4rem }
@@ -255,8 +247,6 @@ button.link-no[aria-pressed=true] { outline: 3px solid var(--peer); outline-offs
   #editor .capacity-table :is(th,td) { padding-inline: .16rem }
 }
 @media (max-width: 380px) {
-  .mast .brand { font-size: 1.12rem; gap: .25rem }
-  .mast nav a { font-size: .78rem }
   #editor .capacity-table { font-size: .8rem }
 }
 

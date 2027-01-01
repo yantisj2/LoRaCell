@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Jonathan Yantis. SPDX-License-Identifier: MIT
 // Link roots only. No device operations, configuration, identities or secrets.
 #include "controller.h"
+#ifdef LC_DORMANT
+#include "regional.h"
+#include "dormant.h"
+#endif
+#ifdef LC_POOLS
+#include "pools.h"
+#endif
 #include "esp_wifi.h"
 #include "esp_netif.h"
 #include "esp_timer.h"
@@ -26,6 +33,15 @@ _Static_assert(CONFIG_SPIRAM_MODE_QUAD && CONFIG_SPIRAM_SPEED_80M, "R2 PSRAM");
 static const void *volatile root;
 void app_main(void) {
     root = lc_init; root = lc_put; root = lc_pack; root = lc_take;
+#ifdef LC_DORMANT
+    root = lc_put_copy; root = lc_pack_limit;
+    root = lc_map_bytes; root = lc_map_init; root = lc_map_add;
+    root = lc_map_seal; root = lc_turn_at; root = lc_accept;
+    root = lc_map_reserve;
+#endif
+#ifdef LC_POOLS
+    root = lc_apply; root = lc_pool_bytes;
+#endif
     root = lc_wifi_init; root = lc_reserve;
     root = nvs_flash_init; root = esp_psram_get_size; root = esp_timer_get_time;
     root = esp_netif_init; root = esp_netif_create_default_wifi_ap;

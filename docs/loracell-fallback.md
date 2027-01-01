@@ -1,4 +1,6 @@
-# LoraCell 1G shared fallback for critical sensors
+# LoRaCell 2G shared fallback for critical sensors
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 **QK-TDMA candidate · Offline experiment**  
 Jonathan Yantis · MIT · [Simulation data](loracell-fallback.csv) CC BY 4.0
@@ -77,4 +79,4 @@ node tools/test_qk_envelope.mjs
 shasum -a 256 -c docs/qk-cell-v1.sha256
 ```
 
-The [tests](../tools/test_qk_fallback.py) cover all 18 beat shapes, the fixed full-schedule period, duplicate suppression, same-cell collisions, sensor accounting and extra hopping positions. This is an extension of the [regional study](loracell-1g.md), separate from [frozen v1](qk-cell-v1.md). No firmware or hardware change is required to reproduce it.
+The [tests](../tools/test_qk_fallback.py) cover all 18 beat shapes, the fixed full-schedule period, duplicate suppression, same-cell collisions, sensor accounting and extra hopping positions. This is an extension of the [regional study](loracell-regional-baseline.md), separate from [frozen v1](qk-cell-v1.md). No firmware or hardware change is required to reproduce it.

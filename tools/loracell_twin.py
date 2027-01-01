@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Jonathan Yantis. MIT.
 """Desired network interchange for an offline builder. No device access."""
+from copy import deepcopy
 import json
 import re
 from pathlib import Path
@@ -56,6 +57,21 @@ def compile_plan(doc):
     nodes = [parse(k, v) for k, v in raw.items()]
     validate(nodes)
     return raw, {doc['plan']:nodes}
+
+
+def interface_command(doc, name, interface, command):
+    """Return a validated candidate. Reapplying a command leaves the plan identical."""
+    require(interface in ('tower-wifi','lora0') and command in ('shutdown','no shutdown'),
+            'Unsupported interface or state')
+    require(name in doc['nodes'] and interface in doc['nodes'][name]['interfaces'],
+            'Unconfigured target')
+    result=deepcopy(doc)
+    lines=result['nodes'][name]['interfaces'][interface]
+    positions=[i for i,s in enumerate(lines) if s in ('shutdown','no shutdown')]
+    require(len(positions)==1,'Missing or ambiguous interface state')
+    lines[positions[0]]=command
+    compile_plan(result)
+    return result
 
 
 def read(path):

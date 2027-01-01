@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jonathan Yantis. MIT. Derived CSV data CC BY 4.0.
-"""Short priority events inside the LoraCell 1G spare-service study."""
+"""Short priority events inside the LoRaCell 2G spare-service study."""
 from collections import Counter, defaultdict
 from functools import partial
 import random

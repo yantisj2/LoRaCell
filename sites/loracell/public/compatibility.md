@@ -1,12 +1,12 @@
-# [MeshCore and Meshtastic compatibility · LoRaCell 1G](https://loracell.net/compatibility.html)
+# [MeshCore and Meshtastic compatibility · LoRaCell 2G (TDMA)](https://loracell.net/compatibility.html)
 
-Explore proposed MeshCore and Meshtastic tunnels, shared gateway contacts and group bridges. Compare simulated migration strategies across 24 sites.
+Explore LoRaCell 2G messaging with local mesh fallback. See how a trusted gateway could bridge DMs and groups on MeshCore or Meshtastic.
 
-LoRaCell 1G proposes scheduled messaging over LoRa. Results come from simulations. Hardware operation, field coverage and compatibility with deployed radios remain unverified.
+LoRaCell 2G (TDMA) is a proposed multi-protocol standard for LPWAN sensors and reliable messaging over LoRa. Network capacity, field coverage and gateway interoperability remain unverified on deployed networks.
 
-## Does a gateway acknowledgement prove delivery?
+## Can a LoRaCell 2G user roam back to MeshCore or Meshtastic?
 
-It may only mean the gateway heard a message. The proposed MeshCore and Meshtastic bridges need a separate recipient receipt to confirm end-to-end delivery.
+Outside LoRaCell coverage, switch manually to a radio on the local mesh. A reachable, trusted gateway can relay approved DMs and group posts to LoRaCell 2G. Identities stay separate. Gateway acceptance alone does not prove recipient delivery.
 
 ## Planning example
 
@@ -15,6 +15,10 @@ In one simulated MeshCore exchange, 1,914 of 1,920 acknowledgements returned wit
 [Follow a gateway message](https://loracell.net/compatibility.html#chat)
 
 ## Research
+
+[Engineering data](https://loracell.net/engineering.csv) · Jonathan Yantis · CC BY 4.0
+
+[Mesh comparison](https://loracell.net/compare.html) · [Original route](https://loracell.net/compat-before.csv) · [Tower upgrades](https://loracell.net/compat-handsets.csv) · Jonathan Yantis · CC BY 4.0
 
 [Scaling LoRa Networks with LoRaCell 1G](https://loracell.net/loracell-1g-scaling-v2.pdf) · Jonathan Yantis · Second edition · 30 December 2026 · 14 pages
 

@@ -1,0 +1,5 @@
+idf,gcc,variant,image_bytes,delta_bytes,heap_start_delta,license
+ESP-IDF v5.5.5,14.2.0,same-sdk,737184,0,0,"CC BY 4.0, Jonathan Yantis"
+ESP-IDF v5.5.5,14.2.0,assign,737616,432,0,"CC BY 4.0, Jonathan Yantis"
+ESP-IDF v5.5.5,14.2.0,security2,764976,27792,16,"CC BY 4.0, Jonathan Yantis"
+ESP-IDF v5.5.5,14.2.0,security2-http,801968,64784,296,"CC BY 4.0, Jonathan Yantis"

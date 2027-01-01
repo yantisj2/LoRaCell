@@ -13,14 +13,22 @@ records the input timing proposal's digest and the parameters used here.
 
 Historical hardware citations now lead to [local reference notes](docs/ptob-sources.md)
 or one of the three unmodified PToB configuration snapshots. The links
-in the frozen study and the original result datasets retain their exact
-bytes. No PToB repository history, laboratory workspace, credentials or
+in the frozen study and all manifest-backed datasets retain their exact
+bytes. The regional baseline and spare-service CSVs use the current study
+label. Their workloads and measured counters are unchanged. No PToB repository history, laboratory workspace, credentials or
 installed device images are part of this project.
+
+The [Region 1 tables](docs/region1/data/) are offline simulation results
+by Jonathan Yantis, CC BY 4.0. The [formation and upgrade](docs/region1/region1.md#reproduce)
+and [coordination](docs/region1/coordination.md#replay) recipes identify
+the inputs. Firmware source includes the [T096 adaptation](firmware/pair/t096/ptob/provenance.md)
+and [vendor components](firmware/pair/vendor/provenance.md) under their
+respective notices.
 
 ## Terms
 
 - Original code, documentation and configuration snapshots are copyright
-  2026 Jonathan Yantis and distributed under the [MIT license](LICENSE).
+  2026–2027 Jonathan Yantis and distributed under the [MIT license](LICENSE).
 - The [research papers](papers/CHANGELOG.md), their LaTeX sources and
   original figures are by Jonathan Yantis under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

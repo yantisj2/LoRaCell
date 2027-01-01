@@ -54,26 +54,32 @@ def fixed_checks(score, shared):
     return checks
 
 
-def service(folder, mode, load, graph, seed):
+def service(folder, mode, load, graph, seed, *, archive_control=False, alert_hubs=()):
+    from contextlib import nullcontext
+    import loracell_qos as qos
+    settings = qos.Policy(tuple(alert_hubs))
     import loracell_balanced as driver
     from loracell_balance_report import evaluate
     import loracell_default5_report as report
     shared = mode == 'shared'
     if shared:
         build(folder)
-    jobs = [('control', 'stock'), ('civic', 'priority')]
+    jobs = [('civic', 'priority', 'five_seconds')]
+    if archive_control:
+        jobs.insert(0, ('control', 'stock', 'previous'))
     if shared:
-        jobs.append(('auto', 'sparePlusAuto'))
-    for batch, policy in jobs:
+        jobs.append(('auto', 'sparePlusAuto', 'shared'))
+    for batch, policy, _ in jobs:
         (folder / batch).mkdir()
         queue = 'pilot' if policy == 'stock' else FIXED_POLICY
-        driver.simulate(folder / batch, queue, load, policy, graph, seed)
+        with nullcontext() if policy == 'stock' else qos.service(settings):
+            driver.simulate(folder / batch, queue, load, policy, graph, seed)
     # Reuse the study's workload hashes, exact outcome checks and planned denominators.
     rows = report.source(folder, partial=True)
     key = load, graph, seed
     reference = rows[key, 'priority']
     results = {}
-    for (_, policy), label in zip(jobs, ('previous', 'five_seconds', 'shared')):
+    for _, policy, label in jobs:
         row = rows[key, policy]
         queue = 'pilot' if policy == 'stock' else FIXED_POLICY
         x = evaluate(queue, [(row, reference if policy in report.PILOTS else row)])
@@ -82,6 +88,9 @@ def service(folder, mode, load, graph, seed):
             'fresh', 'samples', 'regional60', 'regional_wanted', 'total_s_h',
             'outer50_s', 'proof95_s', 'regional50_s', 'regional95_s', 'alarm95_s',
             'urgent95_s', 'urgent_in_minute', 'urgent_verified', 'urgent_n')}
+        results[label].update(outer_uplink_slots=row['counts']['slots'], queue=queue)
+        if policy != 'stock':
+            results[label].update(qos=row['qos'], regional_share=settings.share, alert_hubs=settings.hubs)
         results[label].update(fixed_checks(x, label == 'shared'))
         if label == 'shared':
             c = row['counts']
@@ -121,6 +130,10 @@ def main(argv):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('action', choices=('check', 'run', 'commission', 'study'))
     cli.add_argument('--config', type=Path)
+    cli.add_argument('--alert-hubs', type=int, choices=range(4), nargs='+', default=[],
+                     help='Permit alarm forwarding to these distinct native hub IDs')
+    cli.add_argument('--archive-control', action='store_true',
+                     help='Also run the archived 10 s service control for a fixed replay')
     cli.add_argument('--seed', type=int)
     cli.add_argument('--load', choices=('light','event','busy','sensors','municipal'))
     cli.add_argument('--graph', choices=('ring','line','star'))
@@ -135,6 +148,11 @@ def main(argv):
         field = settings['atak'] == 'mobile'
         seed = args.seed if args.seed is not None else 61305
         require(0 <= seed <= 2**31-1, 'Invalid seed')
+        require(not args.alert_hubs or (args.action=='run' and not field and not args.archive_control
+                                       and len(set(args.alert_hubs))==len(args.alert_hubs)),
+                '--alert-hubs requires unique IDs on a five-second fixed pilot run')
+        require(not args.archive_control or args.action=='run' and not field,
+                '--archive-control requires a fixed pilot run')
         require(not args.scene or field and args.action == 'run', '--scene is for mobile runs')
         require(not (args.load or args.graph) or not field and args.action == 'run',
                 'Mobile uses the changing ring workload. Use --load and --graph on municipal runs')
@@ -156,7 +174,8 @@ def main(argv):
                 output.update(mobile(folder, settings, seed, args.scene or 'stress'))
             else:
                 output.update(service(folder, settings['atak'], args.load or 'municipal',
-                                      args.graph or 'ring', seed))
+                                      args.graph or 'ring', seed, archive_control=args.archive_control,
+                                      alert_hubs=args.alert_hubs))
             output['artifacts'] = str(folder.relative_to(ROOT))
             (folder / 'result.json').write_text(json.dumps(output, indent=2)+'\n')
         print(json.dumps(output, indent=2))

@@ -1,0 +1,590 @@
+{
+  "source": "https://doi.org/10.5281/zenodo.3904158",
+  "attribution": "Aernouts et al., 2019. Adapted by Jonathan Yantis. CC BY 4.0.",
+  "radios": 23,
+  "received": 130430,
+  "baseline": {
+    "all": {
+      "pairs": 105844,
+      "seconds": 3350306.853028536,
+      "disjoint": 6332,
+      "multiple": 74276,
+      "policies": {
+        "strongest": {
+          "heard": 90451,
+          "primary_changes": 29770,
+          "any_changes": 29770,
+          "additions": 29770,
+          "extra_listens": 0,
+          "still_heard_changes": 14377,
+          "windows": 81946,
+          "continuous": 61024
+        },
+        "margin6": {
+          "heard": 91263,
+          "primary_changes": 19155,
+          "any_changes": 19155,
+          "additions": 19155,
+          "extra_listens": 0,
+          "still_heard_changes": 4574,
+          "windows": 81946,
+          "continuous": 61843
+        },
+        "twice6": {
+          "heard": 91074,
+          "primary_changes": 15670,
+          "any_changes": 15670,
+          "additions": 15670,
+          "extra_listens": 0,
+          "still_heard_changes": 900,
+          "windows": 81946,
+          "continuous": 61673
+        },
+        "hold": {
+          "heard": 90830,
+          "primary_changes": 15014,
+          "any_changes": 15014,
+          "additions": 15014,
+          "extra_listens": 0,
+          "still_heard_changes": 0,
+          "windows": 81946,
+          "continuous": 61319
+        },
+        "pair": {
+          "heard": 96962,
+          "primary_changes": 15025,
+          "any_changes": 55721,
+          "additions": 43993,
+          "extra_listens": 74276,
+          "still_heard_changes": 0,
+          "windows": 81946,
+          "continuous": 69097
+        }
+      }
+    },
+    "30-120": {
+      "pairs": 2073,
+      "seconds": 64743.819460868835,
+      "disjoint": 443,
+      "multiple": 1148,
+      "policies": {
+        "strongest": {
+          "heard": 1412,
+          "primary_changes": 1079,
+          "any_changes": 1079,
+          "additions": 1079,
+          "extra_listens": 0,
+          "still_heard_changes": 418,
+          "windows": 1109,
+          "continuous": 463
+        },
+        "margin6": {
+          "heard": 1407,
+          "primary_changes": 840,
+          "any_changes": 840,
+          "additions": 840,
+          "extra_listens": 0,
+          "still_heard_changes": 174,
+          "windows": 1109,
+          "continuous": 454
+        },
+        "twice6": {
+          "heard": 1387,
+          "primary_changes": 697,
+          "any_changes": 697,
+          "additions": 697,
+          "extra_listens": 0,
+          "still_heard_changes": 11,
+          "windows": 1109,
+          "continuous": 444
+        },
+        "hold": {
+          "heard": 1385,
+          "primary_changes": 688,
+          "any_changes": 688,
+          "additions": 688,
+          "extra_listens": 0,
+          "still_heard_changes": 0,
+          "windows": 1109,
+          "continuous": 443
+        },
+        "pair": {
+          "heard": 1561,
+          "primary_changes": 700,
+          "any_changes": 1514,
+          "additions": 1549,
+          "extra_listens": 1148,
+          "still_heard_changes": 0,
+          "windows": 1109,
+          "continuous": 587
+        }
+      }
+    },
+    "0-4": {
+      "pairs": 87872,
+      "seconds": 2782256.163602829,
+      "disjoint": 3402,
+      "multiple": 63276,
+      "policies": {
+        "strongest": {
+          "heard": 77646,
+          "primary_changes": 21159,
+          "any_changes": 21159,
+          "additions": 21159,
+          "extra_listens": 0,
+          "still_heard_changes": 10933,
+          "windows": 70960,
+          "continuous": 55709
+        },
+        "margin6": {
+          "heard": 78341,
+          "primary_changes": 12709,
+          "any_changes": 12709,
+          "additions": 12709,
+          "extra_listens": 0,
+          "still_heard_changes": 3178,
+          "windows": 70960,
+          "continuous": 56499
+        },
+        "twice6": {
+          "heard": 78307,
+          "primary_changes": 10266,
+          "any_changes": 10266,
+          "additions": 10266,
+          "extra_listens": 0,
+          "still_heard_changes": 701,
+          "windows": 70960,
+          "continuous": 56447
+        },
+        "hold": {
+          "heard": 78088,
+          "primary_changes": 9784,
+          "any_changes": 9784,
+          "additions": 9784,
+          "extra_listens": 0,
+          "still_heard_changes": 0,
+          "windows": 70960,
+          "continuous": 56117
+        },
+        "pair": {
+          "heard": 82530,
+          "primary_changes": 9778,
+          "any_changes": 43659,
+          "additions": 32639,
+          "extra_listens": 63276,
+          "still_heard_changes": 0,
+          "windows": 70960,
+          "continuous": 62295
+        }
+      }
+    },
+    "4-30": {
+      "pairs": 15268,
+      "seconds": 483424.4989159107,
+      "disjoint": 2462,
+      "multiple": 9380,
+      "policies": {
+        "strongest": {
+          "heard": 10858,
+          "primary_changes": 7340,
+          "any_changes": 7340,
+          "additions": 7340,
+          "extra_listens": 0,
+          "still_heard_changes": 2930,
+          "windows": 9438,
+          "continuous": 4576
+        },
+        "margin6": {
+          "heard": 10981,
+          "primary_changes": 5461,
+          "any_changes": 5461,
+          "additions": 5461,
+          "extra_listens": 0,
+          "still_heard_changes": 1174,
+          "windows": 9438,
+          "continuous": 4617
+        },
+        "twice6": {
+          "heard": 10847,
+          "primary_changes": 4592,
+          "any_changes": 4592,
+          "additions": 4592,
+          "extra_listens": 0,
+          "still_heard_changes": 171,
+          "windows": 9438,
+          "continuous": 4496
+        },
+        "hold": {
+          "heard": 10822,
+          "primary_changes": 4446,
+          "any_changes": 4446,
+          "additions": 4446,
+          "extra_listens": 0,
+          "still_heard_changes": 0,
+          "windows": 9438,
+          "continuous": 4467
+        },
+        "pair": {
+          "heard": 12277,
+          "primary_changes": 4451,
+          "any_changes": 10272,
+          "additions": 9575,
+          "extra_listens": 9380,
+          "still_heard_changes": 0,
+          "windows": 9438,
+          "continuous": 5843
+        }
+      }
+    },
+    "uncertain": {
+      "pairs": 631,
+      "seconds": 19882.371048927307,
+      "disjoint": 25,
+      "multiple": 472,
+      "policies": {
+        "strongest": {
+          "heard": 535,
+          "primary_changes": 192,
+          "any_changes": 192,
+          "additions": 192,
+          "extra_listens": 0,
+          "still_heard_changes": 96,
+          "windows": 439,
+          "continuous": 276
+        },
+        "margin6": {
+          "heard": 534,
+          "primary_changes": 145,
+          "any_changes": 145,
+          "additions": 145,
+          "extra_listens": 0,
+          "still_heard_changes": 48,
+          "windows": 439,
+          "continuous": 273
+        },
+        "twice6": {
+          "heard": 533,
+          "primary_changes": 115,
+          "any_changes": 115,
+          "additions": 115,
+          "extra_listens": 0,
+          "still_heard_changes": 17,
+          "windows": 439,
+          "continuous": 286
+        },
+        "hold": {
+          "heard": 535,
+          "primary_changes": 96,
+          "any_changes": 96,
+          "additions": 96,
+          "extra_listens": 0,
+          "still_heard_changes": 0,
+          "windows": 439,
+          "continuous": 292
+        },
+        "pair": {
+          "heard": 594,
+          "primary_changes": 96,
+          "any_changes": 276,
+          "additions": 230,
+          "extra_listens": 472,
+          "still_heard_changes": 0,
+          "windows": 439,
+          "continuous": 372
+        }
+      }
+    }
+  },
+  "wider": {
+    "all": {
+      "pairs": 107308,
+      "seconds": 3393337.0924170017,
+      "disjoint": 6498,
+      "multiple": 75330,
+      "policies": {
+        "strongest": {
+          "heard": 91464,
+          "primary_changes": 30592,
+          "any_changes": 30592,
+          "additions": 30592,
+          "extra_listens": 0,
+          "still_heard_changes": 14748,
+          "windows": 82942,
+          "continuous": 61514
+        },
+        "margin6": {
+          "heard": 92313,
+          "primary_changes": 19683,
+          "any_changes": 19683,
+          "additions": 19683,
+          "extra_listens": 0,
+          "still_heard_changes": 4688,
+          "windows": 82942,
+          "continuous": 62361
+        },
+        "twice6": {
+          "heard": 92146,
+          "primary_changes": 16079,
+          "any_changes": 16079,
+          "additions": 16079,
+          "extra_listens": 0,
+          "still_heard_changes": 917,
+          "windows": 82942,
+          "continuous": 62214
+        },
+        "hold": {
+          "heard": 91893,
+          "primary_changes": 15415,
+          "any_changes": 15415,
+          "additions": 15415,
+          "extra_listens": 0,
+          "still_heard_changes": 0,
+          "windows": 82942,
+          "continuous": 61848
+        },
+        "pair": {
+          "heard": 98167,
+          "primary_changes": 15422,
+          "any_changes": 56635,
+          "additions": 44858,
+          "extra_listens": 75330,
+          "still_heard_changes": 0,
+          "windows": 82942,
+          "continuous": 69781
+        }
+      }
+    },
+    "30-120": {
+      "pairs": 2230,
+      "seconds": 67359.28637194633,
+      "disjoint": 467,
+      "multiple": 1257,
+      "policies": {
+        "strongest": {
+          "heard": 1520,
+          "primary_changes": 1173,
+          "any_changes": 1173,
+          "additions": 1173,
+          "extra_listens": 0,
+          "still_heard_changes": 463,
+          "windows": 1174,
+          "continuous": 495
+        },
+        "margin6": {
+          "heard": 1516,
+          "primary_changes": 907,
+          "any_changes": 907,
+          "additions": 907,
+          "extra_listens": 0,
+          "still_heard_changes": 193,
+          "windows": 1174,
+          "continuous": 488
+        },
+        "twice6": {
+          "heard": 1496,
+          "primary_changes": 745,
+          "any_changes": 745,
+          "additions": 745,
+          "extra_listens": 0,
+          "still_heard_changes": 11,
+          "windows": 1174,
+          "continuous": 479
+        },
+        "hold": {
+          "heard": 1494,
+          "primary_changes": 736,
+          "any_changes": 736,
+          "additions": 736,
+          "extra_listens": 0,
+          "still_heard_changes": 0,
+          "windows": 1174,
+          "continuous": 478
+        },
+        "pair": {
+          "heard": 1686,
+          "primary_changes": 749,
+          "any_changes": 1621,
+          "additions": 1658,
+          "extra_listens": 1257,
+          "still_heard_changes": 0,
+          "windows": 1174,
+          "continuous": 628
+        }
+      }
+    },
+    "0-4": {
+      "pairs": 88811,
+      "seconds": 2811685.7645618916,
+      "disjoint": 3502,
+      "multiple": 63961,
+      "policies": {
+        "strongest": {
+          "heard": 78297,
+          "primary_changes": 21672,
+          "any_changes": 21672,
+          "additions": 21672,
+          "extra_listens": 0,
+          "still_heard_changes": 11158,
+          "windows": 71659,
+          "continuous": 56056
+        },
+        "margin6": {
+          "heard": 79025,
+          "primary_changes": 13028,
+          "any_changes": 13028,
+          "additions": 13028,
+          "extra_listens": 0,
+          "still_heard_changes": 3242,
+          "windows": 71659,
+          "continuous": 56870
+        },
+        "twice6": {
+          "heard": 79007,
+          "primary_changes": 10518,
+          "any_changes": 10518,
+          "additions": 10518,
+          "extra_listens": 0,
+          "still_heard_changes": 714,
+          "windows": 71659,
+          "continuous": 56840
+        },
+        "hold": {
+          "heard": 78781,
+          "primary_changes": 10030,
+          "any_changes": 10030,
+          "additions": 10030,
+          "extra_listens": 0,
+          "still_heard_changes": 0,
+          "windows": 71659,
+          "continuous": 56501
+        },
+        "pair": {
+          "heard": 83313,
+          "primary_changes": 10019,
+          "any_changes": 44245,
+          "additions": 33175,
+          "extra_listens": 63961,
+          "still_heard_changes": 0,
+          "windows": 71659,
+          "continuous": 62787
+        }
+      }
+    },
+    "4-30": {
+      "pairs": 15608,
+      "seconds": 494087.7928581238,
+      "disjoint": 2504,
+      "multiple": 9619,
+      "policies": {
+        "strongest": {
+          "heard": 11087,
+          "primary_changes": 7542,
+          "any_changes": 7542,
+          "additions": 7542,
+          "extra_listens": 0,
+          "still_heard_changes": 3021,
+          "windows": 9666,
+          "continuous": 4684
+        },
+        "margin6": {
+          "heard": 11213,
+          "primary_changes": 5595,
+          "any_changes": 5595,
+          "additions": 5595,
+          "extra_listens": 0,
+          "still_heard_changes": 1200,
+          "windows": 9666,
+          "continuous": 4727
+        },
+        "twice6": {
+          "heard": 11085,
+          "primary_changes": 4698,
+          "any_changes": 4698,
+          "additions": 4698,
+          "extra_listens": 0,
+          "still_heard_changes": 175,
+          "windows": 9666,
+          "continuous": 4606
+        },
+        "hold": {
+          "heard": 11058,
+          "primary_changes": 4550,
+          "any_changes": 4550,
+          "additions": 4550,
+          "extra_listens": 0,
+          "still_heard_changes": 0,
+          "windows": 9666,
+          "continuous": 4574
+        },
+        "pair": {
+          "heard": 12549,
+          "primary_changes": 4555,
+          "any_changes": 10481,
+          "additions": 9783,
+          "extra_listens": 9619,
+          "still_heard_changes": 0,
+          "windows": 9666,
+          "continuous": 5991
+        }
+      }
+    },
+    "uncertain": {
+      "pairs": 659,
+      "seconds": 20204.248625040054,
+      "disjoint": 25,
+      "multiple": 493,
+      "policies": {
+        "strongest": {
+          "heard": 560,
+          "primary_changes": 205,
+          "any_changes": 205,
+          "additions": 205,
+          "extra_listens": 0,
+          "still_heard_changes": 106,
+          "windows": 443,
+          "continuous": 279
+        },
+        "margin6": {
+          "heard": 559,
+          "primary_changes": 153,
+          "any_changes": 153,
+          "additions": 153,
+          "extra_listens": 0,
+          "still_heard_changes": 53,
+          "windows": 443,
+          "continuous": 276
+        },
+        "twice6": {
+          "heard": 558,
+          "primary_changes": 118,
+          "any_changes": 118,
+          "additions": 118,
+          "extra_listens": 0,
+          "still_heard_changes": 17,
+          "windows": 443,
+          "continuous": 289
+        },
+        "hold": {
+          "heard": 560,
+          "primary_changes": 99,
+          "any_changes": 99,
+          "additions": 99,
+          "extra_listens": 0,
+          "still_heard_changes": 0,
+          "windows": 443,
+          "continuous": 295
+        },
+        "pair": {
+          "heard": 619,
+          "primary_changes": 99,
+          "any_changes": 288,
+          "additions": 242,
+          "extra_listens": 493,
+          "still_heard_changes": 0,
+          "windows": 443,
+          "continuous": 375
+        }
+      }
+    }
+  }
+}

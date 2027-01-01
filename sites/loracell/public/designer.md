@@ -1,8 +1,8 @@
-# [Regional network designer · LoRaCell 1G](https://loracell.net/designer.html)
+# [Regional network designer · LoRaCell 2G (TDMA)](https://loracell.net/designer.html)
 
 Model LoRaCell tower links, inter-network roaming, traffic policies and a peering link failure.
 
-LoRaCell 1G proposes scheduled messaging over LoRa. Results come from simulations. Hardware operation, field coverage and compatibility with deployed radios remain unverified.
+LoRaCell 2G (TDMA) is a proposed multi-protocol standard for LPWAN sensors and reliable messaging over LoRa. Network capacity, field coverage and gateway interoperability remain unverified on deployed networks.
 
 ## What does the regional designer estimate?
 
@@ -15,6 +15,10 @@ In the 12-tower example, adding a dedicated radio at each hub raises the estimat
 [Review the example and assumptions](https://loracell.net/operators.html#capacity)
 
 ## Research
+
+[Engineering data](https://loracell.net/engineering.csv) · Jonathan Yantis · CC BY 4.0
+
+[Mesh comparison](https://loracell.net/compare.html) · [Original route](https://loracell.net/compat-before.csv) · [Tower upgrades](https://loracell.net/compat-handsets.csv) · Jonathan Yantis · CC BY 4.0
 
 [Scaling LoRa Networks with LoRaCell 1G](https://loracell.net/loracell-1g-scaling-v2.pdf) · Jonathan Yantis · Second edition · 30 December 2026 · 14 pages
 

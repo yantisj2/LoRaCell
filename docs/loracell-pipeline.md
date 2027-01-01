@@ -1,4 +1,6 @@
-# LoraCell 1G delivery within a ten-second beat
+# LoRaCell 2G delivery within a ten-second beat
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 Jonathan Yantis · Offline QK-TDMA candidate study · MIT · Generated CSV data CC BY 4.0
 

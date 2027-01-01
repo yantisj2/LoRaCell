@@ -1,4 +1,6 @@
-# LoraCell 1G regional routing and roaming receipts
+# LoRaCell 2G regional routing and roaming receipts
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 Offline QK-TDMA experiment by Jonathan Yantis. The [regional identity
 proposal](loracell-peering.md) supplies the address format. This study

@@ -3,27 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore proposed MeshCore and Meshtastic tunnels, shared gateway contacts and group bridges. Compare simulated migration strategies across 24 sites.">
+  <meta name="description" content="Explore LoRaCell 2G messaging with local mesh fallback. See how a trusted gateway could bridge DMs and groups on MeshCore or Meshtastic.">
   <link rel="canonical" href="https://loracell.net/compatibility.html">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="LoRaCell 1G">
+  <meta property="og:site_name" content="LoRaCell 2G (TDMA)">
   <meta property="og:url" content="https://loracell.net/compatibility.html">
-  <meta property="og:title" content="MeshCore and Meshtastic compatibility · LoRaCell 1G">
-  <meta property="og:description" content="Explore proposed MeshCore and Meshtastic tunnels, shared gateway contacts and group bridges. Compare simulated migration strategies across 24 sites.">
-  <meta property="og:image" content="https://loracell.net/assets/loracell-1g-radio-valley.png">
+  <meta property="og:title" content="MeshCore and Meshtastic compatibility · LoRaCell 2G (TDMA)">
+  <meta property="og:description" content="Explore LoRaCell 2G messaging with local mesh fallback. See how a trusted gateway could bridge DMs and groups on MeshCore or Meshtastic.">
+  <meta property="og:image" content="https://loracell.net/assets/loracell-2g-tdma.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="LoRaCell 1G, cellular messaging over LoRa. Two radio towers link mountain ridges above a river valley at sunset.">
+  <meta property="og:image:alt" content="LoRaCell 2G (TDMA), LPWAN sensors and messaging over LoRa. Two radio towers link mountain ridges above a river valley at sunset.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="MeshCore and Meshtastic compatibility · LoRaCell 1G">
-  <meta name="twitter:description" content="Explore proposed MeshCore and Meshtastic tunnels, shared gateway contacts and group bridges. Compare simulated migration strategies across 24 sites.">
-  <meta name="twitter:image" content="https://loracell.net/assets/loracell-1g-radio-valley.png">
-  <meta name="twitter:image:alt" content="LoRaCell 1G, cellular messaging over LoRa. Two radio towers link mountain ridges above a river valley at sunset.">
+  <meta name="twitter:title" content="MeshCore and Meshtastic compatibility · LoRaCell 2G (TDMA)">
+  <meta name="twitter:description" content="Explore LoRaCell 2G messaging with local mesh fallback. See how a trusted gateway could bridge DMs and groups on MeshCore or Meshtastic.">
+  <meta name="twitter:image" content="https://loracell.net/assets/loracell-2g-tdma.png">
+  <meta name="twitter:image:alt" content="LoRaCell 2G (TDMA), LPWAN sensors and messaging over LoRa. Two radio towers link mountain ridges above a river valley at sunset.">
   <meta name="theme-color" content="#f7f8f4">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <title>MeshCore and Meshtastic compatibility · LoRaCell 1G</title>
-  <link rel="stylesheet" href="style.css?v=4e129b5bbe09bcd7">
+  <title>MeshCore and Meshtastic compatibility · LoRaCell 2G (TDMA)</title>
+  <link rel="stylesheet" href="style.css?v=77ce399af2516b33">
   <link rel="stylesheet" href="compatibility.css?v=4864b364d49e6920">
   <script src="compatibility-data.js?v=2b7cc929aa15e483" defer></script>
   <script src="migration-data.js?v=3f88572a9001ac7e" defer></script>
@@ -33,7 +33,7 @@
   <meta name="author" content="Jonathan Yantis">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta property="og:locale" content="en_US">
-  <meta property="og:image:secure_url" content="https://loracell.net/assets/loracell-1g-radio-valley.png">
+  <meta property="og:image:secure_url" content="https://loracell.net/assets/loracell-2g-tdma.png">
   <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" href="favicon.ico">
   <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -52,41 +52,42 @@
   <link rel="describedby" type="application/json" href="https://loracell.net/agent-formats.json" title="Available summaries">
   <link rel="alternate" type="text/markdown" href="https://loracell.net/compatibility.md" title="Markdown summary">
   <link rel="alternate" type="application/json" href="https://loracell.net/compatibility.json" title="JSON summary">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://loracell.net/#jonathan-yantis","@type":"Person","name":"Jonathan Yantis"},{"@id":"https://loracell.net/#website","@type":"WebSite","name":"LoRaCell 1G","alternateName":"LoRaCell","publisher":{"@id":"https://loracell.net/#jonathan-yantis"},"url":"https://loracell.net/","inLanguage":"en"},{"@id":"https://loracell.net/#project","@type":"Project","name":"LoRaCell 1G","description":"LoRaCell 1G proposes scheduled messaging over LoRa. Results come from simulations. Hardware operation, field coverage and compatibility with deployed radios remain unverified.","url":"https://loracell.net/","member":{"@id":"https://loracell.net/#jonathan-yantis"}},{"@id":"https://loracell.net/compatibility.html#webpage","@type":"WebPage","url":"https://loracell.net/compatibility.html","name":"MeshCore and Meshtastic compatibility · LoRaCell 1G","description":"Explore proposed MeshCore and Meshtastic tunnels, shared gateway contacts and group bridges. Compare simulated migration strategies across 24 sites.","inLanguage":"en","isPartOf":{"@id":"https://loracell.net/#website"},"about":{"@id":"https://loracell.net/#project"},"author":{"@id":"https://loracell.net/#jonathan-yantis"},"image":"https://loracell.net/assets/loracell-1g-radio-valley.png","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"LoRaCell 1G","item":"https://loracell.net/"},{"@type":"ListItem","position":2,"name":"MeshCore and Meshtastic compatibility · LoRaCell 1G","item":"https://loracell.net/compatibility.html"}]}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://loracell.net/#jonathan-yantis","@type":"Person","name":"Jonathan Yantis"},{"@id":"https://loracell.net/#website","@type":"WebSite","name":"LoRaCell 2G (TDMA)","alternateName":"LoRaCell","publisher":{"@id":"https://loracell.net/#jonathan-yantis"},"url":"https://loracell.net/","inLanguage":"en"},{"@id":"https://loracell.net/#project","@type":"Project","name":"LoRaCell 2G (TDMA)","description":"LoRaCell 2G (TDMA) is a proposed multi-protocol standard for LPWAN sensors and reliable messaging over LoRa. Network capacity, field coverage and gateway interoperability remain unverified on deployed networks.","url":"https://loracell.net/","member":{"@id":"https://loracell.net/#jonathan-yantis"}},{"@id":"https://loracell.net/compatibility.html#webpage","@type":"WebPage","url":"https://loracell.net/compatibility.html","name":"MeshCore and Meshtastic compatibility · LoRaCell 2G (TDMA)","description":"Explore LoRaCell 2G messaging with local mesh fallback. See how a trusted gateway could bridge DMs and groups on MeshCore or Meshtastic.","inLanguage":"en","isPartOf":{"@id":"https://loracell.net/#website"},"about":{"@id":"https://loracell.net/#project"},"author":{"@id":"https://loracell.net/#jonathan-yantis"},"image":"https://loracell.net/assets/loracell-2g-tdma.png","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"LoRaCell 2G (TDMA)","item":"https://loracell.net/"},{"@type":"ListItem","position":2,"name":"MeshCore and Meshtastic compatibility · LoRaCell 2G (TDMA)","item":"https://loracell.net/compatibility.html"}]}}]}</script>
   <!-- End discovery -->
 </head>
 <body class="compat">
   <a class="skip" href="#paths">Skip to gateway options</a>
   <header>
     <div class="wrap mast">
-      <div class="identity">
-        <a href="index.html" class="brand">
-          <img src="assets/loracell.svg" width="44" height="44" alt="">
-          <span>LoRa<b>Cell</b> <small>1G</small></span>
-        </a>
-        <span class="description">Regional radio<br>messaging</span>
-      </div>
-      <nav aria-label="Explore">
-        <a href="index.html">Compare</a>
-        <a href="#paths" aria-current="location">Gateways</a>
-        <a href="#rollout">Migration</a>
-        <a href="#gateways">Backhaul</a>
-        <a href="#chat">Chat</a>
-        <a href="loracell-1g-scaling-v2.pdf">Paper (PDF)</a>
-      </nav>
-      <a href="designer.html" class="status">
-        <span>Offline simulation</span>
-        <strong>Network designer <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12m-5-5 5 5-5 5"/></svg></strong>
+      <a href="index.html" class="brand">
+        <img src="assets/loracell.svg" width="44" height="44" alt="">
+        <span>LoRa<b>Cell</b> <small>2G</small><sub>(TDMA)</sub></span>
       </a>
+      <nav aria-label="Explore">
+        <a href="index.html#services">Services</a>
+        <a href="operators.html">Operators</a>
+        <a href="compatibility.html" aria-current="page">Gateways</a>
+        <a href="compare.html">Mesh comparison</a>
+        <a href="engineering.html">Engineering</a>
+        <a href="https://github.com/yantisj2/LoRaCell">GitHub<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12 13 4M6 4h7v7"/></svg></a>
+      </nav>
+      <a href="designer.html" class="status">Designer <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12m-5-5 5 5-5 5"/></svg></a>
     </div>
   </header>
   <main>
     <section class="wrap" id="paths">
       <div class="opening">
-        <h1>MeshCore &amp; Meshtastic <span>compatibility</span></h1>
-        <p class="intro">Keep the local channel and move a busy route onto LoRaCell. When users start switching networks, a shared gateway can also connect their chats.</p>
+        <h1>Gateways for MeshCore <span>and Meshtastic</span></h1>
+        <p class="intro">Use scheduled LoRaCell 2G service in town. Outside cell coverage, <a href="#chat">roam back to the local mesh</a> and reach 2G contacts through a trusted messaging gateway.</p>
       </div>
       <p class="stage-note">Proposed design · Results come from simulations. Client firmware and radio interoperability still need field tests.</p>
+      <nav aria-label="Gateway studies" class="subnav">
+        <a href="compare.html#towers">Tower upgrades</a>
+        <a href="#rollout">Migration</a>
+        <a href="#gateways">Backhaul</a>
+        <a href="#chat">Messaging</a>
+        <a href="loracell-1g-scaling-v2.pdf">LoRaCell paper (PDF)</a>
+      </nav>
       <div class="path-panel">
         <div>
           <fieldset class="path-chooser">
@@ -231,20 +232,20 @@
     </section>
     <section class="wrap" id="chat">
       <div class="roll-heading">
-        <h2>One gateway contact, many destinations</h2>
-        <p class="intro">A shared gateway can deliver a DM to an opted-in LoRaCell user. The gateway reads and re-sends the text. Each side protects its own link, so users must trust the gateway operator.</p>
+        <h2>Switch back to the local mesh</h2>
+        <p class="intro">Switch manually to a MeshCore or Meshtastic radio on the local network and message its gateway. The gateway must be reachable on the mesh and connected to LoRaCell 2G.</p>
       </div>
       <div class="message-grid">
         <div>
-          <h3>Send a message to Ridge</h3>
-          <p>Save and verify the gateway once. In this example Ridge serves region 5, network 34. The extension identifies the recipient even when they roam.</p>
+          <h3>Keep a 2G contact within reach</h3>
+          <p>Save and verify the gateway contact, Ridge. It serves region 5, network 34. Start each DM with the recipient’s extension. Ridge reads the text and forwards it to the opted-in LoRaCell user.</p>
           <dl class="dial-list">
             <div><dt><code>@1207 Trail open?</code></dt><dd>Local user 5/34/1207</dd></div>
             <div><dt><code>@17/1207 Trail open?</code></dt><dd>Network 17 in region 5</dd></div>
             <div><dt><code>@8/17/1207 Trail open?</code></dt><dd>Network 17 in region 8</dd></div>
             <div><dt><code>@1207!42 Gate closed</code></dt><dd>Request report 42</dd></div>
           </dl>
-          <p>The LoRaCell user replies to a gateway contact such as <code>mc/ridge/17</code>. On MeshCore or Meshtastic, include the extension each time. Several people may share the same inbox.</p>
+          <p>The recipient replies to <code>mc/ridge/17</code> for MeshCore contact 17. Your mesh contact and 2G identity stay separate. Switching networks does not transfer a live session or pending receipts.</p>
         </div>
         <div>
           <h3>Which receipt came back?</h3>
@@ -274,7 +275,7 @@
     <section class="wrap paper-section" id="pilot">
       <div><h2>Where to start</h2>
         <p>Choose the smallest change that addresses the problem operators can measure. Keep the existing route available for rollback.</p>
-        <p class="paper-actions"><a class="read-paper" href="loracell-1g-scaling-v2.pdf">Read the proposal <small>PDF · 14 pages</small></a></p>
+        <p class="paper-actions"><a class="read-paper" href="loracell-1g-scaling-v2.pdf">Read the LoRaCell paper <small>PDF · 14 pages</small></a></p>
       </div>
       <dl class="cases">
         <div><dt><a href="compatibility.html?network=us&amp;route=shortcut#gateways">A busy MeshCore link between two towns</a></dt>

@@ -1,0 +1,10 @@
+scenario,roaming,dm_home_with_receipt,transit,sensors,groups,license
+auto-open,1,1,0,0,0,"CC BY 4.0, Jonathan Yantis"
+reversed,1,1,0,0,0,"CC BY 4.0, Jonathan Yantis"
+closed,0,0,0,0,0,"CC BY 4.0, Jonathan Yantis"
+both-passive,0,0,0,0,0,"CC BY 4.0, Jonathan Yantis"
+untrusted,0,0,0,0,0,"CC BY 4.0, Jonathan Yantis"
+stale,0,0,0,0,0,"CC BY 4.0, Jonathan Yantis"
+full,0,0,0,0,0,"CC BY 4.0, Jonathan Yantis"
+blocked,0,0,0,0,0,"CC BY 4.0, Jonathan Yantis"
+roam-only,1,0,0,0,0,"CC BY 4.0, Jonathan Yantis"

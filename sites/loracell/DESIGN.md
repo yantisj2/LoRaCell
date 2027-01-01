@@ -1,6 +1,6 @@
 ---
-name: LoraCell 1G
-description: Compare simulated chat delivery and trace the routes between districts.
+name: LoRaCell 2G (TDMA)
+description: Compare tower upgrades for existing networks and inspect simulated delivery.
 colors:
   forest: "#224d3e"
   pine: "#286853"
@@ -50,6 +50,7 @@ typography:
     fontWeight: 550
 rounded:
   track: "2px"
+  action: "3px"
   segment: "6px"
   select: "7px"
   context: "8px"
@@ -82,13 +83,15 @@ components:
     padding: ".85rem .2rem"
 ---
 
-# Design System: LoraCell 1G
+# Design System: LoRaCell 2G (TDMA)
 
 ## Overview
 
-**Creative North Star: "Trail wayfinding"**
+**A shared radio landscape**
 
-The comparison reads like a field guide. Follow the PToB homepage’s split introduction and pale network diagram. Use green for the active route and let the map show which sites each route connects.
+Keep the approved green peaks, LoRaCell wordmark and Schibsted Grotesk. Set 2G on the wordmark baseline with (TDMA) as a smaller subscript. The homepage uses the radio valley as the edge of the introduction. Its four service links pair a small line drawing with a text label. Each opens one planning decision and one bounded example. On phones, the valley spans the screen under the introduction.
+
+The mesh comparison begins with a four-site handset table. Align counts, percentages and short bars under both receipt deadlines so the one-minute result never hides a slow return. Keep the earlier 24-site model separate. Open the detailed studies on request and preserve their links.
 
 Keep the numbers in daylight. Pale backgrounds and aligned values let readers follow a model across columns and check the counts behind a percentage.
 
@@ -98,7 +101,7 @@ Keep the numbers in daylight. Pale backgrounds and aligned values let readers fo
 
 ## Colors
 
-Forest marks the current section and selected results. Pine squares mark towns, with an extra outline for a second radio. Pine marks LoraCell comparisons and links. The base schedule uses gray-green, MeshCore uses rust and Meshtastic uses violet. Use ink for values and muted green for supporting text.
+Forest marks the current section and selected results. Pine squares mark towns, with an extra outline for a second radio. Pine marks LoRaCell comparisons and links. The base schedule uses gray-green, MeshCore uses rust and Meshtastic uses violet. Use ink for values and muted green for supporting text.
 
 ## Typography
 
@@ -106,7 +109,7 @@ Use locally hosted Schibsted Grotesk with its default proportional numerals. Bal
 
 ## Layout
 
-Center the content up to 1184px wide with 56px desktop gutters. Give the schematic 35% of the comparison and leave a 3.5% gap. Tighten spacing at 1060px. At 920px stack the two scenario controls and put the map below the chart. At 760px move navigation to its own row. At 640px repeat the metric labels for each network.
+Center the content up to 1184px wide with 56px desktop gutters. Give the schematic 35% of the comparison and leave a 3.5% gap. Tighten spacing at 1060px. At 920px stack the two scenario controls and put the map below the chart. At 1110px move navigation to its own row. Use two rows of three links below 650px. At 640px repeat the metric labels for each network.
 
 ## Elevation & Depth
 

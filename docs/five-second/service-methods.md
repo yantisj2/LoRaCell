@@ -4,7 +4,7 @@ This is a local modeling study based on LoRaCell commit `b13bcbfaf640a0479f289dc
 
 ## Reproduce
 
-Use the integrated sources in this branch. Use Python 3.11 with assertions enabled, C++17, pkg-config, libxml2, SQLite and OpenSSL development files. From that checkout's root, verify before replaying.
+Run from the repository root with Python 3.11 with assertions enabled, C++17, pkg-config, libxml2, SQLite and OpenSSL development files. From that checkout's root, verify before replaying.
 
 ```sh
 shasum -a 256 -c docs/five-second/SHA256SUMS

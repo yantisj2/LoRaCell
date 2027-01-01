@@ -1,11 +1,13 @@
-# LoraCell 1G under light load and during alarms
+# LoRaCell 2G under light load and during alarms
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 **QK-TDMA candidate · Offline experiment**  
 Jonathan Yantis · MIT · [Results and counts](loracell-spare.csv) CC BY 4.0
 
 The first change worth testing on hardware is a bounded store of unconfirmed messages at the destination tower. In the 24-cell model the biggest benefit was shortening long waits. At a target of 1,035 private posts/h the median fell from six seconds to five, while the 99th percentile fell from 489 seconds to 110. A second change protects intermittent priority traffic during overload by giving authorized clients access to otherwise unused receipt positions.
 
-These are experiments on the [expanded regional schedule](loracell-1g.md). [Frozen v1](qk-cell-v1.md) is unchanged. The results describe simulated delivery to devices. They do not qualify equipment, availability, spectrum use or emergency service.
+These are experiments on the [expanded regional schedule](loracell-regional-baseline.md). [Frozen v1](qk-cell-v1.md) is unchanged. The results describe simulated delivery to devices. They do not qualify equipment, availability, spectrum use or emergency service.
 
 ## What 99.9% means
 

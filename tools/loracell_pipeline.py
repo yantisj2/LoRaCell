@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jonathan Yantis. MIT. Derived simulation data CC BY 4.0.
-"""LoraCell 1G. Coordinate access, feeder, backbone and downlink in ten seconds."""
+"""LoRaCell 2G. Coordinate access, feeder, backbone and downlink in ten seconds."""
 import argparse
 from bisect import insort
 from collections import Counter, defaultdict

@@ -1,0 +1,5 @@
+regions,networks,destinations,route_rows,hierarchy_bytes,flat_bytes,license
+4,16,63,18,1440,5040,"CC BY 4.0, Jonathan Yantis"
+16,64,1023,78,6240,81840,"CC BY 4.0, Jonathan Yantis"
+64,256,16383,318,25440,1310640,"CC BY 4.0, Jonathan Yantis"
+256,512,131071,766,61280,10485680,"CC BY 4.0, Jonathan Yantis"

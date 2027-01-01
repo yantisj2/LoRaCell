@@ -16,6 +16,8 @@ from qk_cell import rf
 FRAME = Struct("!BBHBHBBB8B")
 LEGACY = 0xB1
 REVISION = 0xB2
+PRESSURE = 0xB3
+INFRA = 0xB4
 MODES = ('closed', 'invite', 'open')
 
 
@@ -81,7 +83,7 @@ LIMIT = 1800 * SECOND
 SEED = 61305
 
 
-def beacon(boards, beat, *, policy=None):
+def beacon(boards, beat, *, policy=None, pressure=None):
     """One validated manual site snapshot. Exclude gateway channels and secrets."""
     if len({(b.home, b.site) for b in boards}) != 1 or beat < 0:
         raise ValueError("Expected one site and a current beat")
@@ -119,8 +121,45 @@ def beacon(boards, beat, *, policy=None):
     elif policy is None:
         policy = Admission(next(iter(modes),'closed'))
     trunk |= policy.bits()
-    return FRAME.pack(REVISION, domain.region, domain.network, boards[0].site,
-                      min(eligible), beat % 256, access, trunk, *cells)
+    raw = FRAME.pack(REVISION, domain.region, domain.network, boards[0].site,
+                     min(eligible), beat % 256, access, trunk, *cells)
+    return raw if pressure is None else advertise(raw, pressure)
+
+
+def advertise(packet, level):
+    """B3 preserves the 9-bit network and all policy flags. No added bytes."""
+    decode(packet)
+    if packet[0] != REVISION or type(level) is not int or level not in range(4):
+        raise ValueError("Expected a B2 snapshot and a two-bit pressure level")
+    fields = list(FRAME.unpack(packet))
+    if not fields[6]:
+        raise ValueError("No client access")
+    fields[0] = PRESSURE
+    fields[2] |= level << 9
+    return FRAME.pack(*fields)
+
+
+def infrastructure(packet, *, sponsor, peer):
+    """B4 has two advisory flags and no authority to join or peer."""
+    decode(packet)
+    if packet[0]!=PRESSURE or type(sponsor)!=bool or type(peer)!=bool:
+        raise ValueError('B4 requires a capacity snapshot and two flags')
+    fields=list(FRAME.unpack(packet))
+    fields[0]=INFRA
+    fields[2]|=int(sponsor)<<11 | int(peer)<<12
+    return FRAME.pack(*fields)
+
+
+def offers(packet):
+    decode(packet)
+    flags=FRAME.unpack(packet)[2] if packet[0]==INFRA else 0
+    return bool(flags & 2048),bool(flags & 4096)
+
+
+def pressure(packet):
+    """Unknown means no load information. Never infer permission from this field."""
+    decode(packet)
+    return (FRAME.unpack(packet)[2] >> 9) & 3 if packet[0] in (PRESSURE, INFRA) else None
 
 
 def decode(packet):
@@ -129,6 +168,11 @@ def decode(packet):
         raise ValueError("Wrong length")
     rev, region, net, site, node, phase, access, trunk, *cells = FRAME.unpack(packet)
     flags, trunk = trunk & 0xf0, trunk & 15
+    if rev in (PRESSURE, INFRA):
+        if not access or net >> (13 if rev == INFRA else 11):
+            raise ValueError("Invalid capacity hint")
+        net &= 511
+        rev = REVISION
     if rev == LEGACY and not flags:
         policy = None
     elif rev == REVISION and flags & 0x30 != 0x30 and (access or not flags):

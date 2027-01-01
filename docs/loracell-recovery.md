@@ -1,4 +1,6 @@
-# LoraCell 1G recovery under uneven load
+# LoRaCell 2G recovery under uneven load
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 **One radio per site is a viable simulation candidate for a migration trial.**
 At 8,443.5 planned DMs/h, the recovery schedule averaged 99.27% confirmation.
@@ -6,7 +8,7 @@ It passed 37 of 48 runs. Adding a feedback bitmap raised that to 40 of 48.
 Four extra hub radios with the bitmap passed 41. None met 99% in every run.
 The extra radios helped group latency more than confirmation reliability.
 
-[Interactive comparison](../sites/loracell/public/index.html#recovery) ·
+[Interactive comparison](../sites/loracell/public/compare.html#recovery) ·
 [Earlier schedules and deadlines](loracell-delivery.md) ·
 [Traffic assumptions](loracell-radio-comparison.md) ·
 [Mesh model limitations](loracell-field-audit.md)

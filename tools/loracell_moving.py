@@ -273,7 +273,7 @@ class Moving(field.Large):
         self.c['site_budget_ok']=int(self.c['site_hour_us']<=1800*S)
         assert len(self.transfer)==36
         if self.mob.exchanges:assert len(self.swaps)==24
-        assert self.c['dm_n']==816 and self.c['offers_fix']==25920
+        assert self.c['dm_n']==getattr(self,'expected_dm',816) and self.c['offers_fix']==25920
         self.c['total_tx']=self.c['radio_us']+self.c['supplement']
         row.update(towers=3,users=16,radios=self.lanes+1,mode=self.mode,
             city_trace=self.city['trace'],city_slots=signature(self.city['slots']),

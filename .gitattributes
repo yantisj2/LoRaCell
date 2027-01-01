@@ -7,3 +7,5 @@
 *.ico binary
 *.csv linguist-generated=true
 sites/loracell/public/*.json linguist-generated=true
+# Unified patch context includes a space before tabs and on empty lines.
+firmware/pair/t096/ptob/cmake/usb-*.patch -text whitespace=-space-before-tab,-blank-at-eol

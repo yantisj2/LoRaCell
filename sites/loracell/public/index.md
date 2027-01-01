@@ -1,20 +1,24 @@
-# [LoRaCell 1G · A cellular network built on LoRa](https://loracell.net/)
+# [LoRaCell 2G (TDMA) · LPWAN sensors and reliable messaging](https://loracell.net/)
 
-Explore LoRaCell, a proposed cellular network over LoRa. Plan tower links, see how MeshCore and Meshtastic gateways could work and compare simulated traffic.
+A proposed multi-protocol cellular standard over LoRa. Explore messaging, ATAK, municipal networks and LPWAN sensors, with gateways for MeshCore and Meshtastic.
 
-LoRaCell 1G proposes scheduled messaging over LoRa. Results come from simulations. Hardware operation, field coverage and compatibility with deployed radios remain unverified.
+LoRaCell 2G (TDMA) is a proposed multi-protocol standard for LPWAN sensors and reliable messaging over LoRa. Network capacity, field coverage and gateway interoperability remain unverified on deployed networks.
 
-## What does a confirmation mean?
+## Which services can share a network?
 
-A recipient receipt must return to the sender. Count every planned direct message, including replies that never started because an earlier message was lost.
+The proposal combines messaging, an optional ATAK profile, municipal alerts and LPWAN sensors. Fixed-channel gateways carry selected MeshCore or Meshtastic traffic on spare airtime.
 
 ## Planning example
 
-At 8,439 planned direct messages per hour across 24 sites, 28 radios delivered 201,551 of 202,536 planned messages. Senders got 157,203 receipts within a minute and 200,876 by the deadline one hour after each conversation began. With both 24 and 28 radios, 9/12 runs reached 99% confirmation. Serving the oldest transmission first on tied retries reduced both to 8/12. With 36 radios, 0/12 reached 99% in either test. With 48, 10/12 did. Where the radios serve clients matters as well as how many are installed.
+The simulated backup route returned 18,430 of 18,432 alert receipts within 180 seconds. Twenty-three of twenty-four runs met the 99.9% target. One missed uplink cost two destinations.
 
-[Compare paired runs](https://loracell.net/#deliveryUpgrades)
+[Explore municipal service](https://loracell.net/#municipal)
 
 ## Research
+
+[Engineering data](https://loracell.net/engineering.csv) · Jonathan Yantis · CC BY 4.0
+
+[Mesh comparison](https://loracell.net/compare.html) · [Original route](https://loracell.net/compat-before.csv) · [Tower upgrades](https://loracell.net/compat-handsets.csv) · Jonathan Yantis · CC BY 4.0
 
 [Scaling LoRa Networks with LoRaCell 1G](https://loracell.net/loracell-1g-scaling-v2.pdf) · Jonathan Yantis · Second edition · 30 December 2026 · 14 pages
 

@@ -1,4 +1,4 @@
-# LoRaCell 1G simulation explorer
+# LoRaCell 2G (TDMA) operator site
 
 <!-- impeccable:product-schema 1 -->
 
@@ -19,7 +19,9 @@ able to inspect the same populations and recover their source data.
 
 ## Product Purpose
 
-Compare private messages delivered and confirmed per hour and listeners
+Compare sender receipts before and after an upgrade with existing handsets.
+Keep LPWAN sensor reports and native services separate. Then compare the original
+private messages delivered and confirmed per hour and listeners
 reached per regional post across star, line and ring topologies at twelve loads.
 Show how scheduled access and additional radios change the design of a
 possible group pilot. Separate modeled outcomes from deployment guidance.

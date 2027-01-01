@@ -10,6 +10,10 @@ before changing the model. Use Python 3.11 from the repository root.
 - `tools/loracell_service.py` runs the 24-site policy.
   `tools/loracell_delivery.py` scores delivery and receipts.
   The outage studies compile `tools/loracell_r2/controller.c` on the host.
+- Use `tools/simulate.py region1-upgrade` for the current extension study.
+  Two branches use the coordinated calendar and one-beat feedback. Keep
+  `--compare-early` for the historical controls. The [ad hoc guide](ADHOCNET.md)
+  links the inputs and replay commands.
 - Run `make compare` for saved data and `make simulate` for a fresh
   comparison. Run `make check` before submitting a change. Use
   `make smoke` after changing the C controller or its adapter.

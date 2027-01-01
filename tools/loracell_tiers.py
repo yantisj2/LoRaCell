@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jonathan Yantis. MIT. Derived simulation data CC BY 4.0.
-"""Two-tier LoraCell 1G. Four elevated MR sites, local SR cells, no WAN."""
+"""Two-tier LoRaCell 2G. Four elevated MR sites, local SR cells, no WAN."""
 import argparse
 from collections import Counter, defaultdict, deque
 from contextlib import contextmanager
@@ -431,7 +431,7 @@ def score(m):
         c[k+'_links']+=r.incidence[i]
         c[k+'_air']+=m.census[i]['air_us']
     c['link_ends']=sum(r.incidence.values())
-    c['peak_link_ends']=max(r.incidence.values())
+    c['peak_link_ends']=max(r.incidence.values(),default=0)
     c.update(r.busy)
     c['erased']=r.c['erased']
     assert c['shared']+c['extra']+c['core']==c['rf_tx']

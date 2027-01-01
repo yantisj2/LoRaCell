@@ -1,8 +1,8 @@
-"""LoraCell 1G / QK-TDMA offline tests. Copyright (c) 2026 Jonathan Yantis. MIT."""
+"""LoRaCell 2G / QK-TDMA offline tests. Copyright (c) 2026 Jonathan Yantis. MIT."""
 from collections import Counter
 import unittest
 from unittest.mock import patch
-import loracell_1g as lc
+import loracell_regional_baseline as lc
 
 
 def region(case):

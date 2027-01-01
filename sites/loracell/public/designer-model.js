@@ -6,8 +6,10 @@
 const DesignerModel = (() => {
   function create() {
     const network = (id, name) => ({id, name, count: 3, edges: [[1, 2], [1, 3]]});
+    // This planner creates managed regions. Region 1 is local/private.
+    const code = Math.floor(Math.random() * 255);
     return {
-      id: Math.floor(Math.random() * 256), name: "Blue Ridge",
+      id: code === 0 ? 0 : code + 1, name: "Blue Ridge",
       networks: [network(17, "West Fork"), network(34, "East Ridge")],
       peers: [], down: null, radios: {}, profile: "regional",
       policy: {dm: true, roaming: false, groups: 0, blocked: []}

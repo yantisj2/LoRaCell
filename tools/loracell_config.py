@@ -17,14 +17,14 @@ FEATURES = {'loracell','directory','tower-wifi','collector','gateway','peering',
 SECTIONS = {
     'global': ('version 1','hostname [a-z0-9-]+','feature [a-z-]+','node-id [0-9]+',
                'site-id [0-9]+','identity key-ref device','clock source pps'),
-    'tower-wifi': ('mode (station|access-point)','profile site-[0-9]+','no shutdown'),
+    'tower-wifi': ('mode (station|access-point)','profile site-[0-9]+','shutdown','no shutdown'),
     'lora0': ('schedule (star24|line24|ring24) board [12]',
               'access cell [0-9]+ profile (sr|mr|lr) channel-slot [1-8]',
               'backhaul neighbor [0-9]+ channel-slot [1-4] pairs [1-6]',
               'peering channel-slot [1-4] pairs 1',
-              'legacy (meshcore preset us|meshtastic preset mediumfast) channel [a-z0-9-]+','no shutdown'),
+              'legacy (meshcore preset us|meshtastic preset mediumfast) channel [a-z0-9-]+','shutdown','no shutdown'),
     'router': ('directory single','directory (standby|primary) peer [0-9]+ via (tower-wifi|backhaul)',
-               'directory server [0-9]+ backup [0-9]+','client-limit [0-9]+','storage (sd|flash)',
+               'directory server [0-9]+ backup [0-9]+','client-limit [0-9]+','hotspot-limit [1-8]','storage (sd|flash)',
                'dial-plan home','enrollment (invite|closed|open)','reauth days 30',
                'parent [0-9]+','resident-limit [34]','alarm-idle 30','subscribe sensor [0-9]+',
                'gateway [a-z0-9-]+ epoch [0-9]+',
@@ -57,6 +57,12 @@ class Device:
     links: list
     services: set
     blocked: set
+
+    def interface_up(self,interface):
+        """Administrative intent only. Carrier, radio and IP state are observations."""
+        state=self.args.get(interface+'.state')
+        require(state in (['shutdown'],['no shutdown']),'Missing or invalid interface state')
+        return state==['no shutdown']
 
     def one(self,k,default=None):
         return self.args[k][0] if k in self.args else default
@@ -98,6 +104,7 @@ def parse(name, text):
             blocked.add(domain(v[1]))
         else:
             if k in ('no','shutdown'):
+                v=[' '.join([k,*v])]
                 k=section+'.state'
             require(k not in args,'Duplicate '+k)
             args[k]=v
@@ -131,6 +138,7 @@ def parse(name, text):
         ir.dial(n.args['contact'][4],home)
     require('extender' not in features or ('access' in args and len(links)==1 and links[0][0]==int(n.one('parent'))
             and args['access'][3]=='sr' and 'peering' not in features),'Invalid extender')
+    require('hotspot-limit' not in args or 'directory' in features,'Only a directory sets hotspot policy')
     if 'directory' in features:
         require(n.one('directory') in ('primary','standby','single') and 'storage' in args and
                 'client-limit' in args,'Missing registry role or storage')
@@ -164,7 +172,27 @@ def validate(nodes):
         # They cannot be combined with manually assigned local channels.
         label=nodes[0].one('schedule')
         require(label in PRESETS and len(nodes)==28,'Incomplete schedule')
-        require(by=={n.node:n for n in preset_nodes(label)},'Preset board or authority mismatch')
+        # Shutdown suspends service without giving away a scheduled slot.
+        # Preserve the signed topology, channel assignments and authorities.
+        expected={n.node:n for n in preset_nodes(label)}
+        for ident,node in by.items():
+            if ident not in expected:
+                continue
+            for iface in ('lora0','tower-wifi'):
+                k=iface+'.state'
+                if k in expected[ident].args and k in node.args:
+                    node.interface_up(iface)
+                    expected[ident].args[k]=node.args[k]
+        # The directory can independently opt in to client hotspots. No
+        # change to the preset's radio assignments or authority membership.
+        caps=set()
+        for ident,node in by.items():
+            if 'directory' in node.features:
+                caps.add(node.one('hotspot-limit'))
+                if ident in expected and 'hotspot-limit' in node.args:
+                    expected[ident].args['hotspot-limit']=node.args['hotspot-limit']
+        require(len(caps)==1,'Standby hotspot policy mismatch')
+        require(by==expected,'Preset board or authority mismatch')
         return None
     homes=defaultdict(list)
     pairs=defaultdict(list)
@@ -206,6 +234,7 @@ def validate(nodes):
             continue
         require(set(owners)=={'primary','standby'},'Missing directory holder')
         a,b=owners['primary'],owners['standby']
+        require(a.one('hotspot-limit')==b.one('hotspot-limit'),'Standby hotspot policy mismatch')
         for x,y in ((a,b),(b,a)):
             require(int(x.args['directory'][2])==y.node and x.one('client-limit')==y.one('client-limit'),
                     'Standby mismatch')
@@ -282,6 +311,8 @@ def book(path=BOOK):
 
 
 def setup(group):
+    require(all(n.interface_up(k) for n in group for k in ('lora0','tower-wifi')
+                if k+'.state' in n.args),'Venue fixture requires enabled interfaces')
     cells=Counter(n.site for n in group if 'access' in n.args)
     edges=[(k,p) for n in group for other,k,p in n.links if other>n.node]
     require(all(n.args['access'][3]=='sr' for n in group if 'access' in n.args),

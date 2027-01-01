@@ -1,0 +1,417 @@
+{
+  "source": "https://doi.org/10.5281/zenodo.3904158",
+  "attribution": "Aernouts et al., 2019. Adapted by Jonathan Yantis. CC BY 4.0.",
+  "seed": 72400,
+  "groups": {
+    "all": {
+      "strongest": {
+        "pairs": 105844,
+        "seconds": 3350306.853028536,
+        "changes": 29770,
+        "extra_listens": 0,
+        "heard": 90451,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      },
+      "sticky": {
+        "pairs": 105844,
+        "seconds": 3350306.853028536,
+        "changes": 15670,
+        "extra_listens": 0,
+        "heard": 91074,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      },
+      "quarter": {
+        "pairs": 105844,
+        "seconds": 3350306.853028536,
+        "changes": 15670,
+        "extra_listens": 18545,
+        "heard": 92521,
+        "rescues": 1447,
+        "duplicates": 9710,
+        "one_hop_us": 1442376960
+      },
+      "half": {
+        "pairs": 105844,
+        "seconds": 3350306.853028536,
+        "changes": 15670,
+        "extra_listens": 37097,
+        "heard": 94019,
+        "rescues": 2945,
+        "duplicates": 19416,
+        "one_hop_us": 2890830080
+      },
+      "all": {
+        "pairs": 105844,
+        "seconds": 3350306.853028536,
+        "changes": 15670,
+        "extra_listens": 74276,
+        "heard": 96961,
+        "rescues": 5887,
+        "duplicates": 39015,
+        "one_hop_us": 5804930560
+      },
+      "close_half": {
+        "pairs": 105844,
+        "seconds": 3350306.853028536,
+        "changes": 15670,
+        "extra_listens": 19210,
+        "heard": 93521,
+        "rescues": 2447,
+        "duplicates": 9532,
+        "one_hop_us": 1548645120
+      },
+      "close": {
+        "pairs": 105844,
+        "seconds": 3350306.853028536,
+        "changes": 15670,
+        "extra_listens": 38518,
+        "heard": 95966,
+        "rescues": 4892,
+        "duplicates": 19043,
+        "one_hop_us": 3094316800
+      },
+      "hold": {
+        "pairs": 105844,
+        "seconds": 3350306.853028536,
+        "changes": 15014,
+        "extra_listens": 0,
+        "heard": 90830,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      }
+    },
+    "30-120": {
+      "strongest": {
+        "pairs": 2073,
+        "seconds": 64743.819460868835,
+        "changes": 1079,
+        "extra_listens": 0,
+        "heard": 1412,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      },
+      "sticky": {
+        "pairs": 2073,
+        "seconds": 64743.819460868835,
+        "changes": 697,
+        "extra_listens": 0,
+        "heard": 1387,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      },
+      "quarter": {
+        "pairs": 2073,
+        "seconds": 64743.819460868835,
+        "changes": 697,
+        "extra_listens": 264,
+        "heard": 1433,
+        "rescues": 46,
+        "duplicates": 75,
+        "one_hop_us": 15642880
+      },
+      "half": {
+        "pairs": 2073,
+        "seconds": 64743.819460868835,
+        "changes": 697,
+        "extra_listens": 573,
+        "heard": 1488,
+        "rescues": 101,
+        "duplicates": 174,
+        "one_hop_us": 35552000
+      },
+      "all": {
+        "pairs": 2073,
+        "seconds": 64743.819460868835,
+        "changes": 697,
+        "extra_listens": 1148,
+        "heard": 1572,
+        "rescues": 185,
+        "duplicates": 347,
+        "one_hop_us": 68776960
+      },
+      "close_half": {
+        "pairs": 2073,
+        "seconds": 64743.819460868835,
+        "changes": 697,
+        "extra_listens": 379,
+        "heard": 1472,
+        "rescues": 85,
+        "duplicates": 111,
+        "one_hop_us": 25338880
+      },
+      "close": {
+        "pairs": 2073,
+        "seconds": 64743.819460868835,
+        "changes": 697,
+        "extra_listens": 751,
+        "heard": 1541,
+        "rescues": 154,
+        "duplicates": 212,
+        "one_hop_us": 47316480
+      },
+      "hold": {
+        "pairs": 2073,
+        "seconds": 64743.819460868835,
+        "changes": 688,
+        "extra_listens": 0,
+        "heard": 1385,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      }
+    },
+    "0-4": {
+      "strongest": {
+        "pairs": 87872,
+        "seconds": 2782256.163602829,
+        "changes": 21159,
+        "extra_listens": 0,
+        "heard": 77646,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      },
+      "sticky": {
+        "pairs": 87872,
+        "seconds": 2782256.163602829,
+        "changes": 10266,
+        "extra_listens": 0,
+        "heard": 78307,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      },
+      "quarter": {
+        "pairs": 87872,
+        "seconds": 2782256.163602829,
+        "changes": 10266,
+        "extra_listens": 15829,
+        "heard": 79336,
+        "rescues": 1029,
+        "duplicates": 8718,
+        "one_hop_us": 1260092160
+      },
+      "half": {
+        "pairs": 87872,
+        "seconds": 2782256.163602829,
+        "changes": 10266,
+        "extra_listens": 31612,
+        "heard": 80397,
+        "rescues": 2090,
+        "duplicates": 17372,
+        "one_hop_us": 2516047360
+      },
+      "all": {
+        "pairs": 87872,
+        "seconds": 2782256.163602829,
+        "changes": 10266,
+        "extra_listens": 63276,
+        "heard": 82508,
+        "rescues": 4201,
+        "duplicates": 34896,
+        "one_hop_us": 5054460160
+      },
+      "close_half": {
+        "pairs": 87872,
+        "seconds": 2782256.163602829,
+        "changes": 10266,
+        "extra_listens": 15564,
+        "heard": 80059,
+        "rescues": 1752,
+        "duplicates": 8198,
+        "one_hop_us": 1286336000
+      },
+      "close": {
+        "pairs": 87872,
+        "seconds": 2782256.163602829,
+        "changes": 10266,
+        "extra_listens": 31142,
+        "heard": 81824,
+        "rescues": 3517,
+        "duplicates": 16350,
+        "one_hop_us": 2568405760
+      },
+      "hold": {
+        "pairs": 87872,
+        "seconds": 2782256.163602829,
+        "changes": 9784,
+        "extra_listens": 0,
+        "heard": 78088,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      }
+    },
+    "4-30": {
+      "strongest": {
+        "pairs": 15268,
+        "seconds": 483424.4989159107,
+        "changes": 7340,
+        "extra_listens": 0,
+        "heard": 10858,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      },
+      "sticky": {
+        "pairs": 15268,
+        "seconds": 483424.4989159107,
+        "changes": 4592,
+        "extra_listens": 0,
+        "heard": 10847,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      },
+      "quarter": {
+        "pairs": 15268,
+        "seconds": 483424.4989159107,
+        "changes": 4592,
+        "extra_listens": 2326,
+        "heard": 11204,
+        "rescues": 357,
+        "duplicates": 840,
+        "one_hop_us": 154748160
+      },
+      "half": {
+        "pairs": 15268,
+        "seconds": 483424.4989159107,
+        "changes": 4592,
+        "extra_listens": 4672,
+        "heard": 11567,
+        "rescues": 720,
+        "duplicates": 1729,
+        "one_hop_us": 316606720
+      },
+      "all": {
+        "pairs": 15268,
+        "seconds": 483424.4989159107,
+        "changes": 4592,
+        "extra_listens": 9380,
+        "heard": 12289,
+        "rescues": 1442,
+        "duplicates": 3479,
+        "one_hop_us": 636186880
+      },
+      "close_half": {
+        "pairs": 15268,
+        "seconds": 483424.4989159107,
+        "changes": 4592,
+        "extra_listens": 3126,
+        "heard": 11435,
+        "rescues": 588,
+        "duplicates": 1139,
+        "one_hop_us": 223266560
+      },
+      "close": {
+        "pairs": 15268,
+        "seconds": 483424.4989159107,
+        "changes": 4592,
+        "extra_listens": 6345,
+        "heard": 12027,
+        "rescues": 1180,
+        "duplicates": 2306,
+        "one_hop_us": 450670080
+      },
+      "hold": {
+        "pairs": 15268,
+        "seconds": 483424.4989159107,
+        "changes": 4446,
+        "extra_listens": 0,
+        "heard": 10822,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      }
+    },
+    "uncertain": {
+      "strongest": {
+        "pairs": 631,
+        "seconds": 19882.371048927307,
+        "changes": 192,
+        "extra_listens": 0,
+        "heard": 535,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      },
+      "sticky": {
+        "pairs": 631,
+        "seconds": 19882.371048927307,
+        "changes": 115,
+        "extra_listens": 0,
+        "heard": 533,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      },
+      "quarter": {
+        "pairs": 631,
+        "seconds": 19882.371048927307,
+        "changes": 115,
+        "extra_listens": 126,
+        "heard": 548,
+        "rescues": 15,
+        "duplicates": 77,
+        "one_hop_us": 11893760
+      },
+      "half": {
+        "pairs": 631,
+        "seconds": 19882.371048927307,
+        "changes": 115,
+        "extra_listens": 240,
+        "heard": 567,
+        "rescues": 34,
+        "duplicates": 141,
+        "one_hop_us": 22624000
+      },
+      "all": {
+        "pairs": 631,
+        "seconds": 19882.371048927307,
+        "changes": 115,
+        "extra_listens": 472,
+        "heard": 592,
+        "rescues": 59,
+        "duplicates": 293,
+        "one_hop_us": 45506560
+      },
+      "close_half": {
+        "pairs": 631,
+        "seconds": 19882.371048927307,
+        "changes": 115,
+        "extra_listens": 141,
+        "heard": 555,
+        "rescues": 22,
+        "duplicates": 84,
+        "one_hop_us": 13703680
+      },
+      "close": {
+        "pairs": 631,
+        "seconds": 19882.371048927307,
+        "changes": 115,
+        "extra_listens": 280,
+        "heard": 574,
+        "rescues": 41,
+        "duplicates": 175,
+        "one_hop_us": 27924480
+      },
+      "hold": {
+        "pairs": 631,
+        "seconds": 19882.371048927307,
+        "changes": 96,
+        "extra_listens": 0,
+        "heard": 535,
+        "rescues": 0,
+        "duplicates": 0,
+        "one_hop_us": 0
+      }
+    }
+  }
+}

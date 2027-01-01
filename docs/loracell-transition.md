@@ -1,4 +1,6 @@
-# LoRaCell 1G · Migrating 24 sites through shared chat gateways
+# LoRaCell 2G · Migrating 24 sites through shared chat gateways
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 **Start around 5,600 planned conversation DMs per hour across the region.**
 With all four gateways connected and half the chat users upgraded, that

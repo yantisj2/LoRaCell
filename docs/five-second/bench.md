@@ -11,7 +11,7 @@ make compare
 make simulate
 make check
 make smoke
-python3.11 -B tools/simulate.py pilot run --graph ring --load event --seed 61319
+python3.11 -B tools/simulate.py pilot run --graph ring --load event --seed 61319 --archive-control
 python3.11 -B tools/simulate.py pilot run --config configs/pilot/shared.json --graph ring --load municipal --seed 61305
 python3.11 -B tools/simulate.py pilot run --config configs/pilot/shared.json --graph ring --load light --seed 61330
 python3.11 -B tools/simulate.py pilot commission --config configs/pilot/mobile.json --seed 61305

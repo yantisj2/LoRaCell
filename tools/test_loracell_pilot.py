@@ -42,6 +42,11 @@ class Pilot(unittest.TestCase):
         self.assertFalse(checks['measured_tests_pass'])
         self.assertFalse(checks['joint_pass'])
 
+    def test_archive_requires_fixed_run(self):
+        for argv in (['check'], ['run','--config',str(pilot.DEFAULT.with_name('mobile.json'))]):
+            with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                pilot.main(argv+['--archive-control'])
+
     def test_malformed_configs(self):
         source = pilot.profile(pilot.DEFAULT.with_name('mobile.json'))
         with TemporaryDirectory() as root:

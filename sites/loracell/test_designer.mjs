@@ -9,7 +9,7 @@ const s = m.create();
 const estimate = () => m.estimate(s);
 const verdict = (action, group = 1, id = "34/1207") => m.check(s, id, action, group).allowed;
 
-assert.ok(Number.isInteger(s.id) && s.id >= 0 && s.id <= 255);
+assert.ok(Number.isInteger(s.id) && s.id >= 0 && s.id <= 255 && s.id !== 1);
 assert.equal(estimate().total, 1680);
 assert.equal(estimate().radios, 8);
 assert.equal(verdict("dm"), false);

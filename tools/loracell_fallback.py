@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jonathan Yantis. MIT. Derived CSV data CC BY 4.0.
-"""Shared weak-client rescue on the LoraCell 1G weighted regional schedule."""
+"""Shared weak-client rescue on the LoRaCell 2G weighted regional schedule."""
 import argparse
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -179,6 +179,15 @@ class Rescue(pr.Priority):
                     self.source[u].remove(p)
                 self.pending_pool[role,i].append(p)
 
+    def map_heard(self,p,site,role,second):
+        old=self.radio.noise
+        self.radio.noise=self.control_rng
+        try:
+            return (self.radio.pass_rf(p.sender,10,False)
+                    and self.control_rng.random()>=self.a.control_loss)
+        finally:
+            self.radio.noise=old
+
     def repeat_map(self,r,start,second=False):
         # A tower has no knowledge of a terminal waiting to report an alarm.
         # Transmit on a predetermined cadence at every site with a marginal pair.
@@ -204,11 +213,7 @@ class Rescue(pr.Priority):
                     continue
                 # This sensitivity case requires a qualified time observation
                 # from the signed SF10 packet itself if regular QK was missed.
-                old=self.radio.noise
-                self.radio.noise=self.control_rng
-                ok=(self.radio.pass_rf(u,10,False) and self.control_rng.random()>=self.a.control_loss)
-                self.radio.noise=old
-                if ok:
+                if self.map_heard(p,i,r,second):
                     self.source[u].remove(p)
                     self.one_shot.add(p)
                     if self.early and not second:

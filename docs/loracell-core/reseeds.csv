@@ -1,0 +1,13 @@
+limit,link,runs,median_s,worst_s,mean_air_s,license
+1024,wifi,16,765.296,838.296,0.0,"CC BY 4.0, Jonathan Yantis"
+1024,23,16,15244.119,16006.727,294.981,"CC BY 4.0, Jonathan Yantis"
+1024,01,16,54954.119,66394.119,294.286,"CC BY 4.0, Jonathan Yantis"
+1025,wifi,16,766.296,840.296,0.0,"CC BY 4.0, Jonathan Yantis"
+1025,23,16,15262.519,16018.919,295.368,"CC BY 4.0, Jonathan Yantis"
+1025,01,16,55008.919,66424.119,294.69,"CC BY 4.0, Jonathan Yantis"
+8192,wifi,16,6174.296,6436.296,0.0,"CC BY 4.0, Jonathan Yantis"
+8192,23,16,122704.119,125446.727,2360.404,"CC BY 4.0, Jonathan Yantis"
+8192,01,16,457234.119,535734.119,2359.936,"CC BY 4.0, Jonathan Yantis"
+32767,wifi,16,24956.296,26185.296,0.0,"CC BY 4.0, Jonathan Yantis"
+32767,23,16,489754.119,504274.119,9435.869,"CC BY 4.0, Jonathan Yantis"
+32767,01,16,1838694.119,2148408.919,9431.501,"CC BY 4.0, Jonathan Yantis"

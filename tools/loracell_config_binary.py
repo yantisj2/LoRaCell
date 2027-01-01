@@ -39,7 +39,9 @@ OPS = (None,
        '  contact H key-ref S permit H generation I','  group import S to H',
        '  peer-mode S','  trust-profile S','  policy-version I',
        '  peer-limit B','  preference H','  permit roaming','  permit dm-home receipt',
-       '  block network D')
+       '  block network D',
+       # Optional extension. Keep every existing opcode unchanged.
+       '  hotspot-limit B')
 TYPES={'S','D','B','H','I'}
 
 

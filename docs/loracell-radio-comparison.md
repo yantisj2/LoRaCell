@@ -1,8 +1,10 @@
 # What happens when one town generates 38% of the messages?
 
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
+
 At 8,444 planned private messages per hour, the four-town control confirmed 99.44% with 36 radios. Concentrating the same number of messages and varying demand over time reduced confirmations to 89.77%. With 48 radios, the uneven replay confirmed 99.06% overall and 98.97% in the busier hour. Three of twelve runs missed 99%.
 
-These are offline LoraCell 1G experiments with the QK-TDMA candidate. The results describe the [simulator](../tools/loracell_dynamic.py). They do not establish field delivery, a capacity guarantee, radio isolation or timing qualification.
+These are offline LoRaCell 2G experiments with the QK-TDMA candidate. The results describe the [simulator](../tools/loracell_dynamic.py). They do not establish field delivery, a capacity guarantee, radio isolation or timing qualification.
 
 The [delivery deadline study](loracell-delivery.md) keeps these controls and tests revised one-radio schedules, selective upgrades, and regional group reception through one hour.
 

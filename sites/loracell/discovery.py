@@ -6,6 +6,7 @@ import io
 import json
 import re
 import struct
+import towers
 from xml.etree import ElementTree
 from html import unescape
 
@@ -15,18 +16,26 @@ PAPER = dict(title="Scaling LoRa Networks with LoRaCell 1G", author=AUTHOR,
              edition=2, date="2026-12-30", pages=14, url=BASE + "loracell-1g-scaling-v2.pdf")
 CSV = "loracell-repair-order.csv"
 LICENSE = "https://creativecommons.org/licenses/by/4.0/"
-SCOPE = ("LoRaCell 1G proposes scheduled messaging over LoRa. Results come from simulations. "
-         "Hardware operation, field coverage and compatibility with deployed radios remain unverified.")
+SCOPE = ("LoRaCell 2G (TDMA) is a proposed multi-protocol standard for LPWAN sensors and reliable messaging over LoRa. "
+         "Network capacity, field coverage and gateway interoperability remain unverified on deployed networks.")
 PAGES = {
-    "index": ("What does a confirmation mean?",
+    "index": ("Which services can share a network?",
+              "The proposal combines messaging, an optional ATAK profile, municipal alerts and LPWAN "
+              "sensors. Fixed-channel gateways carry selected MeshCore or Meshtastic traffic on spare airtime."),
+    "engineering": ("How should an operator size a busy network?",
+                    "Check cell access, backhaul and return receipts separately. Reserve capacity for "
+                    "authorized alerts and urgent messages, then measure how much routine work still arrives."),
+    "compare": ("What does a confirmation mean?",
               "A recipient receipt must return to the sender. Count every planned direct message, "
               "including replies that never started because an earlier message was lost."),
-    "operators": ("How can a repeater group compare routes?",
-                  "Choose two sites and a busy hour. Count planned messages, deliveries and receipts "
-                  "by the same deadline. Repeat the comparison with a backbone link down."),
-    "compatibility": ("Does a gateway acknowledgement prove delivery?",
-                      "It may only mean the gateway heard a message. The proposed MeshCore and Meshtastic "
-                      "bridges need a separate recipient receipt to confirm end-to-end delivery."),
+    "operators": ("Which in-band diagnostics can operators use today?",
+                  "The field prototype supports authenticated snapshots and one-minute watches from the tower CLI. "
+                  "A LoRaCell client returns a 16-byte summary or a 50-byte extended report. "
+                  "The optional SD-WAN management console is planned."),
+    "compatibility": ("Can a LoRaCell 2G user roam back to MeshCore or Meshtastic?",
+                      "Outside LoRaCell coverage, switch manually to a radio on the local mesh. "
+                      "A reachable, trusted gateway can relay approved DMs and group posts to LoRaCell 2G. "
+                      "Identities stay separate. Gateway acceptance alone does not prove recipient delivery."),
     "designer": ("What does the regional designer estimate?",
                  "It estimates direct message capacity including return receipts. Try a peering link "
                  "failure and check the return path. The model assumes usable links and fixed background traffic."),
@@ -72,7 +81,7 @@ def results(assets):
                             original=baseline, oldest_first=ordered))
     return dict(scope=SCOPE, paper=PAPER, source=BASE + CSV, original_source=BASE + LEDGER,
                 license=LICENSE, creator=AUTHOR, planned_per_hour=8439,
-                scenario="24 sites, 416 clients, demand shifting between towns, four runs each on star, line and ring networks.",
+                scenario="Archived LoRaCell comparison, 24 sites, 416 clients, demand shifting between towns, four runs each on star, line and ring networks.",
                 threshold_percent=99, deadline="One hour from the opening direct message in each conversation.",
                 definitions=dict(planned="All six planned turns count even if an earlier loss prevents a reply.",
                                  delivered="Messages that reached the recipient.",
@@ -91,34 +100,44 @@ def graph(page, image):
     url = page["canonical"]
     nodes = [
         {**person, "@type": "Person", "name": AUTHOR},
-        {**site, "@type": "WebSite", "name": "LoRaCell 1G", "alternateName": "LoRaCell",
+        {**site, "@type": "WebSite", "name": "LoRaCell 2G (TDMA)", "alternateName": "LoRaCell",
          "publisher": person, "url": BASE, "inLanguage": "en"},
-        {**project, "@type": "Project", "name": "LoRaCell 1G", "description": SCOPE, "url": BASE, "member": person},
+        {**project, "@type": "Project", "name": "LoRaCell 2G (TDMA)", "description": SCOPE, "url": BASE, "member": person},
         {"@id": url + "#webpage", "@type": "WebPage", "url": url, "name": page["title"],
          "description": page["description"], "inLanguage": "en", "isPartOf": site,
          "about": project, "author": person, "image": image},
     ]
     if url == BASE:
         nodes[-1]["mentions"] = [paper, dataset, {"@id": BASE + "#native-delivery"}]
-        nodes.append({"@type": "Dataset", "@id": BASE + "#native-delivery", "url": BASE + "#delivery",
-                      "name": "LoRaCell 1G direct message delivery simulations", "creator": person, "license": LICENSE,
+        nodes.append({"@type": "Dataset", "@id": BASE + "#native-delivery", "url": BASE + "compare.html#delivery",
+                      "name": "Archived LoRaCell direct message delivery simulations", "creator": person, "license": LICENSE,
                       "description": "Simulated deliveries and receipts for 416 clients across 24 sites. Each trial counts every planned message, including replies that could not start.",
                       "distribution": {"@type": "DataDownload", "contentUrl": BASE + LEDGER, "encodingFormat": "text/csv"}})
         nodes.extend([
             {**paper, "@type": "ScholarlyArticle", "url": PAPER["url"], "headline": PAPER["title"],
              "author": person, "datePublished": PAPER["date"], "version": "2", "license": LICENSE, "inLanguage": "en",
              "pageStart": 1, "pageEnd": PAPER["pages"], "encodingFormat": "application/pdf", "about": project},
-            {**dataset, "@type": "Dataset", "url": BASE + "#deliveryUpgrades", "creator": person, "license": LICENSE,
-             "name": "LoRaCell 1G paired retry order simulations",
+            {**dataset, "@type": "Dataset", "url": BASE + "compare.html#deliveryUpgrades", "creator": person, "license": LICENSE,
+             "name": "Archived LoRaCell paired retry order simulations",
              "description": "Paired simulations compare receipt counts and the number of runs reaching 99% confirmation when tied retries use the oldest transmission first.",
              "distribution": {"@type": "DataDownload", "contentUrl": BASE + CSV, "encodingFormat": "text/csv"}},
         ])
     else:
         nodes[-1]["breadcrumb"] = {
             "@type": "BreadcrumbList", "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "LoRaCell 1G", "item": BASE},
+                {"@type": "ListItem", "position": 1, "name": "LoRaCell 2G (TDMA)", "item": BASE},
                 {"@type": "ListItem", "position": 2, "name": page["title"], "item": url},
             ]}
+    if url == BASE + "compare.html":
+        for file, name in (("compat-before.csv", "Original shared channel"),
+                           ("compat-handsets.csv", "Scheduled tower upgrades")):
+            nodes.append({"@type": "Dataset", "@id": BASE + file + "#dataset",
+                          "url": url + "#towers", "name": name + " · Handset simulations",
+                          "creator": person, "license": LICENSE,
+                          "description": "Cross-site direct message delivery and returned receipts for matched "
+                                         "MeshCore US and Meshtastic MediumFast workloads.",
+                          "distribution": {"@type": "DataDownload", "contentUrl": BASE + file,
+                                           "encodingFormat": "text/csv"}})
     return {"@context": "https://schema.org", "@graph": nodes}
 
 
@@ -177,19 +196,32 @@ def build(public, assets):
         version = hashlib.sha256(content).hexdigest()[:16]
         return f'{attr}="{name}?v={version}"'
 
+    trials = towers.matched(assets)
     data = results(assets)
     write("results.json", data)
     layout = data["layouts"][1]
     counts = layout["original"]
-    finding = (f"At 8,439 planned direct messages per hour across 24 sites, 28 radios delivered "
+    finding = (f"In the archived study at 8,439 planned direct messages per hour across 24 sites, 28 radios delivered "
                f"{counts['delivered']:,} of {layout['planned']:,} planned messages. Senders got "
                f"{counts['confirmed_within_60s']:,} receipts within a minute and {counts['confirmed']:,} "
                "by the deadline one hour after each conversation began. With both 24 and 28 radios, "
                "9/12 runs reached 99% confirmation. Serving the oldest transmission first on tied retries "
                "reduced both to 8/12. With 36 radios, 0/12 reached 99% in either test. With 48, 10/12 did. "
                "Where the radios serve clients matters as well as how many are installed.")
+    before = trials["meshcore", "packed", "0"]
+    after = trials["meshcore", "packed", "2"]
+    upgrade = (f"At four simulated sites with 96 handsets, MeshCore US returned {before['proof']:,} "
+               f"receipts within 60 seconds on the original channel and {after['proof']:,} with two "
+               f"radios per upgraded site. Each layout had {before['remote']:,} planned cross-site DMs. "
+               "Only the upgraded sites also served native clients. Radio compatibility remains unverified.")
     examples = {
-        "index": (finding, "Compare paired runs", "#deliveryUpgrades"),
+        "index": ("The simulated backup route returned 18,430 of 18,432 alert receipts within 180 seconds. "
+                  "Twenty-three of twenty-four runs met the 99.9% target. One missed uplink cost two destinations.",
+                  "Explore municipal service", "#municipal"),
+        "engineering": ("With a backup link, 18,430 of 18,432 alert copies were confirmed within 180 seconds. "
+                        "Twenty-three of twenty-four simulated runs met the 99.9% delivery target.",
+                        "Inspect municipal service tiers", "engineering.html#municipal"),
+        "compare": (upgrade, "Compare handset receipts", "compare.html#towers"),
         "operators": ("In 32 simulated outages, conversations opened during a 15-minute break and involving "
                       "a weak client accounted for 31,572 planned direct messages. Home rescue returned 315 "
                       "additional receipts by the one-hour deadline. Only 71.76% were confirmed before restoration.",
@@ -202,7 +234,10 @@ def build(public, assets):
                      "Check the remaining links before expecting a similar increase elsewhere.",
                      "Review the example and assumptions", "operators.html#capacity"),
     }
-    links = [f"[{PAPER['title']}]({PAPER['url']}) · {AUTHOR} · Second edition · 30 December 2026 · 14 pages",
+    links = [f"[Engineering data]({BASE}engineering.csv) · {AUTHOR} · CC BY 4.0",
+             f"[Mesh comparison]({BASE}compare.html) · [Original route]({BASE}compat-before.csv) · "
+             f"[Tower upgrades]({BASE}compat-handsets.csv) · {AUTHOR} · CC BY 4.0",
+             f"[{PAPER['title']}]({PAPER['url']}) · {AUTHOR} · Second edition · 30 December 2026 · 14 pages",
              f"[Simulated deliveries and receipts]({BASE}results.json)",
              f"[Original trials]({BASE}{LEDGER}) · {AUTHOR} · CC BY 4.0",
              f"[Paired retry CSV]({BASE}{CSV}) · {AUTHOR} · CC BY 4.0"]
@@ -219,7 +254,7 @@ def build(public, assets):
         page = dict(canonical=url, title=title, description=description, scope=SCOPE, question=question,
                     answer=answer, simulation=example, details=BASE + section,
                     results=BASE + "results.json", paired_replay=BASE + CSV, paper=PAPER)
-        write(name, update_head(html, stem, page))
+        write(name, update_head(towers.render(html, stem, trials), stem, page))
         write(stem + ".json", page)
         write(stem + ".md", "\n\n".join([f"# [{title}]({url})", description, SCOPE, "## " + question, answer,
                                         "## Planning example", example, f"[{label}]({BASE}{section})",
@@ -227,16 +262,16 @@ def build(public, assets):
         guides.append(f"[{title}]({url}) · {description}")
         formats.append(dict(canonical=url, markdown=BASE + stem + ".md", json=BASE + stem + ".json"))
     write("agent-formats.json", dict(scope=SCOPE, summaries=formats, results=BASE + "results.json", index=BASE + "llms.txt"))
-    write("llms.txt", "# LoRaCell 1G\n\n> " + SCOPE + "\n\n## Guides\n\n- " + "\n- ".join(guides)
-          + "\n\n## Research\n\n" + finding + "\n\n- " + "\n- ".join(links)
+    write("llms.txt", "# LoRaCell 2G (TDMA)\n\n> " + SCOPE + "\n\n## Guides\n\n- " + "\n- ".join(guides)
+          + "\n\n## Research\n\n" + upgrade + "\n\n" + finding + "\n\n- " + "\n- ".join(links)
           + f"\n- [Page summaries in Markdown and JSON]({BASE}agent-formats.json)\n")
     urls = [entry["canonical"] for entry in formats] + [PAPER["url"]]
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-          + "".join(f"  <url><loc>{url}</loc><lastmod>2026-12-30</lastmod></url>\n" for url in urls) + "</urlset>\n")
-    write("site.webmanifest", dict(name="LoRaCell 1G", short_name="LoRaCell", display="browser", start_url="/",
+          + "".join(f"  <url><loc>{url}</loc><lastmod>{PAPER['date'] if url == PAPER['url'] else '2027-01-01' if url in (BASE, BASE+'compare.html', BASE+'engineering.html') else '2026-12-31'}</lastmod></url>\n" for url in urls) + "</urlset>\n")
+    write("site.webmanifest", dict(name="LoRaCell 2G (TDMA)", short_name="LoRaCell", display="browser", start_url="/",
           theme_color="#f7f8f4", background_color="#f7f8f4",
           icons=[dict(src=f"icon-{s}.png", sizes=f"{s}x{s}", type="image/png") for s in (192, 512)]))
-    protected = ["/*.pdf", "/*.csv", "/*.js$", "/*.js?", "/results.json", "/operators.", "/compatibility.", "/designer."]
+    protected = ["/*.pdf", "/*.csv", "/*.js$", "/*.js?", "/results.json", "/operators.", "/compare.", "/engineering.", "/compatibility.", "/designer."]
     write("robots.txt", "User-agent: *\nAllow: /\n\n# Training preferences only. Search and retrieval remain open.\n"
           "User-agent: GPTBot\nUser-agent: ClaudeBot\nUser-agent: __usage_ai-training\nAllow: /\n"
           + "".join(f"Disallow: {route}\n" for route in protected) + f"\nSitemap: {BASE}sitemap.xml\n")
@@ -282,3 +317,6 @@ def validate(public, output, assets):
             check(article["url"] == PAPER["url"] and article["license"] == LICENSE, "article")
             downloads = {node["distribution"]["contentUrl"] for node in nodes if node["@type"] == "Dataset"}
             check(downloads == {BASE + CSV, BASE + LEDGER}, "datasets")
+        if stem == "compare":
+            downloads = {node["distribution"]["contentUrl"] for node in nodes if node["@type"] == "Dataset"}
+            check(downloads == {BASE + "compat-before.csv", BASE + "compat-handsets.csv"}, "handset datasets")

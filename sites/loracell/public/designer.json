@@ -1,8 +1,8 @@
 {
   "canonical": "https://loracell.net/designer.html",
-  "title": "Regional network designer · LoRaCell 1G",
+  "title": "Regional network designer · LoRaCell 2G (TDMA)",
   "description": "Model LoRaCell tower links, inter-network roaming, traffic policies and a peering link failure.",
-  "scope": "LoRaCell 1G proposes scheduled messaging over LoRa. Results come from simulations. Hardware operation, field coverage and compatibility with deployed radios remain unverified.",
+  "scope": "LoRaCell 2G (TDMA) is a proposed multi-protocol standard for LPWAN sensors and reliable messaging over LoRa. Network capacity, field coverage and gateway interoperability remain unverified on deployed networks.",
   "question": "What does the regional designer estimate?",
   "answer": "It estimates direct message capacity including return receipts. Try a peering link failure and check the return path. The model assumes usable links and fixed background traffic.",
   "simulation": "In the 12-tower example, adding a dedicated radio at each hub raises the estimate from 3,880 to 4,040 direct messages per hour. This assumes adequate isolation. Check the remaining links before expecting a similar increase elsewhere.",

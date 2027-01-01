@@ -1011,6 +1011,10 @@ def build():
         for suffix in ("", "-seeds"):
             filename = f"loracell-{area}{suffix}.csv"
             assets[filename] = (ROOT / "docs" / filename).read_bytes()
+    for filename in ("compat-before.csv", "compat-handsets.csv", "compat-blank.csv", "engineering.csv"):
+        assets[filename] = (ROOT / "docs/capacity" / filename).read_bytes()
+    for panel, source in (("municipal","backup"), ("sensor","sensors"), ("collector","collectors"), ("atak","atak")):
+        assets[panel + "-trials.csv"] = (ROOT / "docs/capacity/engineering" / (source + ".csv")).read_bytes()
     assets.update(discovery.build(PUBLIC, assets))
     return assets
 

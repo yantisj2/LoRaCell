@@ -1,5 +1,5 @@
 {
-  "name": "LoRaCell 1G",
+  "name": "LoRaCell 2G (TDMA)",
   "short_name": "LoRaCell",
   "display": "browser",
   "start_url": "/",

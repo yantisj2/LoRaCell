@@ -1,0 +1,79 @@
+/* Copyright (c) 2026 Jonathan Yantis. MIT. */
+#engineering table { font-variant-numeric:tabular-nums }
+#engineering section { padding-block:clamp(2.5rem,4.25vw,4.2rem); border-bottom:1px solid var(--line) }
+#engineering h1 { font-size:clamp(2.75rem,5vw,4.45rem); max-width:13ch; line-height:1.03 }
+#engineering h2 { font-size:clamp(1.7rem,3vw,2.35rem) }
+#engineering p { max-width:68ch; margin: .8rem 0 0; color:var(--muted) }
+#engineering p strong { color:var(--ink) }
+#engineering .intake { display:grid; grid-template-columns:1fr 1.12fr; align-items:center; gap:6% }
+#engineering .intake p { max-width:42ch; font-size:clamp(1.03rem,1.5vw,1.14rem); line-height:1.55; margin-block:1.15rem 1.5rem }
+#engineering .context-links { display:flex; gap:1.4rem; flex-wrap:wrap; align-items:center; font-size:.98rem; font-weight:550 }
+#engineering .context-links a { display:inline-flex; align-items:center; gap:.5rem }
+#engineering .context-links svg { width:1.1rem; height:1.1rem }
+#engineering figure { margin:0 }
+#engineering figure svg { display:block; width:100%; color:var(--forest); background:var(--mist); border-radius:12px }
+.lc-equipment { fill:var(--paper); stroke:var(--pine); stroke-width:1.65 }
+#engineering figure text { fill:var(--forest); font:550 16px "Schibsted Grotesk",sans-serif; text-anchor:middle }
+#engineering figure .pin { font-size:14px; fill:var(--muted) }
+.lc-bus { stroke:var(--pine); stroke-width:2; fill:none }
+.lc-radio { fill:var(--forest) }
+#engineering figure .hop { fill:none; stroke:var(--pine); stroke-width:2; stroke-dasharray:6 5 }
+#engineering figure figcaption { font-size:.875rem; line-height:1.52; color:var(--muted); margin-top:.75rem }
+#engineering .topline { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; column-gap:2rem; row-gap:.65rem }
+#engineering .topline span { color:var(--pine); font-size:.96rem; font-weight:550 }
+#engineering table { display:table; width:100%; border-collapse:collapse; font-size:1rem; margin:1.6rem 0 0; line-height:1.4; color:var(--ink) }
+#engineering thead { display:table-header-group }
+#engineering th, #engineering td { text-align:right; vertical-align:middle; border:0; padding:.91rem .75rem; border-bottom:1px solid var(--line) }
+#engineering thead th { background:var(--mist); color:var(--forest); font-size:.88rem; font-weight:550 }
+#engineering tbody th, #engineering thead th:first-child { text-align:left }
+#engineering th:first-child { padding-left:1rem }
+#engineering .keyval { font-weight:650; color:var(--forest) }
+#engineering .boundary { display:flex; align-items:center; gap:3rem; justify-content:space-between; margin-top:1.25rem }
+#engineering .boundary p { font-size:.93rem; max-width:78ch; margin:0 }
+#engineering .boundary a { flex-shrink:0 }
+#engineering details { margin-top:1.4rem }
+#engineering summary { color:var(--pine); cursor:pointer; font-weight:550; width:fit-content; padding:.45rem 0 }
+#engineering summary:hover { text-decoration:underline }
+#engineering .spread { display:grid; grid-template-columns:1fr 1fr; gap:5%; align-items:start }
+#engineering .spread p { font-size:.96rem }
+#engineering .spread td,#engineering .spread th { padding:.8rem .55rem }
+#engineering .spread td:first-child { padding-left:.7rem }
+#engineering .spread h2 { font-size:clamp(1.5rem,2.5vw,1.9rem) }
+#engineering .note { display:grid; grid-template-columns:.85fr 1.5fr; gap:5%; align-items:start }
+#engineering .note p:first-child { margin-top:0 }
+#engineering section:last-child { border:none }
+#engineering .note a { font-weight:550 }
+@media (max-width:950px) {
+  #engineering .intake { gap:4%; grid-template-columns:1fr 1fr }
+  #engineering .spread { display:block }
+  #engineering .spread>div+div { margin-top:2.8rem }
+  #engineering .note { grid-template-columns:1fr 1.8fr }
+  #engineering .boundary { gap:1rem }
+}
+@media (max-width:760px) {
+  #engineering .intake,#engineering .note { display:block }
+  #engineering figure { margin-top:2rem }
+  #engineering .note h2 { margin-bottom:1.1rem }
+  #engineering th,#engineering td { padding:.8rem .4rem; font-size:.9rem }
+  #engineering table { margin-top:1.25rem }
+  #engineering .boundary { display:block }
+  #engineering .boundary a { display:inline-block; margin-top:.75rem }
+  #engineering .spec thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  #engineering .spec, #engineering .spec tbody { display:block }
+  #engineering .spec tr { display:grid; grid-template-columns:1fr 1fr; gap:.65rem 1.4rem; padding:1.1rem 0; border-top:1px solid var(--line) }
+  #engineering .spec th,#engineering .spec td { padding:0; border:0; text-align:left }
+  #engineering .spec th { grid-column:1/-1; font-size:1.05rem; font-weight:600 }
+  #engineering .spec td::before { content:attr(data-label); font-size:.8rem; display:block; color:var(--muted); font-weight:400 }
+  #engineering .spec td { font-size:1.05rem }
+  #engineering .spec td.keyval { font-size:1.18rem }
+  #engineering .context-links { gap:.7rem 1.1rem; font-size:.92rem }
+  #engineering .spread th,#engineering .spread td { padding:.7rem .27rem }
+  #engineering .spread thead th { font-size:.8rem }
+}
+@media print {
+  header,footer,.context-links { display:none }
+  #engineering.wrap { width:100% }
+  #engineering section { break-inside:avoid; padding-block:1.4rem }
+  #engineering table { margin-top:1rem }
+  #engineering th,#engineering td { font-size:10pt; padding:5pt 4pt }
+}

@@ -1,4 +1,6 @@
-# LoraCell 1G roaming, sponsored networks and home extenders
+# LoRaCell 2G roaming, sponsored networks and home extenders
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 Offline QK-TDMA experiments by Jonathan Yantis. [Results](loracell-operator.csv) ·
 [Trials](loracell-operator-seeds.csv) · [Simulator](../tools/loracell_operator.py) ·

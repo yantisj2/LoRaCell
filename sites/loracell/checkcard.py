@@ -38,12 +38,12 @@ class Preview(HTMLParser):
 def verify(public):
     base='https://loracell.net/'
     titles=set()
-    for name in ('index.html','operators.html','designer.html','compatibility.html'):
+    for name in ('index.html','compare.html','engineering.html','operators.html','designer.html','compatibility.html'):
         head=Preview()
         head.feed((public/name).read_text())
         fields=head.tags
         url=base+('' if name=='index.html' else name)
-        required={'canonical':url,'og:url':url,'og:type':'website','twitter:card':'summary_large_image',
+        required={'og:site_name':'LoRaCell 2G (TDMA)','canonical':url,'og:url':url,'og:type':'website','twitter:card':'summary_large_image',
                   'og:image:width':'1200','og:image:height':'630','og:image:type':'image/png',
                   'icon':'assets/favicon.svg'}
         for key,expected in required.items():
@@ -59,6 +59,6 @@ def verify(public):
         if png[:16]!=b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR' or struct.unpack('>II',png[16:24])!=(1200,630):
             raise ValueError((name,'unexpected PNG dimensions',image))
         titles.add(fields['og:title'])
-    if len(titles)!=4:raise ValueError('Each page needs its own link title')
+    if len(titles)!=6:raise ValueError('Each page needs its own link title')
     for icon in ('loracell.svg','favicon.svg'):
         if b'<svg' not in (public/'assets'/icon).read_bytes():raise ValueError(icon)

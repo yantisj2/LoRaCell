@@ -1,4 +1,6 @@
-# A 99% receipt target for 24 sites
+# Earlier LoRaCell 2G study · A 99% receipt target for 24 sites
+
+The [operator datasheet](../DATASHEET.md#messaging) uses today’s 99.9% target.
 
 29 December 2026 · Jonathan Yantis · [MIT](../LICENSE). Original simulation CSVs and derived tables are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
@@ -77,4 +79,4 @@ The [two-site channel check](../tools/loracell_site.py) allows eight access cell
 
 The [mesh field audit](loracell-field-audit.md) distinguishes counter rates from end-to-end delivery. The [receiver sweep](loracell-receiver.csv) accounts for audible overlaps at clients and tests alternative direct reach on MeshCore. The [DM-only control](loracell-dm-control.csv) removes routine samples, alarms, urgent DMs, groups and weather while retaining each schedule and its control overhead. On the star at 692 planned DMs/h this changes MeshCore confirmation from 68.69% to 85.70%. At 8,444 the change is from 61.11% to 63.04%. Direct paths, firmware queueing, channel sensing, packet sizes, capture and real traffic mix remain significant uncertainties. The comparison uses 24 single-channel mesh repeaters and 36 LoraCell radios with coordinated reuse.
 
-[Reproduction commands and site checks](../sites/loracell/PUBLISH.md) · [Offline comparison](../sites/loracell/public/index.html#limits). The experiments leave the frozen v1 profile and firmware targets unchanged.
+[Reproduction commands and site checks](../sites/loracell/PUBLISH.md) · [Offline comparison](../sites/loracell/public/compare.html#limits). The experiments leave the frozen v1 profile and firmware targets unchanged.

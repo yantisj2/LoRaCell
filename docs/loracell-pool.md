@@ -1,6 +1,8 @@
 # Sharing one SR cell across access radios
 
-Offline LoraCell 1G experiment by Jonathan Yantis. This extends the
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
+
+Offline LoRaCell 2G experiment by Jonathan Yantis. This extends the
 [three-opportunity calendar](loracell-cadence.md) in a separate model.
 The frozen v1 comparison and firmware are unchanged.
 

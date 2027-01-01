@@ -1,5 +1,5 @@
 {
-  "scope": "LoRaCell 1G proposes scheduled messaging over LoRa. Results come from simulations. Hardware operation, field coverage and compatibility with deployed radios remain unverified.",
+  "scope": "LoRaCell 2G (TDMA) is a proposed multi-protocol standard for LPWAN sensors and reliable messaging over LoRa. Network capacity, field coverage and gateway interoperability remain unverified on deployed networks.",
   "paper": {
     "title": "Scaling LoRa Networks with LoRaCell 1G",
     "author": "Jonathan Yantis",
@@ -13,7 +13,7 @@
   "license": "https://creativecommons.org/licenses/by/4.0/",
   "creator": "Jonathan Yantis",
   "planned_per_hour": 8439,
-  "scenario": "24 sites, 416 clients, demand shifting between towns, four runs each on star, line and ring networks.",
+  "scenario": "Archived LoRaCell comparison, 24 sites, 416 clients, demand shifting between towns, four runs each on star, line and ring networks.",
   "threshold_percent": 99,
   "deadline": "One hour from the opening direct message in each conversation.",
   "definitions": {

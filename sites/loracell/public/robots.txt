@@ -12,6 +12,8 @@ Disallow: /*.js$
 Disallow: /*.js?
 Disallow: /results.json
 Disallow: /operators.
+Disallow: /compare.
+Disallow: /engineering.
 Disallow: /compatibility.
 Disallow: /designer.
 

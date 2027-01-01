@@ -1,0 +1,20 @@
+{
+  "canonical": "https://loracell.net/engineering.html",
+  "title": "Network capacity · LoRaCell 2G (TDMA)",
+  "description": "Size LoRaCell sites and backhaul using simulated service rates. Compare municipal alert reliability, priority dispatch and routine traffic during link failures.",
+  "scope": "LoRaCell 2G (TDMA) is a proposed multi-protocol standard for LPWAN sensors and reliable messaging over LoRa. Network capacity, field coverage and gateway interoperability remain unverified on deployed networks.",
+  "question": "How should an operator size a busy network?",
+  "answer": "Check cell access, backhaul and return receipts separately. Reserve capacity for authorized alerts and urgent messages, then measure how much routine work still arrives.",
+  "simulation": "With a backup link, 18,430 of 18,432 alert copies were confirmed within 180 seconds. Twenty-three of twenty-four simulated runs met the 99.9% delivery target.",
+  "details": "https://loracell.net/engineering.html#municipal",
+  "results": "https://loracell.net/results.json",
+  "paired_replay": "https://loracell.net/loracell-repair-order.csv",
+  "paper": {
+    "title": "Scaling LoRa Networks with LoRaCell 1G",
+    "author": "Jonathan Yantis",
+    "edition": 2,
+    "date": "2026-12-30",
+    "pages": 14,
+    "url": "https://loracell.net/loracell-1g-scaling-v2.pdf"
+  }
+}

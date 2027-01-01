@@ -1,4 +1,6 @@
-# LoRaCell 1G comparison runs
+# LoRaCell 2G comparison runs
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../../DATASHEET.md)
 
 The site uses one [24-site trial ledger](loracell-service-seeds.csv) for the radio comparison, receipt deadlines, recovery controls and load curves. A message is confirmed only when the sender receives a recipient receipt before the conversation closes. All six planned turns count. A lost turn can block replies. Group reach counts first reception by each intended listener.
 

@@ -1,15 +1,17 @@
-# Five-second service and optional ATAK
+# LoRaCell 2G · Five-second service and optional ATAK
 
-**Merge the simulator change. Hold field activation.** The default offers an uplink and downlink to each outer site every five seconds. A single ten-second authorization frame covers both opportunities. Pending alarm parcels get an early retry. Keep ordinary traffic first and ATAK off unless the operator explicitly enables a profile. End-to-end delivery can take several turns.
+**Simulator profile.** The default offers an uplink and downlink to each outer site every five seconds. A single ten-second authorization frame covers both opportunities. Pending alarm parcels get an early retry. Keep ordinary traffic first and ATAK off unless the operator explicitly enables a profile. End-to-end delivery can take several turns.
+
+[Operator datasheet](../../DATASHEET.md) · [Ad hoc networks](../../ADHOCNET.md) · [Simulator guide](../simulator.md)
 
 ## Choose a profile
 
-| File under [configs/pilot](../../configs/pilot) | Use | What limits the choice |
-|---|---|---|
-| [municipal.json](../../configs/pilot/municipal.json) | Default, 24 sites and 28 service radios | No ATAK traffic. Keep the existing sensor cadence. |
-| [shared.json](../../configs/pilot/shared.json) | Two stationary crews of six plus one desk | Only tested at sites 8 and 12 on short, strong routes. Admission selects 0, 2 or 12 desk tracks once. |
-| [mobile.json](../../configs/pilot/mobile.json) | 48 clients in six packs of eight, three towers | One access and one feeder radio per tower. Two additional fixed gateway radios need direct links to the desk. |
-| [mobile-three.json](../../configs/pilot/mobile-three.json) | Same mobile case with separate access radios per pack | A sensitivity test. All eight normal-loss trials exceeded the assumed site TX budget. |
+| [Profile](../../configs/pilot) | Use and limits |
+|---|---|
+| [Municipal](../../configs/pilot/municipal.json) | Default. 24 sites and 28 service radios. Existing sensor cadence, ATAK off. |
+| [Shared](../../configs/pilot/shared.json) | Two stationary crews of six and one desk. Tested at sites 8 and 12 on short, strong routes. Admission selects 0, 2 or 12 desk tracks once. |
+| [Mobile](../../configs/pilot/mobile.json) | Six packs of eight clients. Each of three towers has one access and one feeder radio. Two fixed gateway radios need direct links to the desk. |
+| [Mobile with three radios](../../configs/pilot/mobile-three.json) | Separate access radios per pack. All eight normal-loss runs exceeded the assumed site transmit budget. |
 
 Schema 1 accepts integer `window_seconds` of 5 and `atak` of `off`, `shared` or `mobile`. Only mobile takes `radios_per_tower` (2 or 3) and `dispatch` (direct). Unknown, duplicate and incompatible settings fail validation. The files select offline experiments. They contain no device keys or radio programming commands.
 
@@ -56,12 +58,16 @@ The JSON includes an offline marker. Runs write to fresh directories under `arti
 
 One sponsor serves three logical tower claims over independent simulated paths with 5–9% and 9–11% directional loss. The installation window is 60 ten-second frames. Fixtures assume authorization, clock lock and storage readback. The host C join state machine replays confirmed logical assignments. The tool then checks a proposed expansion into six or nine tower radios. A single commission run also signs and verifies review images using ephemeral keys. The sweep assumes verified context. Missing reports block service, even if a device may have received a commit.
 
-| [Tower case](data/commissioning/field.csv) | Ready per layout | Median / p95 | Outcome |
-|---|---:|---:|---|
-| Normal | 128/128 | 130 / 190 s | Three confirmed assignments |
-| 20 percentage points more loss | 128/128 | 210 / 350 s | Three confirmed assignments |
-| West return path lost | 0/128 | — | Timeout |
-| West installation report lost | 0/128 | — | Hold for reconciliation |
+| [Tower case](data/commissioning/field.csv) | Ready per layout | Median / p95 |
+|---|---:|---:|
+| Normal | 128/128 | 130 / 190 s |
+| 20 percentage points more loss | 128/128 | 210 / 350 s |
+| West return path lost | 0/128 | — |
+| West installation report lost | 0/128 | — |
+
+Ready means three confirmed assignments. Loss of the west return path
+caused a timeout. A missing installation report put the site on hold
+for reconciliation.
 
 Seeds 61305–61432 are paired across both layouts. The same logical join precedes each expansion. Installation times do not measure individual radio provisioning or live handovers. The commissioning fixture has one sponsor. The subsequent mobile traffic simulation uses two fixed gateways and consumes the pass/fail decision and radio count, without applying the review images.
 
@@ -84,7 +90,7 @@ python3.11 -B tools/loracell_site_beacons.py --runs 256 > "$out/beacons.csv"
 3. Verify Android ATAK interoperability, stale tracks, direct gateway failover and real sender receipts. Start with ATAK disabled and compare the same ordinary workload before and after admission.
 4. Stop admitting ATAK if a direct path is unavailable, an extra alarm misses 180 seconds or ordinary early receipts, regional reach or timely readings drop by more than one percentage point. Revert the last coordinated change if ordinary service remains degraded. Recheck the 99% ordinary target, busy tails and failed point burst before broader use.
 
-These are proposed operator checks. Automated live rollback and operating radios are outside this branch. See [verification limits](../loracell-simulator-verification.md).
+These are proposed operator checks. The simulator does not operate radios or implement automatic field rollback. See [verification limits](../loracell-simulator-verification.md).
 
 ## Evidence
 

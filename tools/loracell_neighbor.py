@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jonathan Yantis. MIT. Derived CSV data CC BY 4.0.
-"""LoraCell 1G. Cooperative reception of SF10 alarms over a scheduled LoRa backbone."""
+"""LoRaCell 2G. Cooperative reception of SF10 alarms over a scheduled LoRa backbone."""
 import argparse
 from collections import Counter, defaultdict
 from contextlib import contextmanager
@@ -166,7 +166,7 @@ class Diversity(fb.Rescue):
                 self.cache_rx[key]=sorted(self.events+extra,key=lambda e:e[2])
             self.events=self.cache_rx[key]
 
-    def hear_peer(self,u):
+    def peer_shadow(self,u):
         # Share the slow component only, keep both original median powers.
         rng=self.slow_noise[u]
         if u not in self.shadow2:
@@ -175,7 +175,10 @@ class Diversity(fb.Rescue):
         for _ in range(self.tick-t):
             x=self.radio.decay*x+rng.gauss(0,self.radio.innovation)
         self.shadow2[u]=self.tick,x
-        slow=self.rho*self.radio.shadow[u]+math.sqrt(1-self.rho**2)*x
+        return self.rho*self.radio.shadow[u]+math.sqrt(1-self.rho**2)*x
+
+    def hear_peer(self,u):
+        slow=self.peer_shadow(u)
         fast=self.fast_noise.gauss(0,4)
         notch=12 if self.fast_noise.randrange(32)==0 else 0
         return (self.fast_noise.random()>=self.a.access_loss and

@@ -2,8 +2,8 @@
 
 The [card](card.html) contains the editable vector scene. It uses the
 [site stylesheet](../public/style.css), local Schibsted Grotesk font and
-[LoRaCell mark](../public/assets/loracell.svg). The four pages share one
-[1200 × 630 PNG](../public/assets/loracell-1g-radio-valley.png).
+[LoRaCell mark](../public/assets/loracell.svg). The six pages share one
+[1200 × 630 PNG](../public/assets/loracell-2g-tdma.png).
 The image is static. The host needs no browser or rendering service.
 
 From the repository root, in a Python virtual environment, run

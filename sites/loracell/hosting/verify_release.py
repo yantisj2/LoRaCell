@@ -46,10 +46,10 @@ def verify(public, port):
             assert partial == data[:512] and q.getheader('Content-Range') == f'bytes 0-511/{len(data)}'
             request(path, 304, **{'If-None-Match':r.getheader('ETag')})
 
-    for stem in ('index','operators','compatibility','designer'):
+    for stem in ('index','compare','engineering','operators','compatibility','designer'):
         path = '/' if stem == 'index' else '/'+stem+'.html'
         html = (public/(stem+'.html')).read_bytes()
-        image = b'https://loracell.net/assets/loracell-1g-radio-valley.png'
+        image = b'https://loracell.net/assets/loracell-2g-tdma.png'
         head, response = request(path, 206, Range='bytes=0-8191')
         assert image in head and b'og:image:alt' in head and head == html[:8192]
         cases = [('', '*/*', 'html'), ('', 'text/html, */*;q=0.1', 'html'),

@@ -1,12 +1,12 @@
-# [Repeater operator guide · LoRaCell 1G](https://loracell.net/operators.html)
+# [Repeater operator guide · LoRaCell 2G (TDMA)](https://loracell.net/operators.html)
 
-Explore a phased upgrade for MeshCore and Meshtastic repeater networks. Compare scheduled routes, message receipts and radio capacity in the LoRaCell simulations.
+Plan a MeshCore or Meshtastic upgrade. Explore LoRaCell in-band diagnostics, simulated route capacity and plans for an optional SD-WAN management console.
 
-LoRaCell 1G proposes scheduled messaging over LoRa. Results come from simulations. Hardware operation, field coverage and compatibility with deployed radios remain unverified.
+LoRaCell 2G (TDMA) is a proposed multi-protocol standard for LPWAN sensors and reliable messaging over LoRa. Network capacity, field coverage and gateway interoperability remain unverified on deployed networks.
 
-## How can a repeater group compare routes?
+## Which in-band diagnostics can operators use today?
 
-Choose two sites and a busy hour. Count planned messages, deliveries and receipts by the same deadline. Repeat the comparison with a backbone link down.
+The field prototype supports authenticated snapshots and one-minute watches from the tower CLI. A LoRaCell client returns a 16-byte summary or a 50-byte extended report. The optional SD-WAN management console is planned.
 
 ## Planning example
 
@@ -15,6 +15,10 @@ In 32 simulated outages, conversations opened during a 15-minute break and invol
 [Check receipt deadlines](https://loracell.net/operators.html#receipts)
 
 ## Research
+
+[Engineering data](https://loracell.net/engineering.csv) · Jonathan Yantis · CC BY 4.0
+
+[Mesh comparison](https://loracell.net/compare.html) · [Original route](https://loracell.net/compat-before.csv) · [Tower upgrades](https://loracell.net/compat-handsets.csv) · Jonathan Yantis · CC BY 4.0
 
 [Scaling LoRa Networks with LoRaCell 1G](https://loracell.net/loracell-1g-scaling-v2.pdf) · Jonathan Yantis · Second edition · 30 December 2026 · 14 pages
 

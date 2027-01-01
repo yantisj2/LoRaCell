@@ -438,7 +438,7 @@ class Study:
         c['hot_us']=max(self.tower_tx.values())
         c['client_max_us']=max(self.node_tx.values())
         groups,seats=getattr(self,'traffic_shape',(self.n,self.k))
-        assert c['dm_n']==groups*(60+seats)*2 and c['points']==groups*6
+        assert c['dm_n']==getattr(self,'expected_dm',groups*(60+seats)*2) and c['points']==groups*6
         expected_fix=getattr(self,'expected_fix',self.n*self.k*(END-START)//(self.p.fix*S))
         assert c['offers_fix']==expected_fix
         expected=self.n*self.k*(self.k-1)+self.n*(self.n-1)*self.k+self.n*(1 if self.p.leaders else self.k)

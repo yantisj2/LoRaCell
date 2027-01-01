@@ -1,4 +1,6 @@
-# LoraCell 1G · weak-client receipts during a backbone cut
+# LoRaCell 2G · weak-client receipts during a backbone cut
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 Use the **spare access slot** at busy towns and hubs. Add **home rescue**
 where a client can recover valid timing from an existing signed rescue map.
@@ -9,7 +11,7 @@ runs still missed that threshold.
 
 [Totals](loracell-outage.csv) · [Individual trials](loracell-outage-seeds.csv)
 · [Simulator](../tools/loracell_outage.py) · [Controller and memory budget](loracell-r2.md)
-· [Local explorer](../sites/loracell/public/index.html#controller)
+· [Local explorer](../sites/loracell/public/compare.html#controller)
 
 ## What the experiment measures
 

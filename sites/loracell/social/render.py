@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent
-OUTPUT = ROOT.parent / "public" / "assets" / "loracell-1g-radio-valley.png"
+OUTPUT = ROOT.parent / "public" / "assets" / "loracell-2g-tdma.png"
 
 
 def render():

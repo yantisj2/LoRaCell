@@ -20,7 +20,7 @@ def exercise(page,capture=False):
             else errors.append(request.url))
     page.set_default_timeout(5000)
     page.goto((SITE / "index.html").as_uri())
-    page.locator("#error").wait_for(state="hidden")
+
     assert not errors, errors
 
     def select(id_, key):
@@ -67,16 +67,32 @@ def exercise(page,capture=False):
                         animations="disabled")
 
     assert page.locator("h1").count() == 1
-    assert page.locator("#overview + #compare").count() == 1
-    assert page.locator('#overview a[href="operators.html"]').count() == 1
-    assert page.locator('#overview a[href="designer.html"]').count() == 1
+    assert page.locator(".brand sub").inner_text() == "(TDMA)"
+    assert page.locator('#messaging a[href="operators.html"]').count() == 1
+    assert page.locator('#messaging a[href="compatibility.html#chat"]').count() == 1
+    assert page.locator('#municipal a[href="designer.html"]').count() == 1
     assert page.locator('#overview a[href="compatibility.html"]').count() == 1
+    assert page.locator('script[src*="data.js"]').count() == 0
+    for service in ("atak", "municipal", "lpwan", "messaging"):
+        page.locator(f'.service-tabs [href="#{service}"]').click()
+        page.locator('#' + service).wait_for()
+        assert page.locator('#services article:visible').count() == 1
+        for width in (320,390,768,961,1440):
+            page.set_viewport_size({"width":width, "height":850})
+            visible()
+    assert page.locator("#messaging td").all_text_contents() == ["18.29%", "97.80%", "31.65%", "85.87%"]
+    assert "262 of 264" in page.locator("#atak").text_content()
+    with (SITE.parents[2] / "docs/capacity/engineering/backup.csv").open() as source:
+        alerts = [r for r in csv.DictReader(source) if r["arm"] == "priority"]
+    municipal = page.locator("#municipal").text_content()
+    for field in ("alert_proof180", "alert_n", "window_180", "window_n"):
+        assert f"{sum(int(r[field]) for r in alerts):,}" in municipal
+    assert f"{sum(int(r['meets']) for r in alerts)} of {len(alerts)} runs" in municipal
+    assert page.locator('#municipal a[href="engineering.html#municipal"]').count() == 1
     repo = "https://github.com/yantisj2/LoRaCell"
     assert page.locator("header nav a").count() == 6
     github = page.locator(f'header nav a[href="{repo}"]')
     assert github.inner_text().strip() == "GitHub"
-    assert page.locator('#compare a[href="#regional"]').is_visible()
-    assert page.locator(f'#questions a[href="{repo}/discussions/categories/operator-reports"]').is_visible()
     expand("#build")
     assert page.locator(f'#build a[href="{repo}/blob/main/docs/simulator.md"]').is_visible()
     assert page.locator("#build code").inner_text() == "python3.11 tools/simulate.py"
@@ -85,11 +101,53 @@ def exercise(page,capture=False):
         assert github.is_visible()
         visible()
     page.locator("#build summary").click()
-    page.locator('#overview a[href="#compare"]').click()
+    page.locator('#messaging [href="compare.html"]').click()
+    page.locator("#error").wait_for(state="hidden")
+    assert page.locator("h1").count() == 1
+    assert page.locator("#offered").input_value() == "packed"
+    assert page.locator('#compare a[href="#regional"]').is_visible()
+    rows = []
+    for name in ("compat-before.csv", "compat-handsets.csv"):
+        with (SITE / name).open() as source:
+            rows.extend(csv.DictReader(source))
+    for protocol in ("meshcore", "meshtastic"):
+        choose("legacy", protocol)
+        for load in ("normal", "surge", "packed", "event"):
+            select("offered",load)
+            panel = page.locator("#upgrade-results [data-load]:visible")
+            assert panel.count() == 1 and panel.get_attribute("data-protocol") == protocol
+            for index, boards in enumerate(("0", "2", "3", "4")):
+                group = [r for r in rows if (r["protocol"],r["load"],r["boards"],r["sites"]) ==
+                         (protocol,load,boards,"4")]
+                assert len(group) == 4
+                expected = [sum(int(r[key]) for r in group) for key in ("delivered","proof10","proof")]
+                row = panel.locator("tbody tr").nth(index)
+                assert row.locator("span").all_text_contents() == [f"{n:,}" for n in expected]
+            for width in (320,390,768,961,1440):
+                page.set_viewport_size({"width":width, "height":850})
+                visible()
+    with (SITE / "compat-blank.csv").open() as source:
+        blocked = list(csv.DictReader(source))
+    note = page.locator('#towers p:has(a[href="compat-blank.csv"])').inner_text()
+    for protocol in ("meshcore", "meshtastic"):
+        for dataset in (rows, blocked):
+            sample = [r for r in dataset if (r["sites"], r["protocol"], r["boards"], r["load"]) ==
+                      ("4", protocol, "4", "event")]
+            assert len(sample) == 4 and sum(int(r["remote"]) for r in sample) == 37131
+            assert f"{sum(int(r['proof']) for r in sample) / 37131:.2%}" in note
+    page.locator('.subnav a[href="#compare"]').click()
     assert page.url.endswith("#compare")
     assert page.locator("#compare-title").bounding_box()["y"] < 100
-    page.locator("a.brand").click()
-    assert page.url.endswith("#overview")
+    page.locator('.subnav a[href="#controller"]').click()
+    page.locator("#controller").wait_for()
+    page.goto((SITE / "index.html").as_uri()+"#roaming")
+    page.wait_for_url("**/compare.html#roaming")
+    page.locator("#roaming").wait_for()
+    for group in page.locator("details.study-group").all():
+        if group.get_attribute("open") is None:
+            group.locator(":scope > summary").click()
+    assert page.locator(f'#questions a[href="{repo}/discussions/categories/operator-reports"]').is_visible()
+    print("Passed service views, matched tower upgrades and bookmarked comparisons")
 
     with (SITE / "loracell-stories.csv").open() as source:
         stories=list(csv.DictReader(source))
@@ -607,6 +665,9 @@ def exercise(page,capture=False):
     for width in (320,360,390,440,541,760,768,921,961,1024,1151,1440):
         page.set_viewport_size({"width":width,"height":850})
         visible()
+    fallback = page.locator("#chat").inner_text()
+    for phrase in ("Switch back to the local mesh", "Switch manually", "stay separate", "pending receipts"):
+        assert phrase in fallback
     print("Passed proposal, three gateway paths, migration scenarios and source totals")
     with (SITE / "loracell-migration.csv").open() as f:
         gateway_rows = list(csv.DictReader(f))
@@ -633,7 +694,7 @@ def exercise(page,capture=False):
         visible()
     print("Passed operator migration options and verified gateway charts against saved runs")
 
-    page.goto((SITE / "index.html").as_uri())
+    page.goto((SITE / "compare.html").as_uri()+"#data")
     page.locator("#error").wait_for(state="hidden")
     for link in page.locator("#downloads a").all():
         expand(".results-files")
@@ -665,6 +726,11 @@ def exercise(page,capture=False):
     with (SITE / "loracell-outage.csv").open() as source:
         busy = {r["option"]: r for r in csv.DictReader(source)
                 if r["traces"] == "matched" and r["level"] == "plus"}
+    page.locator('a[href="#diagnostics"]').click()
+    notes = page.locator("#diagnostics").inner_text()
+    for phrase in ("16-byte", "50-byte", "7 of 180", "Available now in the field prototype",
+                   "Planned SD-WAN management console"):
+        assert phrase in notes
     receipts = page.locator("#receipts").inner_text()
     for index, option in enumerate(("base", "hybrid")):
         row = busy[option]
@@ -675,7 +741,7 @@ def exercise(page,capture=False):
     restored = int(busy["hybrid"]["before_restore"])
     assert f"{restored / planned:.2%}" in receipts
     assert "3,880 to 4,040" in page.locator("#capacity").inner_text()
-    page.locator('a[href="index.html#compare"]').click()
+    page.locator('header a[href="compare.html"]').click()
     page.locator("#error").wait_for(state="hidden")
     print("Passed operator guide routes and outage counts")
 
@@ -802,6 +868,15 @@ def exercise(page,capture=False):
     assert "3,880" in page.locator(".radio-summary").inner_text()
     assert not errors, errors
     print("Passed designer backhaul, peering, outage, ACL and group checks")
+    page.locator('header a[href="engineering.html"]').click()
+    page.locator('#municipal').wait_for()
+    assert page.locator("h1").count() == 1
+    assert page.locator('a[href="engineering.csv"]').count() > 0
+    assert (SITE / "engineering.csv").read_bytes() == (SITE.parents[2] / "docs/capacity/engineering.csv").read_bytes()
+    for width in (320, 390, 768, 961, 1440):
+        page.set_viewport_size({"width": width, "height": 850})
+        visible()
+    print("Passed engineering guide widths and source download")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,6 @@
-# LoraCell 1G two-tier regional network
+# LoRaCell 2G two-tier regional network
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 **QK-TDMA candidate · Offline experiment**  
 Jonathan Yantis · MIT · [Simulation data](loracell-tiers.csv) CC BY 4.0
@@ -124,4 +126,4 @@ node tools/test_qk_envelope.mjs
 shasum -a 256 -c docs/qk-cell-v1.sha256
 ```
 
-This experiment builds on the [regional simulator](loracell-1g.md) separately from [frozen v1](qk-cell-v1.md). The results describe these offered loads and schedules. They do not measure saturation, field coverage or performance against MeshCore.
+This experiment builds on the [regional simulator](loracell-regional-baseline.md) separately from [frozen v1](qk-cell-v1.md). The results describe these offered loads and schedules. They do not measure saturation, field coverage or performance against MeshCore.

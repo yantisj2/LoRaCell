@@ -1,8 +1,10 @@
-# LoraCell 1G under load
+# LoRaCell 2G under load
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 Jonathan Yantis · Candidate simulation · MIT code and text · CC BY 4.0 datasets
 
-[Open the local explorer](../sites/loracell/public/index.html#limits) · [Reproduce the studies](../sites/loracell/PUBLISH.md) · [Original hardware comparison](loracell-radio-scaling.md)
+[Open the local explorer](../sites/loracell/public/compare.html#limits) · [Reproduce the studies](../sites/loracell/PUBLISH.md) · [Original hardware comparison](loracell-radio-scaling.md)
 
 ## When the four towns fill up
 

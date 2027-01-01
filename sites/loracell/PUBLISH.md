@@ -1,4 +1,4 @@
-# LoRaCell 1G site
+# LoRaCell 2G (TDMA) site
 
 From the repository root, run `make serve` or build with `make site`
 and open [public/index.html](public/index.html) with JavaScript enabled.
@@ -9,6 +9,20 @@ The contents of `public/` are the complete static site. Copy them together to
 any directory on a static host. Keep the CSVs, font files, license notices
 and both [header](public/assets/loracell.svg) and [tab](public/assets/favicon.svg) icons
 alongside the page. The rest of this directory is for development.
+
+## Tower upgrades
+
+The first comparison uses the [migration study](../../docs/capacity/compatibility.md).
+The builder matches handset traffic to the existing route for each seed before
+rendering all four loads and both protocols. The legacy channel remains best
+effort. Keep these 60-second trials separate from the original one-hour study.
+
+## Network engineering
+
+The [engineering page](public/engineering.html) links to the
+[planning figures](../../docs/capacity/engineering.csv). The builder copies
+the CSV into the offline site. Keep each result with its workload and
+deadline. A demonstrated simulation limit applies only to the tested setup.
 
 ## Synchronized comparison
 
@@ -48,14 +62,14 @@ and RF sensitivity experiments retain their own denominators and commands.
 
 ## Link previews
 
-The four HTML pages provide canonical addresses and social metadata in the static
-head. The chosen logo, favicon and 1200 × 630 [social card](public/assets/loracell-1g-radio-valley.png)
+The six HTML pages provide canonical addresses and social metadata in the static
+head. The chosen logo, favicon and 1200 × 630 [social card](public/assets/loracell-2g-tdma.png)
 ship with the site. `make check-site` verifies the image URLs, dimensions and titles.
 See the [offline artwork instructions](social/RENDER.md) to reproduce the card.
 
 ## Search and answer engines
 
-Run `make site` after changing the four public pages, study inputs or paper.
+Run `make site` after changing the six public pages, study inputs or paper.
 Edit the page title, description and visible text in HTML. The marked
 discovery block comes from [discovery.py](discovery.py). Check with
 `make check-site`. To regenerate raster icons, install
@@ -63,7 +77,7 @@ discovery block comes from [discovery.py](discovery.py). Check with
 then run `python3 sites/loracell/icons.py`. The SVG mark is the master.
 The browser loads the web manifest only on HTTP and HTTPS.
 
-- [The sitemap](public/sitemap.xml) covers four canonical HTML pages and the
+- [The sitemap](public/sitemap.xml) covers six canonical HTML pages and the
   latest approved PDF. Keep the update dates tied to actual editorial changes.
   The first edition stays accessible at its original URL with a noindex header.
 - [The guide index](public/llms.txt) links the pages, proposal and machine-readable
@@ -74,8 +88,8 @@ The browser loads the web manifest only on HTTP and HTTPS.
   original runs from the paired retry-order check. Its 24-site, 416-client
   comparison uses four seeds on three topologies. The restart cohort is a
   different experiment.
-- Site metadata identifies the author, project, study and two downloadable
-  datasets. Search and user-requested retrieval stay open. The crawler rules
+- Site metadata identifies the author, project, study and downloadable datasets for the
+  original and migration studies. Search and user-requested retrieval stay open. The crawler rules
   express a training preference for guides, code, study tables and papers.
   The licenses on the published works remain in effect.
 
@@ -90,7 +104,7 @@ establish what an external service saw.
 
 ## Proposal and compatibility guide
 
-The homepage and compatibility guide link to the approved, 14-page
+The mesh comparison and compatibility guide link to the approved, 14-page
 [second edition](../../papers/loracell-1g-scaling-v2.pdf). Keep the [first edition](../../papers/loracell-1g-scaling-v1.pdf)
 at its existing URL for older citations. The builder checks both PDF files
 against their manifests. Keep review drafts and private work outside the

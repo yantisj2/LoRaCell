@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jonathan Yantis. MIT. Derived simulation data CC BY 4.0.
-"""LoraCell 1G. Extra tower-routed local opportunities in the Sync calendar."""
+"""LoRaCell 2G. Extra tower-routed local opportunities in the Sync calendar."""
 import argparse
 from collections import Counter, defaultdict
 from dataclasses import dataclass

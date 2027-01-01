@@ -1,4 +1,6 @@
-# LoraCell 1G · Home extender standby
+# LoRaCell 2G · Home extender standby
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 **Keep a first-message opportunity every ten seconds.** For an authorized,
 PPS-backed home repeater serving three or four devices, slow the additional

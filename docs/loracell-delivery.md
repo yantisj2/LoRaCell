@@ -1,4 +1,6 @@
-# LoraCell 1G delivery deadlines and selective upgrades
+# LoRaCell 2G delivery deadlines and selective upgrades
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 With one radio per site at 692 planned DMs/h, the original schedule reached
 51.38% of regional listeners in a minute and 99.43% within an hour. The revised
@@ -7,7 +9,7 @@ the improvement is in waiting time. A separate measure matters for group chat.
 Only 464 of 714 posts reached every listener on the revised schedule.
 
 These are QK-TDMA simulation experiments. The frozen v1 design and firmware
-are unchanged. See the [interactive comparison](../sites/loracell/public/index.html#delivery),
+are unchanged. See the [interactive comparison](../sites/loracell/public/compare.html#delivery),
 [traffic assumptions](loracell-radio-comparison.md) and [mesh field audit](loracell-field-audit.md).
 
 ## What a success means

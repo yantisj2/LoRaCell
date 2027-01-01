@@ -68,8 +68,45 @@ def summarize(rows, graphs, seeds, plans):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "coordinate":
+        from loracell_coord import main as coordinate
+        return coordinate(argv[1:])
+    if argv and argv[0] == "region1-upgrade":
+        from loracell_region1_upgrade import main as upgrade
+        return upgrade(argv[1:])
+    if argv and argv[0] == "region1":
+        from loracell_region1 import main as region1
+        return region1(argv[1:])
+    if argv and argv[0] == "hotspot":
+        from loracell_hotspot import main as hotspot
+        return hotspot(argv[1:])
+    if argv and argv[0] == "municipal":
+        from loracell_qos_peering import main as municipal
+        return municipal(argv[1:])
+    if argv and argv[0] == "compatibility":
+        from loracell_compat_primary import run as compatibility
+        return compatibility(argv[1:])
+    if argv and argv[0] == "legacy-backhaul":
+        from loracell_pure import legacy_backhaul
+        return legacy_backhaul(argv[1:])
+    if argv and argv[0] == "booked":
+        from loracell_booked import main as booked
+        return booked(argv[1:])
+    if argv and argv[0] == "feeders":
+        from loracell_adapt import main as feeders
+        return feeders(argv[1:])
+    if argv and argv[0] == "express":
+        from loracell_express import main as express
+        return express(argv[1:])
+    if argv and argv[0] == "waves":
+        from loracell_waves import main as waves
+        return waves(argv[1:])
+    if argv and argv[0] == "groups":
+        from loracell_groups import main as groups
+        return groups(argv[1:])
     parser = argparse.ArgumentParser(description=__doc__,
-        epilog="See docs/simulator.md for plan names, traffic profiles and receipt deadlines.")
+        epilog="Try coordinate --help, region1 --help, region1-upgrade --help, hotspot --help, municipal --help, compatibility --help, legacy-backhaul --help, groups --help, waves --help, express --help, feeders --help or booked --help. See docs/simulator.md.")
     parser.add_argument("--saved", action="store_true", help="read the published trials without simulating")
     parser.add_argument("--graph", choices=(*GRAPHS, "all"), help="default star, or all for --saved")
     parser.add_argument("--load", choices=LOADS, help="default eighth, or plus for --saved")

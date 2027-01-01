@@ -1,4 +1,6 @@
-# LoraCell 1G local delivery at two busy venues
+# LoRaCell 2G local delivery at two busy venues
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 Jonathan Yantis · QK-TDMA candidate simulation · Code and text MIT · Generated data CC BY 4.0
 

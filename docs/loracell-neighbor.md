@@ -1,4 +1,6 @@
-# LoraCell 1G neighbor reception of critical sensors
+# LoRaCell 2G neighbor reception of critical sensors
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 **QK-TDMA candidate · Offline experiment**  
 Jonathan Yantis · MIT · [Results CSV](loracell-neighbor.csv) CC BY 4.0
@@ -43,7 +45,7 @@ The ceiling keeps every success and grants instant, perfect delivery to any miss
 
 ## How a report travels
 
-The [regional model](loracell-1g.md) has six SR, twelve MR and six LR cells. Each of three MR hubs serves clients and four feeder lanes across four radios and has an isolated SF9 radio for the triangle. The remaining 21 towers share a single radio between clients and SF7 feeder traffic. Towers have their own PPS. All inter-site traffic uses scheduled LoRa. Wi-Fi is local to a tower.
+The [regional model](loracell-regional-baseline.md) has six SR, twelve MR and six LR cells. Each of three MR hubs serves clients and four feeder lanes across four radios and has an isolated SF9 radio for the triangle. The remaining 21 towers share a single radio between clients and SF7 feeder traffic. Towers have their own PPS. All inter-site traffic uses scheduled LoRa. Wi-Fi is local to a tower.
 
 1. Reuse the second path from each client's original same-class pair of catchments, including clients moved by the initial balancing pass. Check the original power for every client. Keep both median paths, zero added link margin, the same 1,296 clients and two authorized priority clients per cell. Use the original 3 dB uplink asymmetry, 4 dB standard deviation for slow and fast fading, 12 dB notch on 1/32 of draws, and 10% residual uplink loss. The default correlation of slow fades across towers is 0.5. Fast noise is independent. No additional coverage sites are invented.
 2. The paired sites know each other's fallback times and keyed hopping positions. One uses the original three shared positions. The other puts its three positions in gaps, so each site can tune to the transmitting cell's center without abandoning its own traffic. Block all local access, maps, receipt returns and SF7 feeder turns. Each 64-byte SF10/BW500 copy costs 209.408 ms plus a 30 ms guard. The added listening reservation per tower is 258.56 seconds per hour, including empty windows. Clients send the same blind repetitions. Simultaneous claims in one slot collide at both receivers.

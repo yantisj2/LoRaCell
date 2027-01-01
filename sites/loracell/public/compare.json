@@ -1,0 +1,20 @@
+{
+  "canonical": "https://loracell.net/compare.html",
+  "title": "Mesh comparison · LoRaCell 2G (TDMA)",
+  "description": "A proposed multi-protocol cellular standard over LoRa. Compare simulated tower upgrades for busy MeshCore and Meshtastic networks with existing handsets.",
+  "scope": "LoRaCell 2G (TDMA) is a proposed multi-protocol standard for LPWAN sensors and reliable messaging over LoRa. Network capacity, field coverage and gateway interoperability remain unverified on deployed networks.",
+  "question": "What does a confirmation mean?",
+  "answer": "A recipient receipt must return to the sender. Count every planned direct message, including replies that never started because an earlier message was lost.",
+  "simulation": "At four simulated sites with 96 handsets, MeshCore US returned 3,399 receipts within 60 seconds on the original channel and 18,180 with two radios per upgraded site. Each layout had 18,589 planned cross-site DMs. Only the upgraded sites also served native clients. Radio compatibility remains unverified.",
+  "details": "https://loracell.net/compare.html#towers",
+  "results": "https://loracell.net/results.json",
+  "paired_replay": "https://loracell.net/loracell-repair-order.csv",
+  "paper": {
+    "title": "Scaling LoRa Networks with LoRaCell 1G",
+    "author": "Jonathan Yantis",
+    "edition": 2,
+    "date": "2026-12-30",
+    "pages": 14,
+    "url": "https://loracell.net/loracell-1g-scaling-v2.pdf"
+  }
+}

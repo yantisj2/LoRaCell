@@ -2,7 +2,7 @@
 
 Local study at LoRaCell revision `b13bcbfaf640a0479f289dc98a7adb7c5a5493b3`. The source overlay uses the previous service calendar, native endpoint and 48-client pack studies. Original code and documentation are MIT. Generated data are CC BY 4.0, Jonathan Yantis, 2026. See [provenance](../../PROVENANCE.md), [simulator guide](../simulator.md) and [verification limits](../loracell-simulator-verification.md).
 
-Use the integrated sources in this branch. Use Python 3.11, C++17, pkg-config, libxml2, SQLite and OpenSSL development libraries. From the root run the following.
+Run from the repository root with Python 3.11, C++17, pkg-config, libxml2, SQLite and OpenSSL development libraries. From the root run the following.
 
 ```sh
 shasum -a 256 -c docs/five-second/SHA256SUMS

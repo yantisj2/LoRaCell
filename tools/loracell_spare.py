@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jonathan Yantis. MIT. Derived CSV data CC BY 4.0.
-"""LoraCell 1G. Load-sensitive QK-TDMA service on the expanded client calendar."""
+"""LoRaCell 2G. Load-sensitive QK-TDMA service on the expanded client calendar."""
 import argparse
 from collections import Counter, defaultdict, deque
 from dataclasses import dataclass
@@ -11,8 +11,8 @@ import random
 from pathlib import Path
 from unittest.mock import patch
 
-import loracell_1g as lc
-from loracell_1g import B, S, START, END, HOUR, b, sb
+import loracell_regional_baseline as lc
+from loracell_regional_baseline import B, S, START, END, HOUR, b, sb
 
 RATES = dict(lc.RATES, sparse=(36,3,1.5), quiet=(144,12,4.5), moderate=(288,24,9),
              surge=lc.RATES['busy'])

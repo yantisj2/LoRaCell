@@ -1,0 +1,57 @@
+<!-- Copyright (c) 2026 Jonathan Yantis. MIT. -->
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-400 80 1600 550">
+  <defs>
+    <g id="site" fill="none" stroke="#123d35" stroke-width="6" stroke-linejoin="round">
+      <path d="M-26 118 0 0 26 118M-22 105 15 71H-15L22 105H-22M-14 70 9 41H-9L14 70M-32 118H32"/>
+      <path d="M-17-16Q-33 0-17 16M17-16Q33 0 17 16M-31-28Q-56 0-31 28M31-28Q56 0 31 28" stroke="#0d786d" stroke-width="6" stroke-linecap="round"/>
+      <circle r="11" fill="#ffd16b"/>
+    </g>
+    <path id="fir" d="M0-60-12-33-6-35-18-17-10-19-23 2H-4V16H4V2H23L10-19 18-17 6-35 12-33Z"/>
+    <g id="stand">
+      <use href="#fir" transform="translate(0 4) scale(.77)"/>
+      <use href="#fir" transform="translate(23 -5) scale(1.08)"/>
+      <use href="#fir" transform="translate(50 -4) scale(.65)"/>
+      <use href="#fir" transform="translate(70 5) scale(.83)"/>
+      <use href="#fir" transform="translate(98 0) scale(.63)"/>
+    </g>
+    <path id="cloud" d="M0 0Q6-20 29-16 55-58 88-21 118-28 128-9 151-9 158 0Z" fill="#e3eee8"/>
+    <g id="barn" stroke="#133e35" stroke-width="3" fill="#f7f8f4">
+      <path d="M0 0 65 0 84 8H23Z" stroke="none" fill="#6d9d7f"/>
+      <path d="M42-35V-47H49V-34"/>
+      <path d="M0 0V-26L18-41H48L65-26V0ZM18-41 34-26V0M34-26H65"/>
+      <path d="M18-41H48L65-26H34Z" fill="#286853"/>
+      <path d="M12 0V-17H22V0M42-17H50V-10H42Z" fill="#ffd16b"/>
+    </g>
+  </defs>
+
+  <use href="#cloud" x="104" y="162"/><use href="#cloud" transform="translate(981 187) scale(.81)"/>
+  <circle cx="600" cy="418" r="106" fill="#ffd16b"/>
+  <path fill="#c8e3d7" d="M-400 625 -300 576 -220 473 -155 422 -72 282 0 213 38 206 129 280 179 301 233 282 272 303 332 379 443 369 511 405 612 425 696 390 739 376 807 346 854 357 908 303 990 317 1032 251 1063 230 1122 206 1200 165V630H-400Z"/>
+  <path fill="#91c5b2" d="M-400 625 -300 580 -220 504 -155 443 -72 364 0 333 86 281 123 278 189 337 279 359 364 335 407 351 465 404 516 409 579 434 604 444 689 424 754 368 795 361 836 372 896 324 927 327 1000 367 1118 246 1167 228 1200 244V630H-400Z"/>
+  <path fill="#5aa296" d="M-400 625 -300 608 -220 532 -155 480 -72 410 0 301 106 335 181 321 242 336 290 401 355 419 417 415 496 427 552 461 652 461 775 417 863 434 964 359 1011 345 1100 304 1200 310V630H-400Z"/>
+  <path fill="#306f5b" d="M-400 625 -300 610 -220 566 -155 494 -72 422 0 380 124 360 202 416 269 421 326 384 392 384 463 447 521 465 611 497 689 487 744 460 803 385 869 385 926 412 1032 417 1110 401 1200 383V630H-400Z"/>
+  <path d="M426 267H774" stroke="#146d5d" stroke-width="5" stroke-dasharray="12 12"/>
+  <use href="#site" x="360" y="267"/><use href="#site" x="840" y="267"/>
+  <path fill="#9bc7a7" d="M336 491Q500 451 705 477L803 492 800 594H390Z"/>
+  <path fill="#d9f2e5" d="M582 468C633 479 602 486 554 500S466 546 532 586H663C546 542 548 526 603 506S680 481 605 468Z"/>
+  <path fill="#6cb9b0" d="M590 468C638 479 606 488 560 501S479 546 543 586H645C531 540 548 524 598 504S672 481 601 468Z"/>
+  <path fill="none" stroke="#d9f2e5" stroke-width="2.5" d="M544 519H556M520 534H539M542 541H550M613 487H623"/>
+  <g fill="#225342">
+    <path d="M-400 626 -300 618 -220 579 -155 527 -72 432 0 368 76 388 157 422 236 474Q298 509 409 507L553 563 712 580Q745 492 850 467T1030 415 1200 302V630H-400Z"/>
+    <use href="#stand" x="40" y="408"/><use href="#stand" x="140" y="455"/><use href="#stand" x="207" y="492"/>
+    <use href="#stand" x="802" y="482"/><use href="#stand" x="928" y="457"/><use href="#stand" x="1037" y="403"/>
+  </g>
+  <g fill="#225342">
+    <use href="#stand" transform="translate(348 485) scale(.62)"/>
+    <use href="#stand" transform="translate(717 480) scale(.56)"/>
+  </g>
+  <use href="#barn" transform="translate(383 495) scale(.72)"/>
+  <use href="#barn" transform="translate(434 507) scale(.94)"/>
+  <use href="#barn" transform="translate(710 494) scale(.7)"/>
+  <use href="#barn" transform="translate(696 515) scale(-.89 .89)"/>
+  <g fill="#113c34">
+    <path d="M0 464 136 496 236 512 351 566 460 551 539 598 623 590 707 559 763 549 867 521 960 513 1132 447 1200 432V630H-400Z"/>
+    <use href="#stand" transform="translate(4 498) scale(1.65)"/><use href="#stand" transform="translate(181 538) scale(1.3)"/>
+    <use href="#stand" transform="translate(306 562) scale(.85)"/><use href="#stand" transform="translate(753 561) scale(.89)"/>
+    <use href="#stand" transform="translate(930 531) scale(1.2)"/><use href="#stand" transform="translate(1050 475) scale(1.92)"/>
+  </g></svg>

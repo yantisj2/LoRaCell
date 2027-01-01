@@ -1,4 +1,6 @@
-# LoraCell 1G local chat and cell layout changes
+# LoRaCell 2G local chat and cell layout changes
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 Jonathan Yantis · Offline QK-TDMA candidate study · MIT · Generated CSV data CC BY 4.0
 

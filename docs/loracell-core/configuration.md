@@ -1,7 +1,13 @@
-# LoRaCell 1G operator configuration
+# LoRaCell 2G operator configuration
 
 **Configuration review · QK-TDMA draft 1**
-Read `solo.cfg` first, then compare `ridge-mixed.cfg` with `ridge.cfg` and `ridge-bh1.cfg`. The client address and cell stay the same when the backhaul moves to a second radio. Each block is the complete startup file for one board. The offline checker reads these blocks directly. Firmware and a device CLI are future work.
+Read `solo.cfg` first, then compare `ridge-mixed.cfg` with `ridge.cfg` and `ridge-bh1.cfg`. The client address and cell stay the same when the backhaul moves to a second radio. Each block is the complete startup file for one board. The offline checker reads these blocks directly. A full device CLI remains future work.
+
+Use `shutdown` and `no shutdown` under `interface lora0` or
+`interface tower-wifi` to suspend and restore the configured interface.
+A shutdown preserves the role, cell and slot assignments. Ethernet and
+cellular placeholders stay down. See [changing interface state](digital-twin.md#change-interface-state)
+for the offline editor and W12 readback.
 
 | Review in order | Plan files | Design choice |
 |---|---|---|
@@ -16,7 +22,7 @@ Read `solo.cfg` first, then compare `ridge-mixed.cfg` with `ridge.cfg` and `ridg
 
 Each plan is a separate example. Choose one plan at a time. A site groups boards. A board has a node ID and at most one LoRa radio in this draft. Only an access radio serves a cell. A client keeps its region, network and home ID across cell changes. Node IDs are unique across a review plan to keep references unambiguous.
 
-[Extract and verify the files](#check-the-files) · [Digital twin](../../tools/loracell_twin.py) · [Five-second pilot](../five-second/README.md)
+[Extract and verify the files](#check-the-files) · [Digital twin and device images](digital-twin.md) · [Simulation and recovery](findings.md) · [Five-second pilot](../five-second/README.md)
 
 ## First tower
 
@@ -1298,6 +1304,7 @@ Only the first example is authorized for the sample MeshCore contact. The others
 | Setting | Initial behavior |
 |---|---|
 | Enrollment | `invite` by default. `closed` stops new claims. `open` allows a free-ID claim subject to fresh proof, ownership checks and capacity. |
+| [Bluetooth client hotspots](hotspot.md) | Off. Set `hotspot-limit 1` through `hotspot-limit 8` on the directory owner and its standby to cap guests per authorized radio. Each guest still needs its own admission. |
 | Renewal | 30 days with starts spread over days 24–27. A reboot or change of context still requires fresh admission. |
 | Directory | One explicitly configured writer. A paired network waits for durable replication before issuing a permanent new grant. No election on timeout. |
 | Radio | Ten-second beats, 60-second full schedules and 30 ms guards. Access profiles use modeled SR, MR or LR seats. |
@@ -1309,13 +1316,19 @@ These are proposed startup semantics. The checker validates the listed subset. O
 
 ## Check the files
 
-From the repository root use Python 3.11 and Node.js to check the examples, generate review images and verify round trips with an ephemeral signing key. Use a fresh output directory.
+Run at the repository root with Python 3.11. The first command verifies this guide. The second also extracts ordinary text files and one list of participating files per example. Use a new output directory.
 
 ~~~sh
-python3.11 -B tools/loracell_config_binary.py artifacts/local/operator-review
+mkdir -p artifacts/local
+python3.11 -B tools/loracell_border_plan.py
+python3.11 -B tools/loracell_border_plan.py --extract artifacts/local/operator-review
 ~~~
 
-The 14 lists each name the files to load together. The exporter also checks three 28-board inventories, `star24`, `line24` and `ring24`, on the simulator's shared `range4` schedule. The images do not install a calendar. The [five-second pilot](../five-second/README.md) uses separate offline service settings.
+The 14 lists each name the files to load together. Three more directories, `star24`, `line24` and `ring24`, contain 28 generated boards per regional inventory and the site-to-site link list. These examples use the simulator's shared `range4` schedule for one operator at 5/34. A schedule reference selects a preset and board position. It requires an installed matching calendar. It cannot be mixed with manual slot assignments.
+
+Read the [simulation and recovery report](findings.md) for results and limitations. The optional `--book` argument reads an edited Markdown copy. The checks expect the reference plan names, dial examples and test contact bindings. The future shell could expose the same tree through `show running-config`, `show directory`, `show tower-wifi` and `show peering`. Those commands are not implemented.
+
+To generate the offline images and check round trips with an ephemeral signing key, run `python3.11 -B tools/loracell_config_binary.py artifacts/local/operator-images` with Node.js available and a fresh output directory. The images do not install the [five-second calendar](../five-second/README.md).
 
 <details>
 <summary>Exact file membership of each checked example</summary>

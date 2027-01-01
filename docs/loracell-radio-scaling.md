@@ -1,4 +1,6 @@
-# LoraCell 1G radio capacity at existing sites
+# LoRaCell 2G radio capacity at existing sites
+
+Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
 Jonathan Yantis · Offline QK-TDMA candidate study · Code MIT · Simulation data CC BY 4.0
 

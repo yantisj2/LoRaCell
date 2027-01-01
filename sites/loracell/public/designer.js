@@ -56,7 +56,7 @@
     document.querySelector(".designer-title p").textContent = planning
       ? "Compare access radios at a cell with extra radios on a backhaul or peering link."
       : "Plan tower links, estimate DM capacity and set roaming and traffic policies for two networks.";
-    document.title = (planning ? capTitle : "Regional network designer") + " · LoRaCell 1G";
+    document.title = (planning ? capTitle : "Regional network designer") + " · LoRaCell 2G (TDMA)";
     for (const link of document.querySelectorAll("nav a[data-view]")) {
       if ((link.dataset.view === "capacity") === planning) link.setAttribute("aria-current","page");
       else link.removeAttribute("aria-current");

@@ -46,7 +46,7 @@ const metrics = {
   proof: ["Receipt by close", "The sender must receive confirmation before the conversation closes."]
 };
 const title = word => word[0].toUpperCase() + word.slice(1);
-const model = r => ({loracell: "LoRaCell 1G", meshcore: "MeshCore", meshtastic: "Meshtastic"})[r.network];
+const model = r => ({loracell: "LoRaCell", meshcore: "MeshCore", meshtastic: "Meshtastic"})[r.network];
 const preset = r => ({us: "US", longfast: "LongFast", mediumfast: "MediumFast"})[r.mode] || title(r.mode);
 const nameOf = r => `${model(r)} · ${preset(r)}`;
 const series = r => r.mode === "base" ? "base" : r.network;
@@ -1126,16 +1126,39 @@ function start() {
     graphload: topologies, graphmetric: topologies, tier: radioPlans, sort: radioPlans
   };
   for (const [id,handler] of Object.entries(changes)) el(id).addEventListener("change",handler);
-  const links = [...document.querySelectorAll('nav a[href^="#"]')];
-  function markSection() {
-    const active = links.filter(link => document.querySelector(link.hash).getBoundingClientRect().top < 145).pop() || links[0];
-    for (const link of links) {
-      if (link === active) link.setAttribute("aria-current","location");
-      else link.removeAttribute("aria-current");
-    }
-  }
-  window.addEventListener("scroll", markSection, {passive:true});
-  markSection();
   el("error").hidden = true;
 }
 start();
+
+function towerTrials() {
+  const samples = [...document.querySelectorAll("#upgrade-results [data-load]")];
+  const controls = el("trial-controls");
+  function update() {
+    const protocol = controls.querySelector("input:checked").value;
+    for (const panel of samples) {
+      panel.hidden = panel.dataset.protocol !== protocol || panel.dataset.load !== value("offered");
+    }
+  }
+  options("offered", samples.filter(p => p.dataset.protocol === "meshcore")
+    .map(p => [p.dataset.load, p.dataset.rate]), "packed");
+  controls.addEventListener("change", update);
+  controls.hidden = false;
+  update();
+}
+
+// An older bookmark can point into more than one nested disclosure.
+function revealStudy() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  let changed = false;
+  for (let node = target; node; node = node.parentElement) {
+    if (node.tagName === "DETAILS" && !node.open) {
+      node.open = true;
+      changed = true;
+    }
+  }
+  if (changed) target.scrollIntoView();
+}
+towerTrials();
+window.addEventListener("hashchange", revealStudy);
+revealStudy();

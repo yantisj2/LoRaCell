@@ -3,9 +3,9 @@ PYTHON ?= python3.11
 PORT ?= 18964
 SITE := sites/loracell
 
-.PHONY: check test smoke compare simulate site serve check-site check-evidence
+.PHONY: check test smoke compare simulate site serve check-site check-evidence check-capacity
 
-check: test check-site check-evidence
+check: test check-site check-evidence check-capacity
 	node tools/test_qk_envelope.mjs
 
 compare:
@@ -20,6 +20,10 @@ test:
 
 smoke:
 	@$(PYTHON) -B tools/loracell_outage.py --workers 4 --levels plus --seeds 61378 --options base hybrid
+
+check-capacity:
+	$(PYTHON) -B tools/verify_datasheet.py
+	shasum -a 256 -c docs/archive/ten-second/SHA256SUMS
 
 check-evidence:
 	shasum -a 256 -c docs/qk-cell-v1.sha256 papers/loracell-1g-scaling.sha256 papers/loracell-1g-scaling-v*.sha256
