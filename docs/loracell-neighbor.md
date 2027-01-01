@@ -1,4 +1,4 @@
-# LoRaCell 2G neighbor reception of critical sensors
+# LoRaCell 2G (TDMA) · Neighbor reception of critical sensors
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

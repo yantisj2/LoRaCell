@@ -1,4 +1,4 @@
-# A dedicated ATAK service for LoRaCell
+# LoRaCell 2G (TDMA) · Dedicated ATAK service
 
 **Give ATAK a dedicated service on LoRaCell's scheduled network.** Reserve
 airtime in both directions, admit crews by route and keep separate queues

@@ -1,4 +1,4 @@
-# LoRaCell 2G · Migrating 24 sites through shared chat gateways
+# LoRaCell 2G (TDMA) · Migrating 24 sites through shared chat gateways
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

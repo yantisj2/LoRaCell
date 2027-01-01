@@ -2,7 +2,7 @@
 
 [Gateway migration](gateways.md) · [Simulator](../../tools/loracell_coord.py) · [Tests](../../tools/test_loracell_coord.py)
 
-**LoRaCell 2G uses a coordinated calendar and one-beat feedback for this two-extension simulation.** Gateways protect receive windows, wait one five-second beat for feedback and allow up to three attempts per sensor hop. Scheduling alone left about 15% of readings missing. The third opportunity improved consistency. Legacy receipts still fell slightly against an equally coordinated site sending each report once.
+**LoRaCell 2G (TDMA) uses a coordinated calendar and one-beat feedback for this two-extension simulation.** Gateways protect receive windows, wait one five-second beat for feedback and allow up to three attempts per sensor hop. Scheduling alone left about 15% of readings missing. The third opportunity improved consistency. Legacy receipts still fell slightly against an equally coordinated site sending each report once.
 
 The route is a sensor at C, its serving radio, gateway A, gateway B, the serving radio at D and the subscriber. The reverse path starts at D. Each report has five radio legs. Two single-radio extensions serve the native users. Each gateway has one fixed legacy radio, an access and feeder radio, and one trunk. The link between gateways is LoRa. Wi-Fi stays within each site.
 

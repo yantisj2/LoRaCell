@@ -1,4 +1,4 @@
-# LoRaCell 2G · Region 1 private networks
+# LoRaCell 2G (TDMA) · Region 1 private networks
 
 [Ad hoc datasheet](../../ADHOCNET.md) · [Simulator guide](../simulator.md) · [MeshCore and Meshtastic upgrades](gateways.md) · [Formation model](../../tools/loracell_region1.py) · [Service model](../../tools/loracell_region1_air.py)
 

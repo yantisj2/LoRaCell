@@ -1,4 +1,4 @@
-# Run the LoRaCell 2G simulator
+# Run the LoRaCell 2G (TDMA) simulator
 
 [Documentation](README.md) · [Trial data](loracell-refresh/loracell-service-seeds.csv) · [Model limits](loracell-simulator-verification.md)
 

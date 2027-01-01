@@ -1,4 +1,4 @@
-# A five-second service window for mixed LoRaCell networks
+# LoRaCell 2G (TDMA) · Five-second service for mixed traffic
 
 **Pilot one default calendar. Keep municipal traffic first, then use leftover room for TAK.** Leave the ten-second authorization clock intact. Give each outer site an uplink and downlink opportunity every five seconds, even when no crew is enrolled. The five seconds describe access to the link. A message can still need multiple links and retries.
 

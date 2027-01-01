@@ -1,8 +1,14 @@
-# LoRaCell 2G · Five-second service and optional ATAK
+# LoRaCell 2G (TDMA) · Five-second profiles
 
-**Simulator profile.** The default offers an uplink and downlink to each outer site every five seconds. A single ten-second authorization frame covers both opportunities. Pending alarm parcels get an early retry. Keep ordinary traffic first and ATAK off unless the operator explicitly enables a profile. End-to-end delivery can take several turns.
+The simulator gives each outer site an uplink and a downlink every five
+seconds. One ten-second authorization frame covers two service windows.
+Pending alarms get an early retry. End-to-end delivery can take several
+windows.
 
-[Operator datasheet](../../DATASHEET.md) · [Ad hoc networks](../../ADHOCNET.md) · [Simulator guide](../simulator.md)
+The default profile has ATAK disabled. Choose a shared or mobile profile
+to include ATAK traffic.
+
+[Datasheet](../../DATASHEET.md) · [Ad hoc networks](../../ADHOCNET.md) · [Simulator guide](../simulator.md)
 
 ## Choose a profile
 

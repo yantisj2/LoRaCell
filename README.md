@@ -1,18 +1,22 @@
-# <img src="sites/loracell/public/icon-192.png" width="34" alt=""> LoRaCell 2G
+# <img src="sites/loracell/public/icon-192.png" width="34" alt=""> LoRaCell 2G (TDMA)
 
-LoRaCell is a proposed cellular network for messaging and sensors over
-LoRa. QK-TDMA schedules client access and backhaul in five-second
-service windows. Sites can operate without the internet. Add radios at
-a busy site or link existing MeshCore and Meshtastic coverage areas
-through matching gateways.
+LoRaCell is a proposed cellular network for low-power sensors and reliable
+messaging over LoRa. QK-TDMA divides each five-second service window into
+time slots for clients and links between towers. The network can run
+without internet access.
 
-[Ad hoc networks](ADHOCNET.md) · [Operator datasheet](DATASHEET.md) · [Simulator guide](docs/simulator.md) · [2G paper (PDF)](papers/loracell-2g-v1.pdf)
+Use the simulator to see where another radio helps, how often senders get
+a receipt and what happens when a link fails. You can also model a
+[MeshCore or Meshtastic gateway](docs/region1/gateways.md) while keeping
+existing clients on their original network.
+
+[Run the simulator](#try-the-simulator) · [Datasheet](DATASHEET.md) · [Ad hoc networks](ADHOCNET.md) · [2G paper (PDF)](papers/loracell-2g-v1.pdf)
 
 ## Capacity at a glance
 
-One access radio serves one cell in these tests. Radios at a site share
-local IP. LoRa carries traffic between sites. Each row is a separate
-simulation. Rates cannot be added together.
+Each access radio serves one cell. Radios at a site share a local IP
+network. LoRa links connect sites. Each row describes a separate
+test. The rates are independent and cannot be added together.
 
 | Scope | Planning figure |
 |---|---:|
@@ -25,11 +29,12 @@ simulation. Rates cannot be added together.
 | Regional collection, 56,320 readings offered per hour | **53,592 received/h** |
 | ATAK, 48 mobile clients | **1,128 messages/h** |
 
-All three DM loads returned **at least 99.9% of receipts in every
-one of eight runs**. The sender must receive confirmation within the
-conversation's one-hour lifetime. Group posts reached 99.88% of
-intended listeners by expiry. The ATAK rate passed all checks in 16/16
-runs, including position and team updates.
+For each of the three direct message (DM) loads, senders received receipts
+for **at least 99.9% of planned messages in all eight runs**. A receipt
+counts only if it returns within the conversation’s one-hour lifetime.
+
+Group posts reached 99.88% of intended listeners by expiry. The ATAK
+rate passed all checks in 16/16 runs, including position and team updates.
 
 Across 24 sites at 2,771 DMs/h, median delivery took **7.7 s**.
 Receipts returned for 99.977% of planned messages. One of 24 runs
@@ -96,10 +101,12 @@ Hardware capacity and gateway interoperability remain open bench tests.
 
 ## Explore the design
 
+- [LoRaCell 2G (TDMA)](https://loracell.net/) · Explore messaging, sensors and field operations.
 - [Operator guide](https://loracell.net/operators.html) · Plan access, backhaul and regional peering.
 - [Gateway migration](https://loracell.net/compatibility.html) · Connect a legacy segment.
 - [Archived comparisons](https://loracell.net/compare.html) · Review the [earlier 24-site study](docs/loracell-refresh/findings.md).
 - [Research and documentation](docs/README.md) · Review the protocol, studies and limitations.
+- [Discussions](https://github.com/yantisj2/LoRaCell/discussions) · Share an operator report or question.
 - [Contributing](CONTRIBUTING.md) · Report a reproducible case or test a change.
 
 Code and documentation are [MIT](LICENSE). Papers and original datasets

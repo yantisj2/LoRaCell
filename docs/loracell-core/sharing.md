@@ -1,4 +1,4 @@
-# Share a LoRaCell test case
+# Share a LoRaCell 2G (TDMA) test case
 
 [Digital twins](digital-twin.md) · [Tower diagnostics](diagnostics.md) · [Offline sharing tool](../../tools/loracell_share.py)
 

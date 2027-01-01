@@ -1,4 +1,4 @@
-# Extending MeshCore and Meshtastic networks
+# LoRaCell 2G (TDMA) · Extending MeshCore and Meshtastic networks
 
 [Private network results and commands](region1.md) · [Gateway model](../capacity/compatibility.md) · [Expansion code](../../tools/loracell_region1_upgrade.py)
 

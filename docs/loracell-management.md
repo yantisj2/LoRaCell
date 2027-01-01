@@ -1,4 +1,4 @@
-# LoRaCell 2G management airtime
+# LoRaCell 2G (TDMA) · Management airtime
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

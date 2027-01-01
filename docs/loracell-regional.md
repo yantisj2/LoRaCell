@@ -1,4 +1,4 @@
-# LoRaCell 2G under load
+# LoRaCell 2G (TDMA) · Regional traffic under load
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

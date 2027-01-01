@@ -1,4 +1,4 @@
-# LoRaCell 2G two-tier regional network
+# LoRaCell 2G (TDMA) · Two-tier regional network
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

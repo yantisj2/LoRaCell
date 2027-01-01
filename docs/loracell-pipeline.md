@@ -1,4 +1,4 @@
-# LoRaCell 2G delivery within a ten-second beat
+# LoRaCell 2G (TDMA) · Delivery within a ten-second beat
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

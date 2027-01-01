@@ -1,4 +1,4 @@
-# LoRaCell HTV4 field diagnostic 4
+# LoRaCell 2G (TDMA) · HTV4 field diagnostic 4
 
 This app exercises the GNSS receiver, PPS input, SSD1315 display, memory guards and compiled controller on the Heltec WiFi LoRa 32 V4.3 **ESP32-S3R2**, KCT8103L front end, with an L76K module. It is an offline diagnostic. It has no provisioning data, transmit path, active Wi-Fi connection or live cell. The Wi-Fi driver initializes without starting a station or AP. The SX1262 stays untouched until the operator starts the receive-only test.
 

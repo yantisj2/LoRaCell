@@ -1,4 +1,4 @@
-# LoRaCell 2G operator configuration
+# LoRaCell 2G (TDMA) operator configuration
 
 **Configuration review · QK-TDMA draft 1**
 Read `solo.cfg` first, then compare `ridge-mixed.cfg` with `ridge.cfg` and `ridge-bh1.cfg`. The client address and cell stay the same when the backhaul moves to a second radio. Each block is the complete startup file for one board. The offline checker reads these blocks directly. A full device CLI remains future work.

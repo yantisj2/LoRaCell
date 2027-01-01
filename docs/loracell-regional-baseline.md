@@ -1,4 +1,4 @@
-# LoRaCell 2G regional baseline
+# LoRaCell 2G (TDMA) · Regional baseline
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

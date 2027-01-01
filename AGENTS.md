@@ -1,4 +1,4 @@
-# Working on LoRaCell
+# Working on LoRaCell 2G (TDMA)
 
 Read [README.md](README.md) and the [simulator guide](docs/simulator.md)
 before changing the model. Use Python 3.11 from the repository root.

@@ -1,4 +1,4 @@
-# How much of the LoraCell mesh comparison matches field data?
+# LoRaCell 2G (TDMA) · Comparing mesh simulations with field data
 
 29 December 2026 · Jonathan Yantis · [MIT](../LICENSE)
 

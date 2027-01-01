@@ -1,4 +1,4 @@
-# Contributing to LoRaCell
+# Contributing to LoRaCell 2G (TDMA)
 
 [Open an issue](https://github.com/yantisj2/LoRaCell/issues/new/choose) for
 a reproducible bug or a specific change. Include the command, Python

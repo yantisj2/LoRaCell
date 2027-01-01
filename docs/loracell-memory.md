@@ -1,4 +1,4 @@
-# How much memory does a LoraCell core need?
+# LoRaCell 2G (TDMA) · Core memory requirements
 
 QK-TDMA design estimate and offline replay by Jonathan Yantis. The unit of
 account is **one Heltec V4 board**. The primary owns one access scheduler,

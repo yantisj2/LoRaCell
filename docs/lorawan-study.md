@@ -1,4 +1,4 @@
-# LoRaCell and LoRaWAN under mixed traffic
+# LoRaCell 2G (TDMA) and LoRaWAN under mixed traffic
 
 **Use unconfirmed LoRaWAN Class A as the first benchmark for sparse telemetry.** The harder LoRaCell test is whether a scheduled network can carry those readings while returning message receipts, delivering group posts and handling movement over the same infrastructure. No paired LoRaWAN service run establishes a winner.
 

@@ -1,4 +1,4 @@
-# LoRaCell 2G operations, from ad hoc to managed
+# LoRaCell 2G (TDMA) operations, from ad hoc to managed
 
 **Approved direction, first bench implementation.** The [diagnostics CLI](diagnostics.md) requests a short client report over LoRa on an explicitly armed pair. [On-air results](../two-node-results.md#on-air-client-diagnostics) separate tower-only replay from the independent USB and PPS checks. The [field visit](diagnostics.md#authenticated-field-visit) supports pairwise authenticated activation from the tower. Fleet subscriptions, routed management and configuration writes remain design work. The airtime examples below are calculations.
 

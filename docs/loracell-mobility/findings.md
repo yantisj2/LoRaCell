@@ -1,4 +1,4 @@
-# How far can a visitor roam on a quiet LoRaCell network?
+# LoRaCell 2G (TDMA) · Roaming on a quiet network
 
 **Keep the home address stable. Let a receiver change without moving the client’s registration.** For a full handoff, the most useful planning numbers are the time to reach home and the time the visitor will stay. A network can have a route to every operator and still miss the next opportunity to serve a moving client.
 

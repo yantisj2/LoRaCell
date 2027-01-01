@@ -1,4 +1,4 @@
-# LoRaCell operator guide
+# LoRaCell 2G (TDMA) operator guide
 
 [Operator cases](operator-cases.md) · [Municipalities](#municipalities) · [MeshCore and Meshtastic](#meshcore-and-meshtastic) · [LoRaWAN fleets](#lorawan-fleets)
 

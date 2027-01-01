@@ -1,4 +1,4 @@
-# LoRaCell 2G · Ad hoc networks
+# LoRaCell 2G (TDMA) · Ad hoc networks
 
 **Region 1 · Five-second QK-TDMA · Simulator results**
 

@@ -1,4 +1,4 @@
-# LoRaCell 2G recovery under uneven load
+# LoRaCell 2G (TDMA) · Recovery under uneven load
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

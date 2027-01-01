@@ -1,4 +1,4 @@
-# LoRaCell | One LoRa backbone for crews and sensors
+# LoRaCell 2G (TDMA) · One LoRa backbone for crews and sensors
 
 *Operator cases for review · LoRaCell is a proposal. The results below come from simulations. [Field performance and gateway interoperability remain open](loracell-simulator-verification.md).*
 

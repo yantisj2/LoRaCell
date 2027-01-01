@@ -1,4 +1,4 @@
-# Five-second LoRaCell service with three mobile field towers
+# LoRaCell 2G (TDMA) · Five-second service with three mobile towers
 
 **Use two service radios on each mobile tower and give both gateways a direct path to dispatch for the 48-client pilot.** Each tower has one client radio for two packs of eight and one dedicated feeder radio. A third radio splits local access. It cannot add capacity on the two municipal links beyond the fixed gateways.
 

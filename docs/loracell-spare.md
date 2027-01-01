@@ -1,4 +1,4 @@
-# LoRaCell 2G under light load and during alarms
+# LoRaCell 2G (TDMA) · Light traffic and priority alarms
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

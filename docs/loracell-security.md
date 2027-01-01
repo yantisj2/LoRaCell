@@ -1,4 +1,4 @@
-# LoRaCell security review and key management
+# LoRaCell 2G (TDMA) · Security review and key management
 
 **Pilot proposal · 31 December 2026.** Give every client radio its own
 credential with home. Require an independent pre-shared key (PSK) on

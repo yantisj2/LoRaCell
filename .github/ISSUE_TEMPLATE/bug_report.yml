@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible problem with the simulator, data, docs or website.
+description: Report a problem with the LoRaCell 2G (TDMA) simulator, data, docs or site.
 labels: [bug]
 body:
   - type: textarea

@@ -1,4 +1,4 @@
-# LoRaCell 2G shared fallback for critical sensors
+# LoRaCell 2G (TDMA) · Shared fallback for critical sensors
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

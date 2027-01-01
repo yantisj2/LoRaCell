@@ -1,4 +1,4 @@
-# Earlier LoRaCell 2G study · A 99% receipt target for 24 sites
+# LoRaCell 2G (TDMA) · Earlier study of a 99% receipt target for 24 sites
 
 The [operator datasheet](../DATASHEET.md#messaging) uses today’s 99.9% target.
 

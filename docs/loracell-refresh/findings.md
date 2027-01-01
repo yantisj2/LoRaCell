@@ -1,4 +1,4 @@
-# LoRaCell 2G comparison runs
+# LoRaCell 2G (TDMA) · Comparison runs
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../../DATASHEET.md)
 

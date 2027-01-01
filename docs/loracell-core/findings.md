@@ -1,4 +1,4 @@
-# Operating an independent LoRaCell network
+# LoRaCell 2G (TDMA) · Operating an independent network
 
 [Commented startup configs](configuration.md) · [Digital twin and OTA budget](digital-twin.md) · [Reproduce the study](#reproduce-the-study)
 

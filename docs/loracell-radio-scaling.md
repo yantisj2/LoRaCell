@@ -1,4 +1,4 @@
-# LoRaCell 2G radio capacity at existing sites
+# LoRaCell 2G (TDMA) · Radio capacity at existing sites
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

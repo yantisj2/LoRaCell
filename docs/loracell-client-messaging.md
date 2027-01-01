@@ -1,4 +1,4 @@
-# A first messaging client for LoRaCell
+# LoRaCell 2G (TDMA) · A first messaging client
 
 **Proposal · 31 December 2026.** Start with two people on native LoRaCell
 radios and a third who keeps a MeshCore radio and app. Give the first two

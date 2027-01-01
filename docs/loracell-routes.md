@@ -1,4 +1,4 @@
-# LoRaCell 2G regional routing and roaming receipts
+# LoRaCell 2G (TDMA) · Regional routing and roaming receipts
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

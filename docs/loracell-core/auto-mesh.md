@@ -1,4 +1,4 @@
-# Plan a LoRaCell 2G auto-mesh test with Astra
+# Plan a LoRaCell 2G (TDMA) auto-mesh test with Astra
 
 [Example configuration](../../configs/auto-mesh/town.json) · [Validation tool](../../tools/loracell_auto_mesh.py) · [Region 1 assumptions](../region1/region1.md)
 

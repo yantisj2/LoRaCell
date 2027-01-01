@@ -1,4 +1,4 @@
-# LoRaCell 2G local chat and cell layout changes
+# LoRaCell 2G (TDMA) · Local chat and cell layout changes
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

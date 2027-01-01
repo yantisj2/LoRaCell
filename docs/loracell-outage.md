@@ -1,4 +1,4 @@
-# LoRaCell 2G · weak-client receipts during a backbone cut
+# LoRaCell 2G (TDMA) · Receipts for weak clients during a backbone outage
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

@@ -1,6 +1,6 @@
 # Sharing one SR cell across access radios
 
-Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
+Earlier simulation · [Current LoRaCell 2G (TDMA) planning figures](../DATASHEET.md)
 
 Offline LoRaCell 2G experiment by Jonathan Yantis. This extends the
 [three-opportunity calendar](loracell-cadence.md) in a separate model.

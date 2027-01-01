@@ -1,4 +1,4 @@
-# LoRaCell 2G local delivery at two busy venues
+# LoRaCell 2G (TDMA) · Local delivery at two busy venues
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

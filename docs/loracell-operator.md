@@ -1,4 +1,4 @@
-# LoRaCell 2G roaming, sponsored networks and home extenders
+# LoRaCell 2G (TDMA) · Roaming, sponsored networks and home extenders
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

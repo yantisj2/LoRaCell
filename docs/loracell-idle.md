@@ -1,4 +1,4 @@
-# LoRaCell 2G · Home extender standby
+# LoRaCell 2G (TDMA) · Home extender standby
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 

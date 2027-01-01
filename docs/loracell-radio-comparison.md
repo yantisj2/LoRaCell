@@ -1,6 +1,6 @@
 # What happens when one town generates 38% of the messages?
 
-Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
+Earlier simulation · [Current LoRaCell 2G (TDMA) planning figures](../DATASHEET.md)
 
 At 8,444 planned private messages per hour, the four-town control confirmed 99.44% with 36 radios. Concentrating the same number of messages and varying demand over time reduced confirmations to 89.77%. With 48 radios, the uneven replay confirmed 99.06% overall and 98.97% in the busier hour. Three of twelve runs missed 99%.
 

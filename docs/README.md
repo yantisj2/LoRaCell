@@ -1,11 +1,15 @@
-# LoRaCell 2G documentation
+# LoRaCell 2G (TDMA) documentation
 
-Start with the [ad hoc guide](../ADHOCNET.md) for a few repeaters or
-the [operator datasheet](../DATASHEET.md) for a regional network.
-The [simulator guide](simulator.md) covers local runs. The
-[2G paper](../papers/loracell-2g-v1.pdf) links the network design
-to [indoor measurements](five-second/2027-01-01-radio.md) and PToB timing research.
-[Sources and earlier editions](../papers/CHANGELOG.md) include verification steps.
+[Run the simulator](simulator.md) · [Read the 2G paper (PDF)](../papers/loracell-2g-v1.pdf) · [Check the sources](../papers/CHANGELOG.md)
+
+Start with the [ad hoc guide](../ADHOCNET.md) for a few towers or the
+[operator datasheet](../DATASHEET.md) for a regional network. The
+[gateway guide](region1/gateways.md) explains how to add backhaul to a
+MeshCore or Meshtastic network while keeping its existing clients.
+
+The [five-second service profile](five-second/README.md) describes the
+current simulator. The [indoor radio measurements](five-second/2027-01-01-radio.md)
+cover individual links.
 
 ## Reproduce a result
 
@@ -19,7 +23,7 @@ to [indoor measurements](five-second/2027-01-01-radio.md) and PToB timing resear
 | What happens when a link fails? | [Backbone outage](loracell-outage.md) | [C controller](../tools/loracell_r2/controller.c) |
 | What does the model miss? | [Verification and open issues](loracell-simulator-verification.md) | [Endpoint observer](../tools/test_loracell_e2e.py) |
 
-The [online explorer](https://loracell.net/) and [offline build](../sites/loracell/PUBLISH.md)
+The [online explorer](https://loracell.net/compare.html) and [offline build](../sites/loracell/PUBLISH.md)
 display saved simulations. The [network designer](https://loracell.net/designer.html)
 estimates capacity for a proposed layout.
 
@@ -61,7 +65,6 @@ estimates capacity for a proposed layout.
   enrolled receiver can find a tower using GNSS and a shared discovery key.
 - [Municipal service](capacity/qos-peering.md) and [sensor rescue](capacity/municipal-rescue.md)
   separate regional backup from a missed first hop.
-
 - [Security review and key management](loracell-security.md) covers client
   enrollment, backbone and peer PSKs, multicast chat and lost radios.
 - [Client messaging plan](loracell-client-messaging.md) proposes a native
@@ -78,6 +81,10 @@ estimates capacity for a proposed layout.
   and [hardware references](ptob-sources.md) describe prototype constraints.
 
 ## Earlier studies
+
+Some linked studies retain their original titles and timing assumptions
+because published papers cite those exact files. Use the
+[2G operator datasheet](../DATASHEET.md) for current planning figures.
 
 The [frozen QK v1 study](qk-cell-v1.md) and [manifest](qk-cell-v1.sha256)
 preserve an earlier model. Individual study reports describe their own

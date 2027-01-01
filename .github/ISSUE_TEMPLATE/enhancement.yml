@@ -1,5 +1,5 @@
 name: Feature request
-description: Propose a specific change to the simulator, documentation or website.
+description: Propose a change to the LoRaCell 2G (TDMA) simulator, docs or site.
 labels: [enhancement]
 body:
   - type: textarea

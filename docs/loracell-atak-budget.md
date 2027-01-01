@@ -1,4 +1,4 @@
-# Can ATAK position reports use spare LoRaCell capacity?
+# LoRaCell 2G (TDMA) · Airtime for ATAK position reports
 
 [Service proposal](loracell-atak.md) · [Shared calendar](../tools/loracell_shared.py) · [Parcel packing](../tools/loracell_recovery.py)
 

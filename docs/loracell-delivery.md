@@ -1,4 +1,4 @@
-# LoRaCell 2G delivery deadlines and selective upgrades
+# LoRaCell 2G (TDMA) · Delivery deadlines and selective upgrades
 
 Earlier simulation · [Current LoRaCell 2G planning figures](../DATASHEET.md)
 
