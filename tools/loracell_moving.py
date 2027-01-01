@@ -240,6 +240,7 @@ class Moving(field.Large):
                 elif kind=='ul':self.uplink(i,j,at,base)
                 elif kind=='dl':self.down(i,j,at,base)
                 elif kind=='city':self.municipal(i)
+                elif kind=='poll':self.submit(at)
                 else:self.hop(2*i,j,kind=='send',base)
             for t in TOWERS:
                 recent[t].append(self.tower_tx[2*t]-prev[2*t])
@@ -279,25 +280,26 @@ class Moving(field.Large):
             motion=signature((self.mob.seats,self.mob.crossings)),stats=self.stats,air=self.air)
         return row
 
-def run(job):
+def run(job, *, calendar=None, engine=Moving):
     folder,r,scene,seed,mode,swap,blind=job
     fn=folder/f'{mode}-{scene}-{r}-{seed}.json'
     assert not fn.exists()
     city=json.loads((folder.parent/'city'/f'city-{seed}.json').read_text())
     lib=client.library(folder.parent/'field8'/'companion.so')
-    cal=field.Schedule(r-1,8)
+    cal=calendar if calendar is not None else field.Schedule(r-1,8)
     plans=field.offers(8,seed)
     mob=Travel(seed,scene,cal,swap)
     p=field.replace(w.PROFILES['mobile15'],parcels=4,down=10)
     with patch.dict(w.PROFILES,{'movingboost':p}),patch.multiple(w,DESK=DESK,ALL=ALL,site=pack,
             lead=lambda i:i*8+1,team=lambda i:50+i,plans=lambda *_:plans,Calendar=lambda *_:cal,
             Mobility=lambda *_:mob),tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
-        a=Moving('movingboost',scene,6,8,seed,lib,Path(tmp),blind)
+        a=engine('movingboost',scene,6,8,seed,lib,Path(tmp),blind)
         a.mode,a.city=mode,city
         physical=lambda u:a.order.index(pack(u))//2
         try:
             with patch.multiple(links,site=physical,DESK=DESK),patch.object(field,'physical',physical),patch.object(client,'coords',mob.coords):
                 row=a.run()
+                row['radios']=r  # An extra priority radio need not add another position lane.
         finally:a.close()
     with fn.open('x') as f:json.dump(row,f,sort_keys=True)
     c=row['c']
