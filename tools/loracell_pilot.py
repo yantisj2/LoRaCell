@@ -14,6 +14,7 @@ from loracell_field_setup import calendar, commission, sweep
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / 'configs/pilot/municipal.json'
+FIXED_POLICY = 'idle'
 COMMON = {'schema', 'window_seconds', 'atak'}
 
 
@@ -39,7 +40,8 @@ def build(folder, variant=None):
 
 
 def service(folder, mode, load, graph, seed):
-    import loracell_default5 as driver
+    import loracell_balanced as driver
+    from loracell_balance_report import evaluate
     import loracell_default5_report as report
     shared = mode == 'shared'
     if shared:
@@ -49,7 +51,8 @@ def service(folder, mode, load, graph, seed):
         jobs.append(('auto', 'sparePlusAuto'))
     for batch, policy in jobs:
         (folder / batch).mkdir()
-        driver.run((folder / batch, load, policy, graph, seed))
+        queue = 'pilot' if policy == 'stock' else FIXED_POLICY
+        driver.simulate(folder / batch, queue, load, policy, graph, seed)
     # Reuse the study's workload hashes, exact outcome checks and planned denominators.
     rows = report.source(folder, partial=True)
     key = load, graph, seed
@@ -57,16 +60,19 @@ def service(folder, mode, load, graph, seed):
     results = {}
     for (_, policy), label in zip(jobs, ('previous', 'five_seconds', 'shared')):
         row = rows[key, policy]
-        x = report.score([(row, reference if policy in report.PILOTS else row)])
+        queue = 'pilot' if policy == 'stock' else FIXED_POLICY
+        x = evaluate(queue, [(row, reference if policy in report.PILOTS else row)])
         results[label] = {k: x[k] for k in (
             'all_planned', 'proof60', 'all_verified', 'dm95_s', 'alarm180', 'alarm_n',
-            'fresh', 'samples', 'regional60', 'regional_wanted', 'total_s_h')}
+            'fresh', 'samples', 'regional60', 'regional_wanted', 'total_s_h',
+            'outer50_s', 'proof95_s', 'regional50_s', 'regional95_s', 'alarm95_s',
+            'urgent95_s', 'urgent_in_minute', 'urgent_verified', 'urgent_n')}
         if label == 'shared':
             c = row['counts']
-            results[label].update(dispatch_tracks=(12 if c['full'] else 2) if c['active'] else 0,
+            results[label].update(receipt95_s=x['tak_ack95_s'], dispatch_tracks=(12 if c['full'] else 2) if c['active'] else 0,
                 planned=c['tak_n'], receipts=c['tak_ack'], receipts_60=c['tak_60'],
                 measured_tests_pass=bool(x['all_runs']), unchanged=bool(x['unchanged_runs']))
-    return dict(graph=graph, load=load, seed=seed, results=results)
+    return dict(graph=graph, load=load, seed=seed, five_second_queue=FIXED_POLICY, results=results)
 
 
 def mobile(folder, settings, seed, scene):

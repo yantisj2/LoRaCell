@@ -65,3 +65,15 @@ Overlap is usable old-gateway time after a planned boundary crossing. Retain the
 Three full policies × five holds plus two isolated policies × two holds, with two RF cases and twelve seeds, give 456 runs. Eight additional tests suppress returned receipts at the endpoints. These are exploratory comparisons with reused seeds, including cases that informed tuning. Verify gateway coverage, radio isolation and timing on a bench before drawing field conclusions.
 
 © 2026 Jonathan Yantis. Original documentation and code MIT. Original simulation data CC BY 4.0. See [provenance](../PROVENANCE.md).
+
+## Selecting a fixed 5 s queue
+
+A follow-up on the same offers compares three queue policies. Each covers all 60 primary cases plus four overload cases. The pilot control reproduces its first-delivery and receipt histograms. Both alternatives are also tested with shared ATAK at the original native retry interval of 10 s, plus one suppressed-receipt run each. The extra 320 observations and two negative controls are reported under `balance/results` by the fixed replay script. The candidates use the same routes and seeds that motivated the policy, so the comparisons describe this suite.
+
+- **pilot** retains the previous 5 s order. Urgent traffic has an expedited queue with one slot at the head of a new parcel. Ordinary timed retries can come first.
+- **idle** leaves that order in place. Only when the existing scheduler would return no parcel can a live outstanding group parcel use the slot after 5 s, or a DM or receipt after 10 s. A sensor-only parcel gets no additional early retry. This uses the same ordinary rule as guard5 above. A real retransmission resets the link send timestamp. The receiver still has to return its custody report. DM delivery reopens, receipt probes, ATAK retry timing, attempt caps, expiry and delayed copies keep their original settings.
+- **balanced** is the priority bypass experiment. A ready expedited item can pass an early routine retry when the window is open. A due urgent parcel or 20 s timeout stays ahead. An extra idle copy is limited to one per outstanding sequence and favors urgent traffic, then groups.
+
+For the fixed pilot, `five_second_queue` identifies the selected rule. The 10 s comparison keeps the stock layout and unmodified selection. Run `make simulate` for a municipal pair or `python3.11 -B tools/simulate.py pilot run --config configs/pilot/shared.json --load municipal --graph ring --seed 61305` to add shared ATAK. The prior [five-second tables](five-second/service.md) remain a historical reference. The full fixed replay script reruns both editions. These queue changes do not change the mobile simulation.
+
+The additional observer times first arrival per intended regional listener. `urgent95_s` times the sender receipt for a priority DM. `alarm95_s` times critical sensor arrival at its destination. Each has its own planned denominator. The 384 alarms and 384 priority messages per run are separate from ordinary conversation turns. All deadline checks include undelivered plans.

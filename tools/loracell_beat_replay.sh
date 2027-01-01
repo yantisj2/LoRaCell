@@ -29,3 +29,10 @@ done
 python3.11 -B tools/loracell_beat_guarded.py "$more" --workers "$workers"
 python3.11 -B tools/loracell_beat_report.py "$base"
 echo "$base/results"
+queue="$base/balance"
+sh tools/lc_tak/build.sh "$queue"
+python3.11 -B tools/loracell_balanced.py "$queue" --workers "$workers"
+python3.11 -B tools/loracell_balanced.py "$queue" --policies idle balanced --mode sparePlusAuto --workers "$workers"
+python3.11 -B tools/loracell_balanced.py "$queue" --policies idle balanced --mode sparePlusAutoblind --workers 2
+python3.11 -B tools/loracell_balance_report.py "$base"
+echo "$queue/results"

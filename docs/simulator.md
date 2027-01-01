@@ -41,8 +41,12 @@ python3.11 tools/simulate.py
 The default pairs two calendars at 28 radios on the municipal ring using
 seed `61305`. Each has 416 ordinary clients and 832 extra sensors. The
 five-second service window keeps a ten-second authorization frame and
-allows early alarm retries. ATAK starts off. The JSON reports both arms
-and the fresh directory under `artifacts/local/`.
+allows early alarm retries. Its [idle-slot queue](beat-stress.md#selecting-a-fixed-5-s-queue)
+can repeat group parcels after 5 s and DMs or receipts after 10 s when no
+ordinary parcel is selected. ATAK starts off. The JSON reports both arms,
+first-listener timing, priority DM receipt and alarm percentiles, and
+the fresh directory under `artifacts/local/`. The archived five-second
+results predate the idle-slot change.
 
 ```sh
 python3.11 tools/simulate.py pilot run --graph star --load light --seed 61305
